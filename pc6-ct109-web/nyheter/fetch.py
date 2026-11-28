@@ -97,10 +97,27 @@ def text(el, tag):
     return (c.text or "").strip() if c is not None and c.text else ""
 
 
+def _rdf(x, ns):
+    """Gjør et RSS 1.0-element om til vanlig RSS-form (title/link/description/pubDate uten navnerom)."""
+    e = ET.Element("item")
+    for tag in ("title", "link", "description"):
+        c = x.find(ns + tag)
+        if c is not None:
+            ET.SubElement(e, tag).text = c.text
+    dt = x.find("{http://purl.org/dc/elements/1.1/}date")
+    if dt is not None and dt.text:
+        try:
+            ET.SubElement(e, "pubDate").text = email.utils.format_datetime(datetime.fromisoformat(dt.text.replace("Z", "+00:00")))
+        except Exception:
+            pass
+    return e
+
+
 def parse_feed(raw, kind):
     root = ET.fromstring(raw)
     items = []
-    for it in root.iter("item"):
+    R1 = "{http://purl.org/rss/1.0/}"
+    for it in list(root.iter("item")) + [_rdf(x, R1) for x in root.iter(R1 + "item")]:
         title = html.unescape(text(it, "title"))
         link = text(it, "link")
         pub = text(it, "pubDate")
@@ -295,7 +312,7 @@ def fetch_paper(pp, c):
     """Hent én avis/kilde. Returnerer (oppføring, uoversatte saker)."""
     plang = pp.get("lang", c.get("lang", "en"))
     n = c.get("per_paper", PER_PAPER)
-    entry = {"name": pp["name"], "home": pp["url"], "lang": plang, "lean": pp.get("lean"), "items": [], "error": None, "via": "rss"}
+    entry = {"name": pp["name"], "home": pp.get("home", pp["url"]), "lang": plang, "lean": pp.get("lean"), "items": [], "error": None, "via": "rss"}
     try:
         got = parse_feed(get(find_feed(pp["url"])), "rss")
         if not got:
