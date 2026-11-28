@@ -117,6 +117,9 @@ const open = new Set(store("open") || []);
 const shut = new Set(store("shut") || []);
 const unshut = new Set(store("unshut") || []);  // mindre land er lukket som standard; disse har du åpnet
 const regCls = c => c.region ? " reg " + [c.region, ...(c.also || [])].map(r => "reg-" + r).join(" ") : "";  // USA, UK og Israel står i flere faner
+// avisene i hver boks i tilfeldig rekkefølge, ny for hver sidevisning (fast mens siden er åpen)
+const RND = new Map();
+const rk = k => { if (!RND.has(k)) RND.set(k, Math.random()); return RND.get(k); };
 const isShut = c => c.tier === 2 && !c.region ? !unshut.has(c.code) : shut.has(c.code);  // regionland er åpne i sin egen fane
 let DATA = null;
 const hidden = new Set(store("hidden") || []);
@@ -195,7 +198,7 @@ async function load(){
   lastCols = 0;
   document.getElementById("main").innerHTML = d.countries.map(c => {
     const items = c.items.map((it, i) => li(it, i >= SHOW ? "extra" : "", true)).join("");
-    const papers = (c.papers || []).slice().sort((a, b) => LEANS.indexOf(a.lean) - LEANS.indexOf(b.lean)).map(p => `
+    const papers = (c.papers || []).slice().sort((a, b) => rk(c.code + "|" + a.name) - rk(c.code + "|" + b.name)).map(p => `
       <div class="paper l-${cls(p.lean)}"><h3><a href="${esc(p.home)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a>
         <span class="lean l-${cls(p.lean)}">${esc(p.lean || "ukjent")}</span>
         ${p.via && p.via !== "rss" ? `<span class="via" title="Ingen åpen RSS; saker funnet via nyhetssøk (${p.via === "bing" ? "Bing" : "Google News"}) på kildens domene">via søk</span>` : ""}</h3>
