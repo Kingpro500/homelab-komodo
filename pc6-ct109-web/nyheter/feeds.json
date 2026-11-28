@@ -130,9 +130,10 @@
     },
     {
      "name": "Sveriges Radio Ekot",
-     "url": "https://sverigesradio.se/ekot",
+     "url": "https://api.sr.se/api/rss/program/83",
      "lean": "allmenn",
-     "added": true
+     "added": true,
+     "home": "https://sverigesradio.se/ekot"
     },
     {
      "name": "Dagens Nyheter",
@@ -264,10 +265,11 @@
      "added": true
     },
     {
-     "name": "Uusi Suomi",
-     "url": "https://www.uusisuomi.fi/",
+     "name": "Verkkouutiset",
+     "url": "https://www.verkkouutiset.fi/feed/",
      "lean": "høyre",
-     "added": true
+     "added": true,
+     "home": "https://www.verkkouutiset.fi/"
     },
     {
      "name": "Suomen Uutiset",
@@ -1835,8 +1837,9 @@
    "papers": [
     {
      "name": "Luxemburger Wort",
-     "url": "https://www.wort.lu/",
-     "lean": "sentrum"
+     "url": "https://www.wort.lu/rss",
+     "lean": "sentrum",
+     "home": "https://www.wort.lu/"
     },
     {
      "name": "RTL Today",
@@ -4798,8 +4801,9 @@
    "papers": [
     {
      "name": "The Herald",
-     "url": "https://www.herald.co.zw/",
-     "lean": "statlig"
+     "url": "https://www.herald.co.zw/feed/",
+     "lean": "statlig",
+     "home": "https://www.herald.co.zw/"
     },
     {
      "name": "NewsDay",
@@ -7568,11 +7572,13 @@
     },
     {
      "name": "Clarkson i The Sunday Times",
-     "url": "https://www.thetimes.com/profiles/jeremy-clarkson"
+     "url": "https://news.google.com/rss/search?q=%22Jeremy%20Clarkson%22%20site%3Athetimes.com+when:7d&hl=en-GB&gl=GB&ceid=GB:en",
+     "home": "https://www.thetimes.com/profiles/jeremy-clarkson"
     },
     {
      "name": "Clarkson i The Sun",
-     "url": "https://www.thesun.co.uk/topic/jeremy-clarkson/"
+     "url": "https://news.google.com/rss/search?q=%22Jeremy%20Clarkson%22%20site%3Athesun.co.uk+when:7d&hl=en-GB&gl=GB&ceid=GB:en",
+     "home": "https://www.thesun.co.uk/topic/jeremy-clarkson/"
     },
     {
      "name": "Harry's Garage",
