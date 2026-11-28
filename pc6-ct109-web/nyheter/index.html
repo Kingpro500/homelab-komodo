@@ -217,12 +217,36 @@ async function load(){
   layout();
   if (location.hash) goTo(decodeURIComponent(location.hash.slice(1)));
 }
+// Landrekkefølge, ny for hver sidevisning (fast mens siden er åpen):
+// Norge først; andreplassen går på omgang mellom USA, UK og Israel; regionens største land ligger fast
+// (i regionfanene først); resten av landene i tilfeldig rekkefølge. Temaene beholder plassene sine.
+const BIG = {norden: "no", europa: "de", amerika: "us", usa: "us-ca", asia: "cn", afrika: "za", midtosten: "tr"};
+const ROT = ["us", "gb", "il"];
+function arrange(secs){
+  const vis = s => getComputedStyle(s).display !== "none";
+  const v = store("view") || "alle", reg = v.startsWith("r-") ? v.slice(2) : null;
+  const shown = secs.filter(vis), hidden = secs.filter(s => !vis(s));
+  const isLand = s => s.classList.contains("k-land");
+  const lands = shown.filter(isLand);
+  const head = [];
+  const no = lands.find(s => s.id === "no"), big = reg && lands.find(s => s.id === BIG[reg]);
+  if (no) head.push(no); else if (big) head.push(big);
+  const rot = lands.filter(s => ROT.includes(s.id) && !head.includes(s)).sort((a, b) => rk("rot|" + a.id) - rk("rot|" + b.id))[0];
+  if (rot) head.push(rot);
+  const fixed = new Map();  // i Alle/Land: de største landene i hver region beholder sin plass
+  if (!reg) lands.forEach((s, i) => { if (Object.values(BIG).includes(s.id) && !head.includes(s) && i >= head.length) fixed.set(i, s); });
+  const keep = new Set([...head, ...fixed.values()]);
+  const rest = lands.filter(s => !keep.has(s)).sort((a, b) => rk("sec|" + a.id) - rk("sec|" + b.id));
+  const order = lands.map((s, i) => i < head.length ? head[i] : fixed.has(i) ? fixed.get(i) : rest.shift());
+  let j = 0;
+  return shown.map(s => isLand(s) ? order[j++] : s).concat(hidden);
+}
 // Murstein: legg landene i rekkefølge, hver i den korteste kolonnen (radvis lesing).
 let lastCols = 0;
 function layout(force){
   const main = document.getElementById("main");
   const secs = [...main.querySelectorAll("section")].sort((a, b) => +a.dataset.i - +b.dataset.i);
-  const all = secs.slice();
+  const all = arrange(secs);
   const n = Math.max(1, Math.floor((main.clientWidth + 10) / 340));
   if (!secs.length || (n === lastCols && !force)) return;
   lastCols = n;
