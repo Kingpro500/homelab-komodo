@@ -182,7 +182,7 @@ def find_feed(url):
 def _discover(url):
     raw = get(url)
     head = raw[:4000].lstrip().lower()
-    if head.startswith(b"<?xml") or b"<rss" in head or b"<feed" in head:
+    if head.startswith(b"<?xml") or b"<rss" in head or b"<feed" in head or b"<rdf:rdf" in head:
         feed = url
     else:
         feed = None
