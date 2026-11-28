@@ -16,9 +16,13 @@ services:
       SONGMIRROR_ENV_FILE: /data/app.env
       SONGMIRROR_DOWNLOAD_DIR: /music
       SPOTIFY_OAUTH_OPEN_BROWSER: "0"
+      # patches/sitecustomize.py: turns off Apple's chronology replay, which left
+      # staged duplicate copies in Apple playlists.
+      PYTHONPATH: /opt/patches
     volumes:
       - /opt/songmirror/data:/data
       - /opt/songmirror/music:/music
+      - ./patches:/opt/patches:ro
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
       interval: 30s
