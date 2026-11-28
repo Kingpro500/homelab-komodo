@@ -504,9 +504,9 @@
      "lean": "ytre høyre"
     },
     {
-     "name": "LaCorte News",
-     "url": "https://lacortenews.com/",
-     "lean": "sentrum"
+     "name": "Washington Examiner",
+     "url": "https://www.washingtonexaminer.com/feed/",
+     "lean": "høyre"
     }
    ],
    "region": "amerika",
@@ -863,10 +863,9 @@
      "lean": "høyre"
     },
     {
-     "name": "Eleftheri Ora",
-     "url": "https://www.eleftheriora.gr/",
-     "lean": "ytre høyre",
-     "added": true
+     "name": "Stoxos",
+     "url": "https://www.stoxos.gr/feeds/posts/default",
+     "lean": "ytre høyre"
     }
    ],
    "region": "europa"
@@ -976,8 +975,8 @@
      "lang": "en"
     },
     {
-     "name": "Walla! News",
-     "url": "https://news.walla.co.il/",
+     "name": "Ynet",
+     "url": "https://www.ynet.co.il/Integration/StoryRss2.xml",
      "lean": "sentrum"
     }
    ],
@@ -1043,11 +1042,9 @@
      "added": true
     },
     {
-     "name": "Tasnim (engelsk)",
-     "url": "https://www.tasnimnews.com/en",
-     "lean": "ytre høyre",
-     "lang": "en",
-     "added": true
+     "name": "Mehr News (engelsk)",
+     "url": "https://en.mehrnews.com/rss",
+     "lean": "ytre høyre"
     }
    ],
    "region": "midtosten"
@@ -1380,8 +1377,8 @@
      "lean": "sentrum"
     },
     {
-     "name": "De Standaard",
-     "url": "https://www.standaard.be/",
+     "name": "HLN",
+     "url": "https://www.hln.be/home/rss.xml",
      "lean": "sentrum",
      "lang": "nl"
     },
@@ -1410,9 +1407,9 @@
      "lang": "nl"
     },
     {
-     "name": "Solidaire",
-     "url": "https://www.solidaire.org/",
-     "lean": "ytre venstre"
+     "name": "La Libre Belgique",
+     "url": "https://www.lalibre.be/arc/outboundfeeds/rss/?outputType=xml",
+     "lean": "sentrum"
     }
    ],
    "tier": 2,
@@ -1838,8 +1835,7 @@
     {
      "name": "Luxemburger Wort",
      "url": "https://www.wort.lu/rss",
-     "lean": "sentrum",
-     "home": "https://www.wort.lu/"
+     "lean": "sentrum"
     },
     {
      "name": "RTL Today",
@@ -2202,11 +2198,6 @@
     }
    ],
    "papers": [
-    {
-     "name": "Top Channel",
-     "url": "https://top-channel.tv/",
-     "lean": "sentrum"
-    },
     {
      "name": "Balkanweb",
      "url": "https://www.balkanweb.com/",
@@ -2695,8 +2686,8 @@
      "lang": "en"
     },
     {
-     "name": "JoongAng Daily",
-     "url": "https://koreajoongangdaily.joins.com/",
+     "name": "Korea Times",
+     "url": "https://feed.koreatimes.co.kr/k/allnews.xml",
      "lean": "sentrum",
      "lang": "en"
     }
@@ -3056,9 +3047,9 @@
      "lang": "en"
     },
     {
-     "name": "Thai PBS World",
-     "url": "https://world.thaipbs.or.th/",
-     "lean": "allmenn",
+     "name": "Thai Enquirer",
+     "url": "https://www.thaienquirer.com/feed/",
+     "lean": "sentrum",
      "lang": "en"
     },
     {
@@ -3557,9 +3548,9 @@
      "lean": "sentrum"
     },
     {
-     "name": "Kazinform",
-     "url": "https://en.inform.kz/",
-     "lean": "statlig",
+     "name": "The Times of Central Asia",
+     "url": "https://timesca.com/feed/",
+     "lean": "sentrum",
      "lang": "en"
     },
     {
@@ -3654,13 +3645,13 @@
      "lean": "sentrum"
     },
     {
-     "name": "El Watan",
-     "url": "https://elwatan-dz.com/",
+     "name": "Algérie 360",
+     "url": "https://www.algerie360.com/feed/",
      "lean": "sentrum"
     },
     {
-     "name": "Algérie Part",
-     "url": "https://www.algeriepart.com/",
+     "name": "Le Matin d'Algérie",
+     "url": "https://lematindalgerie.com/feed/",
      "lean": "opposisjon"
     }
    ],
@@ -4120,9 +4111,9 @@
      "lean": "sentrum"
     },
     {
-     "name": "Expreso",
-     "url": "https://www.expreso.ec/",
-     "lean": "høyre"
+     "name": "Extra",
+     "url": "https://www.extra.ec/rss",
+     "lean": "sentrum"
     }
    ],
    "tier": 2,
@@ -4447,8 +4438,8 @@
      "lean": "sentrum"
     },
     {
-     "name": "Groundviews",
-     "url": "https://groundviews.org/",
+     "name": "Colombo Telegraph",
+     "url": "https://www.colombotelegraph.com/index.php/feed/",
      "lean": "venstre"
     }
    ],
@@ -4523,10 +4514,9 @@
      "lean": "sentrum"
     },
     {
-     "name": "Newsroom Panama",
-     "url": "https://newsroom.pa/",
-     "lean": "sentrum",
-     "lang": "en"
+     "name": "Crítica",
+     "url": "https://www.critica.com.pa/rss.xml",
+     "lean": "sentrum"
     },
     {
      "name": "TVN Noticias",
@@ -4656,8 +4646,8 @@
      "lean": "opposisjon"
     },
     {
-     "name": "Turan",
-     "url": "https://turan.az/en",
+     "name": "OC Media",
+     "url": "https://oc-media.org/feed/",
      "lean": "sentrum"
     }
    ],
@@ -4701,8 +4691,8 @@
      "lean": "statlig"
     },
     {
-     "name": "Mizzima",
-     "url": "https://eng.mizzima.com/",
+     "name": "DVB",
+     "url": "https://english.dvb.no/feed/",
      "lean": "opposisjon"
     }
    ],
@@ -4802,8 +4792,7 @@
     {
      "name": "The Herald",
      "url": "https://www.herald.co.zw/feed/",
-     "lean": "statlig",
-     "home": "https://www.herald.co.zw/"
+     "lean": "statlig"
     },
     {
      "name": "NewsDay",
@@ -4901,8 +4890,8 @@
      "lean": "sentrum"
     },
     {
-     "name": "The Guardian Post",
-     "url": "https://theguardianpostcameroon.com/",
+     "name": "Mimi Mefo Info",
+     "url": "https://mimimefoinfos.com/feed/",
      "lean": "sentrum",
      "lang": "en"
     }
@@ -5143,8 +5132,8 @@
      "lean": "statlig"
     },
     {
-     "name": "Bahrain Mirror",
-     "url": "https://bahrainmirror.com/en/",
+     "name": "ADHRB",
+     "url": "https://www.adhrb.org/feed/",
      "lean": "opposisjon"
     }
    ],
@@ -6521,9 +6510,9 @@
      "lean": "sentrum"
     },
     {
-     "name": "Maine Morning Star",
-     "url": "https://mainemorningstar.com/",
-     "lean": "venstre"
+     "name": "Bangor Daily News",
+     "url": "https://www.bangordailynews.com/feed/",
+     "lean": "sentrum"
     }
    ]
   },
@@ -7003,10 +6992,9 @@
      "added": true
     },
     {
-     "name": "Carnegie Endowment",
-     "url": "https://carnegieendowment.org/",
-     "lean": "sentrum",
-     "added": true
+     "name": "War on the Rocks",
+     "url": "https://warontherocks.com/feed/",
+     "lean": "sentrum"
     },
     {
      "name": "ECFR",
@@ -7148,14 +7136,14 @@
      "added": true
     },
     {
-     "name": "Ukeavisen Ledelse",
-     "url": "https://www.ukeavisenledelse.no/",
+     "name": "E24",
+     "url": "https://e24.no/rss2/",
      "lean": "sentrum",
      "lang": "no"
     },
     {
-     "name": "Veckans Affärer",
-     "url": "https://www.va.se/",
+     "name": "Dagens Industri",
+     "url": "https://www.di.se/rss",
      "lean": "høyre",
      "lang": "sv"
     },
@@ -7423,18 +7411,15 @@
    "sources": [],
    "papers": [
     {
-     "name": "Faktisk.no",
-     "url": "https://www.faktisk.no/",
-     "lean": "sentrum",
-     "lang": "no",
-     "added": true
+     "name": "Snopes",
+     "url": "https://www.snopes.com/feed/",
+     "lean": "sentrum"
     },
     {
-     "name": "Kildekritikk – NRK Medier",
-     "url": "https://www.nrk.no/kultur/medier/",
-     "lean": "allmenn",
-     "lang": "no",
-     "added": true
+     "name": "Kampanje",
+     "url": "https://kampanje.com/rss/",
+     "lean": "sentrum",
+     "lang": "no"
     },
     {
      "name": "Snopes",
@@ -7511,13 +7496,12 @@
      "added": true
     },
     {
-     "name": "Servarr / TRaSH Guides",
-     "url": "https://trash-guides.info/"
+     "name": "selfh.st",
+     "url": "https://selfh.st/rss/"
     },
     {
-     "name": "Emby",
-     "url": "https://emby.media/community/index.php?/forum/1-announcements.xml",
-     "added": true
+     "name": "XDA Developers",
+     "url": "https://www.xda-developers.com/feed/"
     }
    ]
   },
@@ -7542,8 +7526,8 @@
      "url": "https://www.autoblog.com/"
     },
     {
-     "name": "Driving (Sunday Times)",
-     "url": "https://www.driving.co.uk/"
+     "name": "Autocar",
+     "url": "https://www.autocar.co.uk/rss"
     },
     {
      "name": "The Benz Report",
@@ -7650,8 +7634,8 @@
      "added": true
     },
     {
-     "name": "Rockstar Newswire",
-     "url": "https://www.rockstargames.com/newswire"
+     "name": "Rock Paper Shotgun",
+     "url": "https://www.rockpapershotgun.com/feed"
     },
     {
      "name": "IGN",
@@ -7872,7 +7856,7 @@
     },
     {
      "name": "TRIGGERnometry (UK)",
-     "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCzebnLCkmyVHkTQEoix3t8A",
+     "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC7oPkqeHTwuOZ5CZ-R9f-6w",
      "lean": "høyre"
     },
     {
