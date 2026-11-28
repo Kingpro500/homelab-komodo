@@ -372,7 +372,11 @@
      "lean": "høyre"
     }
    ],
-   "region": "europa"
+   "region": "europa",
+   "also": [
+    "norden",
+    "amerika"
+   ]
   },
   {
    "code": "us",
@@ -503,7 +507,12 @@
      "lean": "sentrum"
     }
    ],
-   "region": "amerika"
+   "region": "amerika",
+   "also": [
+    "norden",
+    "europa",
+    "usa"
+   ]
   },
   {
    "code": "de",
@@ -970,7 +979,12 @@
      "lean": "sentrum"
     }
    ],
-   "region": "midtosten"
+   "region": "midtosten",
+   "also": [
+    "norden",
+    "europa",
+    "amerika"
+   ]
   },
   {
    "code": "ir",
@@ -5181,6 +5195,1541 @@
    "per_paper": 5,
    "refresh": 7200,
    "region": "asia"
+  },
+  {
+   "code": "us-ca",
+   "name": "California",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22California%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Los Angeles Times",
+     "url": "https://www.latimes.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "San Francisco Chronicle",
+     "url": "https://www.sfchronicle.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "CalMatters",
+     "url": "https://calmatters.org/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Orange County Register",
+     "url": "https://www.ocregister.com/",
+     "lean": "høyre"
+    }
+   ]
+  },
+  {
+   "code": "us-tx",
+   "name": "Texas",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Texas%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Houston Chronicle",
+     "url": "https://www.houstonchronicle.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Dallas Morning News",
+     "url": "https://www.dallasnews.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Texas Tribune",
+     "url": "https://www.texastribune.org/",
+     "lean": "sentrum"
+    }
+   ]
+  },
+  {
+   "code": "us-ny",
+   "name": "New York",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22New%20York%22%20-%22New%20York%20Times%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "New York Post",
+     "url": "https://nypost.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Newsday",
+     "url": "https://www.newsday.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Gothamist",
+     "url": "https://gothamist.com/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Times Union",
+     "url": "https://www.timesunion.com/",
+     "lean": "sentrum"
+    }
+   ]
+  },
+  {
+   "code": "us-fl",
+   "name": "Florida",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Florida%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Miami Herald",
+     "url": "https://www.miamiherald.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Tampa Bay Times",
+     "url": "https://www.tampabay.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Florida Phoenix",
+     "url": "https://floridaphoenix.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-il",
+   "name": "Illinois",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Illinois%22%20OR%20%22Chicago%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Chicago Tribune",
+     "url": "https://www.chicagotribune.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Chicago Sun-Times",
+     "url": "https://chicago.suntimes.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Capitol News Illinois",
+     "url": "https://capitolnewsillinois.com/",
+     "lean": "sentrum"
+    }
+   ]
+  },
+  {
+   "code": "us-pa",
+   "name": "Pennsylvania",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Pennsylvania%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Philadelphia Inquirer",
+     "url": "https://www.inquirer.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Pittsburgh Post-Gazette",
+     "url": "https://www.post-gazette.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Pennsylvania Capital-Star",
+     "url": "https://penncapital-star.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-oh",
+   "name": "Ohio",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Ohio%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Cleveland.com",
+     "url": "https://www.cleveland.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Columbus Dispatch",
+     "url": "https://www.dispatch.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ohio Capital Journal",
+     "url": "https://ohiocapitaljournal.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-ga",
+   "name": "Georgia",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Georgia%22%20%28Atlanta%20OR%20Kemp%20OR%20Savannah%20OR%20%22Georgia%20lawmakers%22%29+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Atlanta Journal-Constitution",
+     "url": "https://www.ajc.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Georgia Recorder",
+     "url": "https://georgiarecorder.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-wa",
+   "name": "Washington",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Washington%20state%22%20OR%20Seattle%20OR%20Olympia+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Seattle Times",
+     "url": "https://www.seattletimes.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Washington State Standard",
+     "url": "https://washingtonstatestandard.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-nj",
+   "name": "New Jersey",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22New%20Jersey%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "NJ.com",
+     "url": "https://www.nj.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "New Jersey Monitor",
+     "url": "https://newjerseymonitor.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-nc",
+   "name": "North Carolina",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22North%20Carolina%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Charlotte Observer",
+     "url": "https://www.charlotteobserver.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "News & Observer",
+     "url": "https://www.newsobserver.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "NC Newsline",
+     "url": "https://ncnewsline.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-ma",
+   "name": "Massachusetts",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Massachusetts%22%20OR%20Boston+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Boston Globe",
+     "url": "https://www.bostonglobe.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Boston Herald",
+     "url": "https://www.bostonherald.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "CommonWealth Beacon",
+     "url": "https://commonwealthbeacon.org/",
+     "lean": "sentrum"
+    }
+   ]
+  },
+  {
+   "code": "us-va",
+   "name": "Virginia",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Virginia%22%20-%22West%20Virginia%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Richmond Times-Dispatch",
+     "url": "https://richmond.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Virginia Mercury",
+     "url": "https://virginiamercury.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-mi",
+   "name": "Michigan",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Michigan%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Detroit Free Press",
+     "url": "https://www.freep.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Detroit News",
+     "url": "https://www.detroitnews.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Michigan Advance",
+     "url": "https://michiganadvance.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-co",
+   "name": "Colorado",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Colorado%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Denver Post",
+     "url": "https://www.denverpost.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Colorado Newsline",
+     "url": "https://coloradonewsline.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-az",
+   "name": "Arizona",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Arizona%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Arizona Republic",
+     "url": "https://www.azcentral.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Arizona Mirror",
+     "url": "https://azmirror.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-tn",
+   "name": "Tennessee",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Tennessee%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "The Tennessean",
+     "url": "https://www.tennessean.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Tennessee Lookout",
+     "url": "https://tennesseelookout.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-md",
+   "name": "Maryland",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Maryland%22%20OR%20Baltimore+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Baltimore Sun",
+     "url": "https://www.baltimoresun.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Maryland Matters",
+     "url": "https://marylandmatters.org/",
+     "lean": "sentrum"
+    }
+   ]
+  },
+  {
+   "code": "us-in",
+   "name": "Indiana",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Indiana%22%20OR%20Indianapolis+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "IndyStar",
+     "url": "https://www.indystar.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Indiana Capital Chronicle",
+     "url": "https://indianacapitalchronicle.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-mn",
+   "name": "Minnesota",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Minnesota%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Star Tribune",
+     "url": "https://www.startribune.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Minnesota Reformer",
+     "url": "https://minnesotareformer.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-wi",
+   "name": "Wisconsin",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Wisconsin%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Milwaukee Journal Sentinel",
+     "url": "https://www.jsonline.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Wisconsin Examiner",
+     "url": "https://wisconsinexaminer.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-mo",
+   "name": "Missouri",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Missouri%22%20OR%20%22St.%20Louis%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "St. Louis Post-Dispatch",
+     "url": "https://www.stltoday.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kansas City Star",
+     "url": "https://www.kansascity.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Missouri Independent",
+     "url": "https://missouriindependent.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-ct",
+   "name": "Connecticut",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Connecticut%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Hartford Courant",
+     "url": "https://www.courant.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "CT Mirror",
+     "url": "https://ctmirror.org/",
+     "lean": "sentrum"
+    }
+   ]
+  },
+  {
+   "code": "us-or",
+   "name": "Oregon",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Oregon%22%20OR%20Portland+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "The Oregonian",
+     "url": "https://www.oregonlive.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Oregon Capital Chronicle",
+     "url": "https://oregoncapitalchronicle.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-sc",
+   "name": "South Carolina",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22South%20Carolina%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Post and Courier",
+     "url": "https://www.postandcourier.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "SC Daily Gazette",
+     "url": "https://scdailygazette.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-la",
+   "name": "Louisiana",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Louisiana%22%20OR%20%22New%20Orleans%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "The Times-Picayune",
+     "url": "https://www.nola.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Louisiana Illuminator",
+     "url": "https://lailluminator.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-al",
+   "name": "Alabama",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Alabama%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "AL.com",
+     "url": "https://www.al.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Alabama Reflector",
+     "url": "https://alabamareflector.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Yellowhammer News",
+     "url": "https://yellowhammernews.com/",
+     "lean": "høyre"
+    }
+   ]
+  },
+  {
+   "code": "us-ut",
+   "name": "Utah",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Utah%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Salt Lake Tribune",
+     "url": "https://www.sltrib.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Deseret News",
+     "url": "https://www.deseret.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Utah News Dispatch",
+     "url": "https://utahnewsdispatch.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-ky",
+   "name": "Kentucky",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Kentucky%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Courier Journal",
+     "url": "https://www.courier-journal.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kentucky Lantern",
+     "url": "https://kentuckylantern.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-ok",
+   "name": "Oklahoma",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Oklahoma%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "The Oklahoman",
+     "url": "https://www.oklahoman.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Oklahoma Voice",
+     "url": "https://oklahomavoice.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-ia",
+   "name": "Iowa",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Iowa%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Des Moines Register",
+     "url": "https://www.desmoinesregister.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Iowa Capital Dispatch",
+     "url": "https://iowacapitaldispatch.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-nv",
+   "name": "Nevada",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Nevada%22%20OR%20%22Las%20Vegas%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Las Vegas Review-Journal",
+     "url": "https://www.reviewjournal.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Nevada Current",
+     "url": "https://nevadacurrent.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "The Nevada Independent",
+     "url": "https://thenevadaindependent.com/",
+     "lean": "sentrum"
+    }
+   ]
+  },
+  {
+   "code": "us-ks",
+   "name": "Kansas",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Kansas%22%20-%22Kansas%20City%20Chiefs%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Wichita Eagle",
+     "url": "https://www.kansas.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kansas Reflector",
+     "url": "https://kansasreflector.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-ar",
+   "name": "Arkansas",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Arkansas%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Arkansas Democrat-Gazette",
+     "url": "https://www.arkansasonline.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Arkansas Advocate",
+     "url": "https://arkansasadvocate.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-ne",
+   "name": "Nebraska",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Nebraska%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Omaha World-Herald",
+     "url": "https://omaha.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nebraska Examiner",
+     "url": "https://nebraskaexaminer.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-ms",
+   "name": "Mississippi",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Mississippi%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Clarion Ledger",
+     "url": "https://www.clarionledger.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Mississippi Today",
+     "url": "https://mississippitoday.org/",
+     "lean": "sentrum"
+    }
+   ]
+  },
+  {
+   "code": "us-nm",
+   "name": "New Mexico",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22New%20Mexico%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Albuquerque Journal",
+     "url": "https://www.abqjournal.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Source NM",
+     "url": "https://sourcenm.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-id",
+   "name": "Idaho",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Idaho%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Idaho Statesman",
+     "url": "https://www.idahostatesman.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Idaho Capital Sun",
+     "url": "https://idahocapitalsun.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-nh",
+   "name": "New Hampshire",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22New%20Hampshire%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Union Leader",
+     "url": "https://www.unionleader.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "New Hampshire Bulletin",
+     "url": "https://newhampshirebulletin.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-hi",
+   "name": "Hawaii",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Hawaii%22%20OR%20Honolulu+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Honolulu Star-Advertiser",
+     "url": "https://www.staradvertiser.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Honolulu Civil Beat",
+     "url": "https://www.civilbeat.org/",
+     "lean": "sentrum"
+    }
+   ]
+  },
+  {
+   "code": "us-wv",
+   "name": "West Virginia",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22West%20Virginia%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Charleston Gazette-Mail",
+     "url": "https://www.wvgazettemail.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "West Virginia Watch",
+     "url": "https://westvirginiawatch.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-de",
+   "name": "Delaware",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Delaware%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Delaware News Journal",
+     "url": "https://www.delawareonline.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Spotlight Delaware",
+     "url": "https://spotlightdelaware.org/",
+     "lean": "sentrum"
+    }
+   ]
+  },
+  {
+   "code": "us-me",
+   "name": "Maine",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Maine%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Portland Press Herald",
+     "url": "https://www.pressherald.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Maine Morning Star",
+     "url": "https://mainemorningstar.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-ri",
+   "name": "Rhode Island",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Rhode%20Island%22%20OR%20Providence+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Providence Journal",
+     "url": "https://www.providencejournal.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Rhode Island Current",
+     "url": "https://rhodeislandcurrent.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-nd",
+   "name": "North Dakota",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22North%20Dakota%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Bismarck Tribune",
+     "url": "https://bismarcktribune.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "North Dakota Monitor",
+     "url": "https://northdakotamonitor.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-sd",
+   "name": "South Dakota",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22South%20Dakota%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Argus Leader",
+     "url": "https://www.argusleader.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "South Dakota Searchlight",
+     "url": "https://southdakotasearchlight.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-mt",
+   "name": "Montana",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Montana%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Billings Gazette",
+     "url": "https://billingsgazette.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Daily Montanan",
+     "url": "https://dailymontanan.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-ak",
+   "name": "Alaska",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Alaska%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Anchorage Daily News",
+     "url": "https://www.adn.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Alaska Beacon",
+     "url": "https://alaskabeacon.com/",
+     "lean": "venstre"
+    }
+   ]
+  },
+  {
+   "code": "us-vt",
+   "name": "Vermont",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Vermont%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "VTDigger",
+     "url": "https://vtdigger.org/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Burlington Free Press",
+     "url": "https://www.burlingtonfreepress.com/",
+     "lean": "sentrum"
+    }
+   ]
+  },
+  {
+   "code": "us-wy",
+   "name": "Wyoming",
+   "flag": "🇺🇸",
+   "lang": "en",
+   "region": "usa",
+   "tier": 2,
+   "per_top": 5,
+   "per_paper": 5,
+   "refresh": 7200,
+   "sources": [
+    {
+     "type": "gnews",
+     "url": "https://news.google.com/rss/search?q=%22Wyoming%22+when:1d&hl=en-US&gl=US&ceid=US:en"
+    }
+   ],
+   "papers": [
+    {
+     "name": "Casper Star-Tribune",
+     "url": "https://trib.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "WyoFile",
+     "url": "https://wyofile.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Cowboy State Daily",
+     "url": "https://cowboystatedaily.com/",
+     "lean": "høyre"
+    }
+   ]
   }
  ],
  "topics": [
@@ -6503,6 +8052,56 @@
   "kh",
   "bo",
   "bh",
-  "np"
+  "np",
+  "us-ca",
+  "us-tx",
+  "us-ny",
+  "us-fl",
+  "us-il",
+  "us-pa",
+  "us-oh",
+  "us-ga",
+  "us-wa",
+  "us-nj",
+  "us-nc",
+  "us-ma",
+  "us-va",
+  "us-mi",
+  "us-co",
+  "us-az",
+  "us-tn",
+  "us-md",
+  "us-in",
+  "us-mn",
+  "us-wi",
+  "us-mo",
+  "us-ct",
+  "us-or",
+  "us-sc",
+  "us-la",
+  "us-al",
+  "us-ut",
+  "us-ky",
+  "us-ok",
+  "us-ia",
+  "us-nv",
+  "us-ks",
+  "us-ar",
+  "us-ne",
+  "us-ms",
+  "us-nm",
+  "us-id",
+  "us-nh",
+  "us-hi",
+  "us-wv",
+  "us-de",
+  "us-me",
+  "us-ri",
+  "us-nd",
+  "us-sd",
+  "us-mt",
+  "us-ak",
+  "us-vt",
+  "us-wy"
  ]
 }
