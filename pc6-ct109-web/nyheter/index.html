@@ -18,7 +18,7 @@ nav a{font-size:12px;background:var(--card);border:1px solid var(--line);border-
 nav a:hover{border-color:var(--accent)}
 nav a.tema{border-style:dashed}
 /* regioner: hver region har sin fane. De store landene vises også under Alle/Land; de mindre (regonly) bare i regionfanen */
-body:not(.vr) .regonly,body.vr section:not(.reg),body.vr nav a:not(.reg),body.vr nav select,
+body:not(.vr):not(.v-tilf) .regonly,body.v-tilf nav .regonly,body.vr section:not(.reg),body.vr nav a:not(.reg),body.vr nav select,
 body.vr-norden .reg:not(.reg-norden),body.vr-usa .reg:not(.reg-usa),body.vr-europa .reg:not(.reg-europa),body.vr-amerika .reg:not(.reg-amerika),
 body.vr-asia .reg:not(.reg-asia),body.vr-afrika .reg:not(.reg-afrika),body.vr-midtosten .reg:not(.reg-midtosten){display:none}
 nav select{font-size:12px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:999px;padding:1px 6px}
@@ -83,7 +83,7 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
   <div class="row">
     <h1>📰 Nyheter</h1>
     <button id="rnd" title="Åpner 5 tilfeldige saker fra det som vises nå (tillat sprettoppvinduer for 10.0.0.124 første gang)">🎲 5 tilfeldige</button><button class="zb" id="zm" title="Mindre skrift">A−</button><button class="zb" id="zp" title="Større skrift">A+</button>
-    <span class="tabs" id="tabs"><b data-v="alle">Alle</b><b data-v="land">Land</b><b data-v="tema">Tema</b><b data-v="r-norden">🇳🇴 Skandinavia</b><b data-v="r-europa">🇪🇺 Europa</b><b data-v="r-amerika">🌎 Amerika</b><b data-v="r-usa">🇺🇸 USA-stater</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Afrika</b><b data-v="r-midtosten">🕌 Midtøsten</b></span>
+    <span class="tabs" id="tabs"><b data-v="alle">Alle</b><b data-v="land">Land</b><b data-v="tema">Tema</b><b data-v="r-norden">🇳🇴 Skandinavia</b><b data-v="r-europa">🇪🇺 Europa</b><b data-v="r-amerika">🌎 Amerika</b><b data-v="r-usa">🇺🇸 USA-stater</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Afrika</b><b data-v="r-midtosten">🕌 Midtøsten</b><b data-v="tilf" title="Alle land, delstater og temaer i helt tilfeldig rekkefølge – klikk igjen for ny stokking">🎲 Tilfeldig</b></span>
     <nav class="row" id="nav"></nav>
   </div>
   <div class="ctl">
@@ -139,7 +139,7 @@ document.getElementById("chips").onclick = e => {
   const l = e.target.dataset?.l; if (!l) return;
   hidden.has(l) ? hidden.delete(l) : hidden.add(l); store("hidden", [...hidden]); applyPrefs(); relayout();
 };
-document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; store("view", v); applyPrefs(); relayout(); };
+document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf") [...RND.keys()].forEach(k => k.startsWith("all|") && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
 document.getElementById("optWrap").onchange = e => { store("wrap", e.target.checked); applyPrefs(); relayout(); };
 document.getElementById("optOrig").onchange = e => { store("orig", e.target.checked); applyPrefs(); relayout(); };
 const zoomBy = d => { store("zoom", Math.round(Math.min(2.2, Math.max(0.7, (store("zoom") || 1.2) + d)) * 10) / 10); applyPrefs(); relayout(); };
@@ -173,7 +173,7 @@ function toggleShut(code){
 function goTo(code){
   const s = document.getElementById(code); if (!s) return;
   const v = store("view") || "alle", r = s.dataset.region, only = s.classList.contains("regonly");
-  const visible = v.startsWith("r-") ? s.classList.contains("reg-" + v.slice(2)) : !only;
+  const visible = v === "tilf" || (v.startsWith("r-") ? s.classList.contains("reg-" + v.slice(2)) : !only);
   if (!visible) { store("view", only || v.startsWith("r-") ? "r-" + r : "alle"); applyPrefs(); }
   if (s.classList.contains("shut")) toggleShut(code);
   setTimeout(() => s.scrollIntoView({behavior: "smooth", block: "start"}), 50);
@@ -226,6 +226,8 @@ function arrange(secs){
   const vis = s => getComputedStyle(s).display !== "none";
   const v = store("view") || "alle", reg = v.startsWith("r-") ? v.slice(2) : null;
   const shown = secs.filter(vis), hidden = secs.filter(s => !vis(s));
+  // 🎲 Tilfeldig: alt (land, delstater og temaer) i helt tilfeldig rekkefølge, ingen faste plasser
+  if (v === "tilf") return shown.sort((a, b) => rk("all|" + a.id) - rk("all|" + b.id)).concat(hidden);
   const isLand = s => s.classList.contains("k-land");
   const lands = shown.filter(isLand);
   const head = [];
