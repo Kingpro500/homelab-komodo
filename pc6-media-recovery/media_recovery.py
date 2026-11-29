@@ -17,8 +17,8 @@ def decide(s,healthy,dependency,now):
  return 'repair'
 def command(node,args,timeout=20):
  # Final action boundary: never permit Emby or an unexpected node/VMID.
- # A stopped CT250 may be started; CT106 is reboot-only while running.
- if args[:2]==['pct','reboot'] and (len(args)!=3 or (node,args[2]) not in {('pc6','250'),('pc9','106')}):
+ # A stopped CT250 may be started; CT106 and CT114 are reboot-only while running.
+ if args[:2]==['pct','reboot'] and (len(args)!=3 or (node,args[2]) not in {('pc6','250'),('pc9','106'),('pc9','114')}):
   raise RuntimeError('reboot target not allowlisted')
  if args[:2]==['pct','start'] and (len(args)!=3 or (node,args[2]) not in {('pc6','250')}):
   raise RuntimeError('start target not allowlisted')
@@ -194,6 +194,60 @@ def emby_backup_watch(state,host_ok,identity_ok,now):
  try:_ct(['sh','-c','cat > "$1.tmp" && mv "$1.tmp" "$1"','x',BK_STATE+'/watch.json'],15,watch)
  except Exception:pass
  return {'ok':healthy,'detail':detail,'decision':decision,'failures':s['failures']},acts
+# --- Navidrome CT114 music watch (added 2026-11-29) --------------------------
+# Root cause seen 2026-11-28/29: a PVE bind mount of a *subfolder* of Tower-media
+# goes stale when Unraid changes that folder's NFS fileid ("fileid changed" in the
+# node's kernel log); binds of the whole share root (/mnt/pve/Tower-media) heal.
+# CT114 therefore binds the share root read-only as /media and Navidrome reads
+# /media/z Music. The check lists the music folder (a read through a cached path
+# can pass on a stale root) and reads one audio file in the LXC and through the
+# navidrome container, plus the API ping. Locked LXC binds cannot be re-bound in
+# place, so repair is a gated reboot of CT114 only: decide() = 3 failed runs,
+# max 2 reboots/24 h, 30 min cooldown, blocked unless the pc9 host mount is
+# healthy and the CT identity matches. Emby/Tunarr are unaffected.
+ND_NODE='pc9'; ND_CT=114; ND_NAME='pc9-ct114-navidrome'
+ND_MUSIC='/media/z Music'; ND_PING='http://10.0.0.172:4533/ping'
+ND_READ="""import os,sys
+root=sys.argv[1];assert os.listdir(root)
+stack=[(root,0)];count=0
+while stack and count<2000:
+ d,depth=stack.pop()
+ with os.scandir(d) as entries:
+  for e in entries:
+   count+=1
+   if count>2000:break
+   if e.is_file(follow_symlinks=False) and e.name.lower().endswith(('.flac','.mp3','.m4a','.ogg','.opus','.wav','.aac')):
+    with open(e.path,'rb') as f: assert len(f.read(4096))>0
+    print(os.path.relpath(e.path,root));sys.exit()
+   if depth<6 and e.is_dir(follow_symlinks=False):stack.append((e.path,depth+1))
+raise SystemExit('no bounded audio sample found')
+"""
+def nd_probe():
+ sample=command(ND_NODE,['pct','exec',str(ND_CT),'--','timeout','15','python3','-c',ND_READ,ND_MUSIC],30)
+ command(ND_NODE,['pct','exec',str(ND_CT),'--','docker','exec','navidrome','sh','-c','ls "$1" >/dev/null && test "$(head -c 4096 "$1/$2" | wc -c)" -gt 0','probe',ND_MUSIC,sample],30)
+ fetch(ND_PING,4096)
+ return {'music_list':True,'audio_read':True,'container_read':True,'api':True}
+def navidrome_watch(state,host_ok,inventory,now):
+ s=state.setdefault('navidrome',{})
+ guest=next((v for v in inventory if v.get('vmid')==ND_CT and v.get('node')==ND_NODE and v.get('name')==ND_NAME),None)
+ identity=bool(guest and guest.get('status')=='running')
+ result=probe(nd_probe) if host_ok and identity else {'ok':False,'detail':'host dependency or identity unavailable'}
+ decision=decide(s,result['ok'],host_ok and identity,now);acts=[]
+ if decision=='repair':
+  fresh=probe(lambda:host_read(ND_NODE))
+  current=json.loads(command('pc6',['pvesh','get','/cluster/resources','--type','vm','--output-format','json']))
+  cg=next((v for v in current if v.get('vmid')==ND_CT and v.get('node')==ND_NODE and v.get('name')==ND_NAME),None)
+  if not fresh['ok'] or not (cg and cg.get('status')=='running'):decision='blocked'
+  else:
+   s['attempts']=[t for t in s.get('attempts',[]) if now-t<86400]+[now];save(STATE/'state.json',state)
+   acts.append({'reboot':probe(lambda:command(ND_NODE,['pct','reboot',str(ND_CT)],100))})
+   until=time.monotonic()+120
+   while time.monotonic()<until:
+    time.sleep(5);result=probe(nd_probe)
+    if result['ok']:break
+   decision='recovered' if result['ok'] else 'repair-failed'
+   if result['ok']:s['failures']=0
+ return {**result,'decision':decision,'failures':s['failures']},acts
 def run():
  STATE.mkdir(mode=0o700,parents=True,exist_ok=True)
  with open(STATE/'lock','w') as lock:
@@ -250,6 +304,12 @@ def run():
   except Exception as e:
    bres,bacts={'ok':False,'detail':str(e)[:220],'decision':'check-error','failures':0},[]
   results['emby-backup']=bres
+  try:
+   nres,nacts=navidrome_watch(state,hosts['pc9']['ok'],inventory,now)
+  except Exception as e:
+   nres,nacts={'ok':False,'detail':str(e)[:220],'decision':'check-error','failures':0},[]
+  results['navidrome']=nres
+  if nacts:actions.append({'service':'navidrome','steps':nacts})
   if bacts:actions.append({'service':'emby-backup','steps':bacts})
   ok=all(x['ok'] for x in results.values())
   images=installed_images()
