@@ -65,3 +65,6 @@ Fanen «🎲 Tilfeldig» viser alle land, delstater og temaer i helt tilfeldig r
 
 ### Mobilvisning
 På skjermer under 760 px ligger topplinjen ikke fast øverst (den er høyere enn skjermen og dekket nyhetene). Fanene og landknappene ligger på én rad som sveipes sidelengs, og standard tekststørrelse er 1,0 i stedet for 1,2.
+
+### Skånsom mot Google
+Google sperret hele hjemme-IP-en («Sorry … automated queries») fordi henteren gjorde flere hundre Google News-kall per runde – da virket heller ikke lenkene i nettleseren. Nå: minst 6 s mellom Google-kall (`GOOGLE_GAP`), toppsakene hentes høyst én gang i timen (`TOP_REFRESH`, ellers gjenbrukes forrige oversatte liste), og høyst 40 av de mindre landene/delstatene hentes per runde (`MAX_REFRESH`, de eldste først) i stedet for alle 138 hver fjerde runde. Loggen viser antall Google News-kall per runde.
