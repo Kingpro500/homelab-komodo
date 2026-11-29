@@ -16,12 +16,11 @@ services:
       - "8005:8000"
     volumes:
       - "${TUNARR_CONFIG_PATH:-/opt/tunarr/config}:/config"
-      - /media/james-bond:/media/james-bond:ro
-      - /media/adam-carolla:/media/adam-carolla:ro
-      - /media/powerful-jre:/media/powerful-jre:ro
-      - /media/autotopnl:/media/autotopnl:ro
-      - /media/harrys-garage:/media/harrys-garage:ro
-      - /media/theo-von:/media/theo-von:ro
+      # Hele Tower-media (CT106 mp0 -> /tower, ro). /media/<navn> i CT-en er symlenker inn i
+      # /tower, så Tunarr-stiene er uendret. Ikke bind NFS-undermapper: de blir «Stale file
+      # handle» når Unraid endrer mappens fileid (se pc9-ct114-navidrome/README.md).
+      - /tower:/tower:ro
+      - /media:/media:ro
     devices:
       - /dev/dri/renderD128:/dev/dri/renderD128
     mem_limit: 4g

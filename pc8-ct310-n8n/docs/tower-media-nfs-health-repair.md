@@ -12,6 +12,8 @@ fil via full sti kan lykkes selv om bind-roten er «Stale file handle».
 Rotårsak: Unraid endrer en mappes NFS-fileid (`fileid changed` i kjerneloggen); da
 henger PVE-binds av *undermapper* (f.eks. CT106 `james-bond`, tidligere CT114 `z Music`
 og CT200 mp1), mens binds av delingsroten `/mnt/pve/Tower-media` leges selv.
+29.11 er CT114, CT106 og CT220 lagt om til å binde delingsroten (CT106 via symlenker
+`/media/<navn>` → `/tower/…`), og alle gjesteprober lister nå rotmappen før fillesing.
 
 ## Faktisk kjede og eierskap
 
