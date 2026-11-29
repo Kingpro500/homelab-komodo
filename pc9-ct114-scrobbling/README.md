@@ -28,4 +28,4 @@ Data: `/opt/scrobbling/koito` (Koito) og `/opt/scrobbling/multi-scrobbler/config
 
 ## Kjent felle
 
-`/music` i CT114 er en NFS-mount fra Unraid (mp0). Får Navidrome «mkdir /music: file exists» ved deploy, er handlet stale (`ls /music` → «Stale file handle»). Hot-replug av mp0 hjelper ikke; `pct reboot 114` gjør. Flytt eventuelle Koito-importfiler ut av `import/` først, ellers starter importen på nytt.
+Musikken i CT114 er hele Tower-media-delingen bundet read-only som `/media` (Navidrome leser `/media/z Music`). Tidligere bind av undermappen `z Music` → `/music` ble «Stale file handle» når Unraid endret fileid; se `pc9-ct114-navidrome/README.md`. Media health-vakten overvåker dette og kan reboote CT114 (maks 2/døgn). Flytt eventuelle Koito-importfiler ut av `import/` før en manuell reboot, ellers starter importen på nytt.

@@ -14,11 +14,15 @@ services:
       # i Navidrome: Personal -> ListenBrainz -> lim inn Koito API-nøkkel (KOITO_TOKEN).
       ND_LISTENBRAINZ_ENABLED: "true"
       ND_LISTENBRAINZ_BASEURL: "http://10.0.0.172:4110/apis/listenbrainz/1/"
+      # Hele Tower-media-delingen bindes (CT114 mp0 -> /media, ro). Ikke bind undermappen
+      # direkte: en bind av en NFS-undermappe blir «Stale file handle» når Unraid endrer
+      # mappens fileid (sett 2026-11-28/29). Delingsroten tåler det.
+      ND_MUSICFOLDER: "/media/z Music"
     ports:
       - "4533:4533"
     volumes:
       - "${NAVIDROME_DATA_PATH:-/opt/navidrome/data}:/data"
-      - "${NAVIDROME_MUSIC_PATH:-/opt/navidrome/music}:/music:ro"
+      - "/media:/media:ro"
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:4533/ping"]
       interval: 30s

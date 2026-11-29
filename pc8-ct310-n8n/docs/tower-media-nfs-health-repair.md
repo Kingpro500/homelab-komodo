@@ -5,6 +5,14 @@ Aktiv hvert femte minutt. Tidligere Emby-workflow `dK3dJJIQ7smvUy9v` er **deakti
 den skal ikke reaktiveres parallelt. `emby_watch.py` beholdes som historisk/manuell
 API-adapter, men har ingen egen cron-reparasjon i Hermes-jobbregisteret.
 
+**Navidrome CT114 (2026-11-29):** Reparasjon er kun avgrenset `pct reboot 114` på pc9
+(allowlistet; 3 feilede kjøringer, maks 2/døgn, 30 min cooldown, blokkert hvis
+pc9-vertsmonteringen er usunn). Kontrollen *lister* mappen, fordi lesing av en kjent
+fil via full sti kan lykkes selv om bind-roten er «Stale file handle».
+Rotårsak: Unraid endrer en mappes NFS-fileid (`fileid changed` i kjerneloggen); da
+henger PVE-binds av *undermapper* (f.eks. CT106 `james-bond`, tidligere CT114 `z Music`
+og CT200 mp1), mens binds av delingsroten `/mnt/pve/Tower-media` leges selv.
+
 ## Faktisk kjede og eierskap
 
 n8n (CT310, .119:5678) → autentisert `POST http://10.0.0.135:9118/media/check`
@@ -22,6 +30,7 @@ betrodde RSA-oppføring, `HostKeyAlias=pc9` og
 | Emby .150:8096 | pc6/200 | API med gyldig versjon, konkret mediefillesing i LXC og Emby-Docker `/mnt` |
 | Tunarr .123:8005 | pc6/250 | konkret mediefillesing + HLS-spilleliste → videosegment |
 | Tunarr .122:8005 | pc9/106 | konkret mediefillesing + HLS-spilleliste → videosegment |
+| Navidrome .172:4533 | pc9/114 | lister `/media/z Music`, leser én lydfil i LXC og i `navidrome`-containeren, API `/ping` (lagt til 2026-11-29) |
 
 Begge verter: `findmnt` må bekrefte NFS/NFS4-kilden
 `10.0.0.101:/mnt/user/media` på `/mnt/pve/Tower-media`. En avgrenset søking
