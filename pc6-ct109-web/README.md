@@ -68,3 +68,4 @@ På skjermer under 760 px ligger topplinjen ikke fast øverst (den er høyere en
 
 ### Skånsom mot Google
 Google sperret hele hjemme-IP-en («Sorry … automated queries») fordi henteren gjorde flere hundre Google News-kall per runde – da virket heller ikke lenkene i nettleseren. Nå: minst 6 s mellom Google-kall (`GOOGLE_GAP`), toppsakene hentes høyst én gang i timen (`TOP_REFRESH`, ellers gjenbrukes forrige oversatte liste), og høyst 40 av de mindre landene/delstatene hentes per runde (`MAX_REFRESH`, de eldste først) i stedet for alle 138 hver fjerde runde. Loggen viser antall Google News-kall per runde.
+- 29.11: Het Nieuwsblad fikk direkte RSS-adresse; BNR → Sega, New Jersey Monitor → NJ Spotlight News, New Hampshire Bulletin → InDepthNH (begge blokkerer med 403), NUPI → Ny Tid. Fjernet duplikater (War on the Rocks, E24, Snopes, selfh.st sto to ganger i samme tema).

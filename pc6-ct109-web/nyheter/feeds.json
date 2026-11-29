@@ -1390,7 +1390,8 @@
     },
     {
      "name": "Het Nieuwsblad",
-     "url": "https://www.nieuwsblad.be/",
+     "url": "https://www.nieuwsblad.be/rss",
+     "home": "https://www.nieuwsblad.be/",
      "lean": "sentrum",
      "lang": "nl"
     },
@@ -1692,9 +1693,10 @@
      "lean": "sentrum"
     },
     {
-     "name": "BNR",
-     "url": "https://bnr.bg/",
-     "lean": "allmenn"
+     "name": "Sega",
+     "url": "https://www.segabg.com/rss",
+     "home": "https://www.segabg.com/",
+     "lean": "sentrum"
     },
     {
      "name": "Novinite",
@@ -5518,9 +5520,10 @@
      "lean": "sentrum"
     },
     {
-     "name": "New Jersey Monitor",
-     "url": "https://newjerseymonitor.com/",
-     "lean": "venstre"
+     "name": "NJ Spotlight News",
+     "url": "https://www.njspotlightnews.org/feed/",
+     "home": "https://www.njspotlightnews.org/",
+     "lean": "allmenn"
     }
    ]
   },
@@ -6394,9 +6397,10 @@
      "lean": "høyre"
     },
     {
-     "name": "New Hampshire Bulletin",
-     "url": "https://newhampshirebulletin.com/",
-     "lean": "venstre"
+     "name": "InDepthNH",
+     "url": "https://indepthnh.org/feed/",
+     "home": "https://indepthnh.org/",
+     "lean": "sentrum"
     }
    ]
   },
@@ -6992,11 +6996,6 @@
      "added": true
     },
     {
-     "name": "War on the Rocks",
-     "url": "https://warontherocks.com/feed/",
-     "lean": "sentrum"
-    },
-    {
      "name": "ECFR",
      "url": "https://ecfr.eu/",
      "lean": "sentrum",
@@ -7009,11 +7008,11 @@
      "added": true
     },
     {
-     "name": "NUPI",
-     "url": "https://www.nupi.no/",
-     "lean": "sentrum",
-     "lang": "no",
-     "added": true
+     "name": "Ny Tid",
+     "url": "https://www.nytid.no/feed/",
+     "home": "https://www.nytid.no/",
+     "lean": "venstre",
+     "lang": "no"
     },
     {
      "name": "Brookings",
@@ -7134,12 +7133,6 @@
      "lean": "høyre",
      "lang": "no",
      "added": true
-    },
-    {
-     "name": "E24",
-     "url": "https://e24.no/rss2/",
-     "lean": "sentrum",
-     "lang": "no"
     },
     {
      "name": "Dagens Industri",
@@ -7422,12 +7415,6 @@
      "lang": "no"
     },
     {
-     "name": "Snopes",
-     "url": "https://www.snopes.com/",
-     "lean": "sentrum",
-     "added": true
-    },
-    {
      "name": "PolitiFact",
      "url": "https://www.politifact.com/",
      "lean": "venstre",
@@ -7494,10 +7481,6 @@
      "name": "Proxmox",
      "url": "https://www.proxmox.com/en/about/company-details/press-releases",
      "added": true
-    },
-    {
-     "name": "selfh.st",
-     "url": "https://selfh.st/rss/"
     },
     {
      "name": "XDA Developers",
