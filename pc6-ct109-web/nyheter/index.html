@@ -76,6 +76,16 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
 .l-allmenn{color:#9ece6a}.l-statlig{color:#e0af68}.l-opposisjon{color:#bb9af7}.l-ukjent{color:#6b7280}
 .hide-ytre-venstre .paper.l-ytre-venstre,.hide-venstre .paper.l-venstre,.hide-sentrum .paper.l-sentrum,.hide-høyre .paper.l-høyre,
 .hide-ytre-høyre .paper.l-ytre-høyre,.hide-allmenn .paper.l-allmenn,.hide-statlig .paper.l-statlig,.hide-opposisjon .paper.l-opposisjon{display:none}
+/* mobil: topplinjen er høyere enn skjermen, så den kan ikke ligge fast øverst – da dekker den nyhetene.
+   Den scroller bort, og fanene og landknappene ligger på én rad som sveipes sidelengs. */
+@media (max-width:760px){
+  header{position:static}
+  .tabs,#nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;max-width:100%;scrollbar-width:none}
+  .tabs::-webkit-scrollbar,#nav::-webkit-scrollbar{display:none}
+  #nav a,#nav select{flex:0 0 auto}
+  .tabs{display:flex}
+  .tabs b{flex:0 0 auto}
+}
 </style>
 </head>
 <body>
@@ -124,7 +134,7 @@ const isShut = c => c.tier === 2 && !c.region ? !unshut.has(c.code) : shut.has(c
 let DATA = null;
 const hidden = new Set(store("hidden") || []);
 function applyPrefs(){
-  document.body.style.zoom = store("zoom") || 1.2;
+  document.body.style.zoom = store("zoom") || (innerWidth < 760 ? 1 : 1.2);
   const view = store("view") || "alle";
   document.body.className = ["v-" + view, view.startsWith("r-") ? "vr vr-" + view.slice(2) : "", store("orig") ? "showorig" : "", store("ing") ? "ingress" : "", store("wrap") ? "wrap" : "", "pp" + (store("pp") || (store("three") ? 3 : 2)), ...[...hidden].map(l => "hide-" + cls(l))].join(" ");
   document.getElementById("optOrig").checked = !!store("orig");
@@ -142,7 +152,7 @@ document.getElementById("chips").onclick = e => {
 document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf") [...RND.keys()].forEach(k => k.startsWith("all|") && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
 document.getElementById("optWrap").onchange = e => { store("wrap", e.target.checked); applyPrefs(); relayout(); };
 document.getElementById("optOrig").onchange = e => { store("orig", e.target.checked); applyPrefs(); relayout(); };
-const zoomBy = d => { store("zoom", Math.round(Math.min(2.2, Math.max(0.7, (store("zoom") || 1.2) + d)) * 10) / 10); applyPrefs(); relayout(); };
+const zoomBy = d => { store("zoom", Math.round(Math.min(2.2, Math.max(0.7, (store("zoom") || (innerWidth < 760 ? 1 : 1.2)) + d)) * 10) / 10); applyPrefs(); relayout(); };
 document.getElementById("zm").onclick = () => zoomBy(-0.1);
 document.getElementById("zp").onclick = () => zoomBy(0.1);
 document.getElementById("optIng").onchange = e => { store("ing", e.target.checked); applyPrefs(); relayout(); };

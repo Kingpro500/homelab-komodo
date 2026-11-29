@@ -62,3 +62,6 @@ enn norsk, svensk, dansk og engelsk maskinoversatt til norsk.
 
 ### 🎲 Tilfeldig-fane
 Fanen «🎲 Tilfeldig» viser alle land, delstater og temaer i helt tilfeldig rekkefølge – ingen faste plasser (heller ikke Norge eller de største landene). Klikk på fanen igjen for ny stokking.
+
+### Mobilvisning
+På skjermer under 760 px ligger topplinjen ikke fast øverst (den er høyere enn skjermen og dekket nyhetene). Fanene og landknappene ligger på én rad som sveipes sidelengs, og standard tekststørrelse er 1,0 i stedet for 1,2.
