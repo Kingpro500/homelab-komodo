@@ -19,7 +19,7 @@ services:
           temporary="/metrics/.tunarr_nfs_health.prom.$$"
           now="$$(date +%s)"
           {
-            echo '# HELP tunarr_nfs_media_path_healthy 1 when a read-only Tunarr media mount can be statted.'
+            echo '# HELP tunarr_nfs_media_path_healthy 1 when a read-only Tunarr media path can be statted and listed.'
             echo '# TYPE tunarr_nfs_media_path_healthy gauge'
             for item in \
               'james_bond:/media/james-bond' \
@@ -30,7 +30,7 @@ services:
               'theo_von:/media/theo-von'; do
               name="$${item%%:*}"
               path="$${item#*:}"
-              if stat -L "$$path" >/dev/null 2>&1; then result=1; else result=0; fi
+              if stat -L "$$path" >/dev/null 2>&1 && ls "$$path/" >/dev/null 2>&1; then result=1; else result=0; fi
               printf 'tunarr_nfs_media_path_healthy{path="%s"} %s\n' "$$name" "$$result"
             done
             echo '# HELP tunarr_nfs_media_check_timestamp_seconds Unix timestamp for the last completed complete NFS check.'
@@ -42,12 +42,8 @@ services:
         done
     volumes:
       - nfs-health-metrics:/metrics
-      - "/media/james-bond:/media/james-bond:ro"
-      - "/media/adam-carolla:/media/adam-carolla:ro"
-      - "/media/powerful-jre:/media/powerful-jre:ro"
-      - "/media/autotopnl:/media/autotopnl:ro"
-      - "/media/harrys-garage:/media/harrys-garage:ro"
-      - "/media/theo-von:/media/theo-von:ro"
+      - "/tower:/tower:ro"
+      - "/media:/media:ro"
 
   tunarr-session-checker:
     image: alpine:3.21.3

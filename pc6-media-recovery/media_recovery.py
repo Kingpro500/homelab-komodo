@@ -103,6 +103,7 @@ def version_audit(state,images,now):
 # Bounded traversal only under this existing media folder. No writes, full-tree scans or symlink traversal.
 READ_CODE="""import os,json,sys
 root=sys.argv[1]
+assert os.listdir(root) # a stale bind root can still pass a direct file read
 if len(sys.argv)>2:
  p=os.path.join(root,sys.argv[2])
  with open(p,'rb') as f: assert len(f.read(4096))>0
