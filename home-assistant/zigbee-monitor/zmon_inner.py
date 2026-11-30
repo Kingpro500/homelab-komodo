@@ -26,6 +26,9 @@ for ieee in name:
   if model[ieee].startswith('lumi.plug'): continue
   hb=c.execute("select value,last_updated from attributes_cache_v16 where ieee=? and cluster_id=0 and attr_id=65281 and manufacturer_code is null",(ieee,)).fetchone()
   f=ff01(hb[0]) if hb and isinstance(hb[0],bytes) else {}
+  pw={r[0]:r[1] for r in c.execute("select attr_id,value from attributes_cache_v16 where ieee=? and cluster_id=1 and attr_id in (32,33) and manufacturer_code is null",(ieee,))}
+  batt_pct=round(pw[33]/2) if isinstance(pw.get(33),(int,float)) and pw[33]<=200 else None
+  batt_mv=f.get(1) or (round(pw[32]*100) if isinstance(pw.get(32),(int,float)) else None)
   meas=c.execute("select max(last_updated) from attributes_cache_v16 where ieee=? and cluster_id in (1026,1029,1027)",(ieee,)).fetchone()[0]
   r=rel.get(ieee); route=[nm(struct.unpack('<H',r[1+2*k:3+2*k])[0]) for k in range(r[0])] if r else None
   par=[(name.get(p,p),q) for p,q in c.execute("select device_ieee,lqi from neighbors_v16 where ieee=? and relationship=1",(ieee,))]
@@ -33,5 +36,5 @@ for ieee in name:
   print(json.dumps({'ts':time.strftime('%Y-%m-%d %H:%M:%S'),'ieee':ieee,'name':name[ieee],'model':model[ieee],
    'last_seen_min':round((now-ls)/60,1) if ls else None,
    'hb_min':round((now-hb[1])/60,1) if hb else None,'meas_min':round((now-meas)/60,1) if meas else None,
-   'batt_mV':f.get(1),'hb_parent':nm(f[10]) if 10 in f else None,'hb_5':f.get(5),
+   'batt_mV':batt_mv,'batt_pct':batt_pct,'hb_parent':nm(f[10]) if 10 in f else None,'hb_5':f.get(5),
    'route':route,'nbr_parent':par},ensure_ascii=False))
