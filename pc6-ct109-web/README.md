@@ -74,3 +74,8 @@ Google sperret hele hjemme-IP-en («Sorry … automated queries») fordi hentere
 
 ### Hentefrekvens (fra 30.11)
 Bare Norge og USA (`FRESH=no,us`) hentes hver runde (hvert 30. min). Alle andre land, delstater og temaer spres jevnt over 12 timer (`SPREAD=43200`): hver runde hentes de eldste, så mange at alle fornyes minst én gang i løpet av 12 t (ca. 10 seksjoner per runde). Erstatter `refresh`/`TOP_REFRESH`/`MAX_REFRESH`/`MAX_TOP_SMALL`. Gir få Google-kall per runde.
+
+### ➕ Flere kilder (fra 30.11)
+Hvert land kan ha en liste `extra` i feeds.json med ekstra kilder (aviser, regionaviser, sport, økonomi, teknologi, kultur m.m.). De vises ikke på forsiden, men under en lukket rad «➕ flere kilder (N)» nederst i landboksen; innholdet ligger i egen fil `extra.json` som lastes først når raden åpnes (forsiden blir like rask).
+Henting: hver ekstrakilde hentes én gang i døgnet (`EXTRA_SPREAD=86400`), jevnt fordelt (ca. 7 per runde for 240 kilder), 5 saker per kilde (`EXTRA_PER`). Mangler RSS brukes bare Bing-søk – aldri Google News. Oversettelse: eget tak på 150 nye titler per runde (`MAX_NEW_EXTRA_TRANSLATIONS`); titler som ikke rakk det, prøves igjen i senere runder. Ingresser oversettes ikke for ekstrakildene.
+Pilot: 20 testede ekstrakilder for Norge, Sverige, Danmark, Finland, Island, USA, Storbritannia, Tyskland, Frankrike, Japan, India og Brasil.

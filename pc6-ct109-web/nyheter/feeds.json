@@ -102,7 +102,109 @@
      "lean": "ytre høyre"
     }
    ],
-   "region": "norden"
+   "region": "norden",
+   "extra": [
+    {
+     "name": "TV 2",
+     "url": "https://www.tv2.no/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Adresseavisen",
+     "url": "https://www.adressa.no/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Fædrelandsvennen",
+     "url": "https://www.fvn.no/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "iTromsø",
+     "url": "https://www.itromso.no/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nordlys",
+     "url": "https://www.nordlys.no/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Romerikes Blad",
+     "url": "https://www.rb.no/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Drammens Tidende",
+     "url": "https://www.dt.no/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sunnmørsposten",
+     "url": "https://www.smp.no/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Avisa Nordland",
+     "url": "https://www.an.no/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Hamar Arbeiderblad",
+     "url": "https://www.h-a.no/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nationen",
+     "url": "https://www.nationen.no/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Morgenbladet",
+     "url": "https://www.morgenbladet.no/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "FriFagbevegelse",
+     "url": "https://frifagbevegelse.no/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Steigan.no",
+     "url": "https://steigan.no/feed/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "Khrono",
+     "url": "https://khrono.no/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Fiskeribladet",
+     "url": "https://www.fiskeribladet.no/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Journalisten",
+     "url": "https://journalisten.no/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "NRK Sport",
+     "url": "https://www.nrk.no/sport/toppsaker.rss",
+     "lean": "allmenn"
+    },
+    {
+     "name": "NRK Vestland",
+     "url": "https://www.nrk.no/vestland/toppsaker.rss",
+     "lean": "allmenn"
+    },
+    {
+     "name": "NRK Nordland",
+     "url": "https://www.nrk.no/nordland/toppsaker.rss",
+     "lean": "allmenn"
+    }
+   ]
   },
   {
    "code": "se",
@@ -163,7 +265,109 @@
      "lean": "sentrum"
     }
    ],
-   "region": "norden"
+   "region": "norden",
+   "extra": [
+    {
+     "name": "Göteborgs-Posten",
+     "url": "https://www.gp.se/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "SVT Nyheter",
+     "url": "https://www.svt.se/nyheter/rss.xml",
+     "lean": "allmenn"
+    },
+    {
+     "name": "TV4 Nyheter",
+     "url": "https://www.tv4.se/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Dagens ETC",
+     "url": "https://www.etc.se/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Arbetet",
+     "url": "https://arbetet.se/feed",
+     "lean": "venstre"
+    },
+    {
+     "name": "Fokus",
+     "url": "https://www.fokus.se/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Bulletin",
+     "url": "https://bulletin.nu/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Nyheter Idag",
+     "url": "https://nyheteridag.se/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "Fria Tider",
+     "url": "https://www.friatider.se/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "Omni",
+     "url": "https://omni.se/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Upsala Nya Tidning",
+     "url": "https://unt.se/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Norrländska Socialdemokraten",
+     "url": "https://nsd.se/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Helsingborgs Dagblad",
+     "url": "https://www.hd.se/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Västerbottens-Kuriren",
+     "url": "https://www.vk.se/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Dagen",
+     "url": "https://www.dagen.se/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Expo",
+     "url": "https://expo.se/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Ny Teknik",
+     "url": "https://www.nyteknik.se/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Forskning & Framsteg",
+     "url": "https://fof.se/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Feber",
+     "url": "https://feber.se/rss/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "SweClockers",
+     "url": "https://www.sweclockers.com/feeds/nyheter",
+     "lean": "allmenn"
+    }
+   ]
   },
   {
    "code": "dk",
@@ -226,7 +430,109 @@
      "lean": "ytre høyre"
     }
    ],
-   "region": "norden"
+   "region": "norden",
+   "extra": [
+    {
+     "name": "Ekstra Bladet",
+     "url": "https://ekstrabladet.dk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "B.T.",
+     "url": "https://www.bt.dk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Weekendavisen",
+     "url": "https://www.weekendavisen.dk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Børsen",
+     "url": "https://borsen.dk/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Altinget (DK)",
+     "url": "https://www.altinget.dk/rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Fyens Stiftstidende",
+     "url": "https://fyens.dk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "JydskeVestkysten",
+     "url": "https://jv.dk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nordjyske",
+     "url": "https://nordjyske.dk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Århus Stiftstidende",
+     "url": "https://stiften.dk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ingeniøren",
+     "url": "https://ing.dk/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Version2",
+     "url": "https://www.version2.dk/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Videnskab.dk",
+     "url": "https://videnskab.dk/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Finans.dk",
+     "url": "https://finans.dk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kontrast",
+     "url": "https://www.kontrast.dk/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Dagens.dk",
+     "url": "https://www.dagens.dk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Tipsbladet",
+     "url": "https://www.tipsbladet.dk/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Bold.dk",
+     "url": "https://www.bold.dk/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Ræson",
+     "url": "https://raeson.dk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Danwatch",
+     "url": "https://danwatch.dk/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Frihedsbrevet",
+     "url": "https://www.frihedsbrevet.dk/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "fi",
@@ -277,7 +583,112 @@
      "lean": "ytre høyre"
     }
    ],
-   "region": "norden"
+   "region": "norden",
+   "extra": [
+    {
+     "name": "Ilta-Sanomat",
+     "url": "https://www.is.fi/rss/tuoreimmat.xml",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Iltalehti",
+     "url": "https://www.iltalehti.fi/rss/uutiset.xml",
+     "lean": "sentrum"
+    },
+    {
+     "name": "MTV Uutiset",
+     "url": "https://www.mtvuutiset.fi/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Kauppalehti",
+     "url": "https://www.kauppalehti.fi/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Talouselämä",
+     "url": "https://www.talouselama.fi/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Aamulehti",
+     "url": "https://www.aamulehti.fi/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Turun Sanomat",
+     "url": "https://www.ts.fi/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kaleva",
+     "url": "https://www.kaleva.fi/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Hufvudstadsbladet",
+     "url": "https://www.hbl.fi/",
+     "lean": "sentrum",
+     "lang": "sv"
+    },
+    {
+     "name": "Svenska Yle",
+     "url": "https://svenska.yle.fi/",
+     "lean": "allmenn",
+     "lang": "sv"
+    },
+    {
+     "name": "Yle News (engelsk)",
+     "url": "https://feeds.yle.fi/uutiset/v1/recent.rss?publisherIds=YLE_NEWS",
+     "lean": "allmenn",
+     "lang": "en"
+    },
+    {
+     "name": "Maaseudun Tulevaisuus",
+     "url": "https://www.maaseuduntulevaisuus.fi/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Tekniikka & Talous",
+     "url": "https://www.tekniikkatalous.fi/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Tivi",
+     "url": "https://www.tivi.fi/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Suomen Kuvalehti",
+     "url": "https://suomenkuvalehti.fi/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kotimaa",
+     "url": "https://www.kotimaa.fi/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Voima",
+     "url": "https://voima.fi/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "Etelä-Suomen Sanomat",
+     "url": "https://www.ess.fi/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Savon Sanomat",
+     "url": "https://www.savonsanomat.fi/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ilkka-Pohjalainen",
+     "url": "https://www.ilkkapohjalainen.fi/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "gb",
@@ -378,6 +789,108 @@
    "also": [
     "norden",
     "amerika"
+   ],
+   "extra": [
+    {
+     "name": "The Times",
+     "url": "https://www.thetimes.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "The i Paper",
+     "url": "https://inews.co.uk/feed",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Daily Mirror",
+     "url": "https://www.mirror.co.uk/news/?service=rss",
+     "lean": "venstre"
+    },
+    {
+     "name": "Evening Standard",
+     "url": "https://www.standard.co.uk/rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Metro",
+     "url": "https://metro.co.uk/feed/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "ITV News",
+     "url": "https://www.itv.com/news/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Channel 4 News",
+     "url": "https://www.channel4.com/news/feed",
+     "lean": "venstre"
+    },
+    {
+     "name": "Novara Media",
+     "url": "https://novaramedia.com/feed/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "The Critic",
+     "url": "https://thecritic.co.uk/feed/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Guido Fawkes",
+     "url": "https://order-order.com/feed/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Byline Times",
+     "url": "https://bylinetimes.com/feed/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Manchester Evening News",
+     "url": "https://www.manchestereveningnews.co.uk/?service=rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Scotsman",
+     "url": "https://www.scotsman.com/rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The National (Skottland)",
+     "url": "https://www.thenational.scot/news/rss/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Irish Times",
+     "url": "https://www.irishtimes.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "RTÉ News",
+     "url": "https://www.rte.ie/feeds/rss/?index=/news/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Irish Independent",
+     "url": "https://www.independent.ie/rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "WalesOnline",
+     "url": "https://www.walesonline.co.uk/?service=rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "BBC Sport",
+     "url": "https://feeds.bbci.co.uk/sport/rss.xml",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Politics.co.uk",
+     "url": "https://www.politics.co.uk/feed/",
+     "lean": "sentrum"
+    }
    ]
   },
   {
@@ -514,6 +1027,108 @@
     "norden",
     "europa",
     "usa"
+   ],
+   "extra": [
+    {
+     "name": "NBC News",
+     "url": "https://feeds.nbcnews.com/nbcnews/public/news",
+     "lean": "venstre"
+    },
+    {
+     "name": "CBS News",
+     "url": "https://www.cbsnews.com/latest/rss/main",
+     "lean": "sentrum"
+    },
+    {
+     "name": "NPR",
+     "url": "https://feeds.npr.org/1001/rss.xml",
+     "lean": "allmenn"
+    },
+    {
+     "name": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/feeds/rss/headlines",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Politico",
+     "url": "https://rss.politico.com/politics-news.xml",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Axios",
+     "url": "https://api.axios.com/feed/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Atlantic",
+     "url": "https://www.theatlantic.com/feed/all/",
+     "lean": "venstre"
+    },
+    {
+     "name": "The New Yorker",
+     "url": "https://www.newyorker.com/feed/everything",
+     "lean": "venstre"
+    },
+    {
+     "name": "Vox",
+     "url": "https://www.vox.com/rss/index.xml",
+     "lean": "venstre"
+    },
+    {
+     "name": "Mother Jones",
+     "url": "https://www.motherjones.com/feed/",
+     "lean": "venstre"
+    },
+    {
+     "name": "The Intercept",
+     "url": "https://theintercept.com/feed/?lang=en",
+     "lean": "venstre"
+    },
+    {
+     "name": "The Federalist",
+     "url": "https://thefederalist.com/feed/",
+     "lean": "høyre"
+    },
+    {
+     "name": "The Blaze",
+     "url": "https://www.theblaze.com/feeds/feed.rss",
+     "lean": "høyre"
+    },
+    {
+     "name": "The Daily Wire",
+     "url": "https://www.dailywire.com/feeds/rss.xml",
+     "lean": "høyre"
+    },
+    {
+     "name": "Washington Free Beacon",
+     "url": "https://freebeacon.com/feed/",
+     "lean": "høyre"
+    },
+    {
+     "name": "RealClearPolitics",
+     "url": "https://www.realclearpolitics.com/index.xml",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Hill",
+     "url": "https://thehill.com/feed/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "CNBC",
+     "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Semafor",
+     "url": "https://www.semafor.com/rss.xml",
+     "lean": "sentrum"
+    },
+    {
+     "name": "ZeroHedge",
+     "url": "https://feeds.feedburner.com/zerohedge/feed",
+     "lean": "ytre høyre"
+    }
    ]
   },
   {
@@ -605,7 +1220,109 @@
      "lang": "en"
     }
    ],
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Süddeutsche Zeitung",
+     "url": "https://rss.sueddeutsche.de/rss/Topthemen",
+     "lean": "venstre"
+    },
+    {
+     "name": "Die Welt",
+     "url": "https://www.welt.de/feeds/latest.rss",
+     "lean": "høyre"
+    },
+    {
+     "name": "Bild",
+     "url": "https://www.bild.de/feed/alles.xml",
+     "lean": "høyre"
+    },
+    {
+     "name": "Tagesschau",
+     "url": "https://www.tagesschau.de/xml/rss2/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "ZDFheute",
+     "url": "https://www.zdf.de/rss/zdf/nachrichten",
+     "lean": "allmenn"
+    },
+    {
+     "name": "n-tv",
+     "url": "https://www.n-tv.de/rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Handelsblatt",
+     "url": "https://www.handelsblatt.com/contentexport/feed/top-themen",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Tagesspiegel",
+     "url": "https://www.tagesspiegel.de/contentexport/feed/home",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Stern",
+     "url": "https://www.stern.de/feed/standard/alle-nachrichten/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Cicero",
+     "url": "https://www.cicero.de/rss.xml",
+     "lean": "høyre"
+    },
+    {
+     "name": "Tichys Einblick",
+     "url": "https://www.tichyseinblick.de/feed/",
+     "lean": "høyre"
+    },
+    {
+     "name": "nd",
+     "url": "https://www.nd-aktuell.de/rss/aktuell.php",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "der Freitag",
+     "url": "https://www.freitag.de/RSS",
+     "lean": "venstre"
+    },
+    {
+     "name": "heise online",
+     "url": "https://www.heise.de/rss/heise-atom.xml",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Golem",
+     "url": "https://rss.golem.de/rss.php?feed=RSS2.0",
+     "lean": "allmenn"
+    },
+    {
+     "name": "kicker",
+     "url": "https://newsfeed.kicker.de/news/aktuell",
+     "lean": "allmenn"
+    },
+    {
+     "name": "netzpolitik.org",
+     "url": "https://netzpolitik.org/feed/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Kurier (AT)",
+     "url": "https://kurier.at/xml/rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Die Presse (AT)",
+     "url": "https://www.diepresse.com/rss/",
+     "lean": "høyre"
+    },
+    {
+     "name": "ORF",
+     "url": "https://rss.orf.at/news.xml",
+     "lean": "allmenn"
+    }
+   ]
   },
   {
    "code": "fr",
@@ -658,7 +1375,109 @@
      "lean": "ytre høyre"
     }
    ],
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Le Parisien",
+     "url": "https://feeds.leparisien.fr/leparisien/rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "France 24",
+     "url": "https://www.france24.com/fr/rss",
+     "lean": "allmenn"
+    },
+    {
+     "name": "franceinfo",
+     "url": "https://www.francetvinfo.fr/titres.rss",
+     "lean": "allmenn"
+    },
+    {
+     "name": "20 Minutes",
+     "url": "https://www.20minutes.fr/feeds/rss-une.xml",
+     "lean": "sentrum"
+    },
+    {
+     "name": "L'Express",
+     "url": "https://www.lexpress.fr/arc/outboundfeeds/rss/alaune.xml",
+     "lean": "sentrum"
+    },
+    {
+     "name": "L'Obs",
+     "url": "https://www.nouvelobs.com/a-la-une/rss.xml",
+     "lean": "venstre"
+    },
+    {
+     "name": "Marianne",
+     "url": "https://www.marianne.net/rss.xml",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Mediapart",
+     "url": "https://www.mediapart.fr/articles/feed",
+     "lean": "venstre"
+    },
+    {
+     "name": "Le Monde diplomatique",
+     "url": "https://www.monde-diplomatique.fr/rss/",
+     "lean": "venstre"
+    },
+    {
+     "name": "BFMTV",
+     "url": "https://www.bfmtv.com/rss/news-24-7/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "RFI",
+     "url": "https://www.rfi.fr/fr/rss",
+     "lean": "allmenn"
+    },
+    {
+     "name": "L'Équipe",
+     "url": "https://dwh.lequipe.fr/api/edito/rss?path=/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "La Croix",
+     "url": "https://www.la-croix.com/RSS",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Causeur",
+     "url": "https://www.causeur.fr/feed",
+     "lean": "høyre"
+    },
+    {
+     "name": "Boulevard Voltaire",
+     "url": "https://www.bvoltaire.fr/feed/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "Le JDD",
+     "url": "https://www.lejdd.fr/rss.xml",
+     "lean": "høyre"
+    },
+    {
+     "name": "Reporterre",
+     "url": "https://reporterre.net/spip.php?page=backend",
+     "lean": "venstre"
+    },
+    {
+     "name": "Numerama",
+     "url": "https://www.numerama.com/feed/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "01net",
+     "url": "https://www.01net.com/actualites/feed/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "La Dépêche",
+     "url": "https://www.ladepeche.fr/rss.xml",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "it",
@@ -2143,7 +2962,112 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "norden"
+   "region": "norden",
+   "extra": [
+    {
+     "name": "DV",
+     "url": "https://www.dv.is/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Mannlíf",
+     "url": "https://www.mannlif.is/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Viðskiptablaðið",
+     "url": "https://vb.is/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Bændablaðið",
+     "url": "https://www.bbl.is/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Reykjavík Grapevine",
+     "url": "https://grapevine.is/",
+     "lean": "venstre",
+     "lang": "en"
+    },
+    {
+     "name": "Iceland Monitor",
+     "url": "https://icelandmonitor.mbl.is/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Nútíminn",
+     "url": "https://nutiminn.is/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Akureyri.net",
+     "url": "https://www.akureyri.net/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Feykir",
+     "url": "https://www.feykir.is/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Víkurfréttir",
+     "url": "https://www.vf.is/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Eyjafréttir",
+     "url": "https://eyjafrettir.is/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Skessuhorn",
+     "url": "https://skessuhorn.is/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Vísindavefurinn",
+     "url": "https://www.visindavefur.is/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "mbl.is Sport",
+     "url": "https://www.mbl.is/feeds/sport/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Kjarninn / Heimildin Viðskipti",
+     "url": "https://heimildin.is/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Iceland Review Travel",
+     "url": "https://www.icelandreview.com/",
+     "lean": "allmenn",
+     "lang": "en"
+    },
+    {
+     "name": "mbl.is Viðskipti",
+     "url": "https://www.mbl.is/feeds/vidskipti/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Bæjarins besta",
+     "url": "https://www.bb.is/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Samstöðin",
+     "url": "https://samstodin.is/",
+     "lean": "venstre"
+    },
+    {
+     "name": "RÚV Íþróttir",
+     "url": "https://www.ruv.is/rss/ithrottir",
+     "lean": "allmenn"
+    }
+   ]
   },
   {
    "code": "ba",
@@ -2471,7 +3395,113 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "Kyodo News",
+     "url": "https://english.kyodonews.net/",
+     "lean": "allmenn",
+     "lang": "en"
+    },
+    {
+     "name": "Tokyo Shimbun",
+     "url": "https://www.tokyo-np.co.jp/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Toyo Keizai",
+     "url": "https://toyokeizai.net/list/feed/rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Diamond Online",
+     "url": "https://diamond.jp/list/feed/rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "ITmedia",
+     "url": "https://rss.itmedia.co.jp/rss/2.0/itmedia_all.xml",
+     "lean": "allmenn"
+    },
+    {
+     "name": "GIGAZINE",
+     "url": "https://gigazine.net/news/rss_2.0/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Yahoo! News Japan",
+     "url": "https://news.yahoo.co.jp/rss/topics/top-picks.xml",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Livedoor News",
+     "url": "https://news.livedoor.com/topics/rss/top.xml",
+     "lean": "allmenn"
+    },
+    {
+     "name": "J-CAST News",
+     "url": "https://www.j-cast.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Bunshun Online",
+     "url": "https://bunshun.jp/list/feed/rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "President Online",
+     "url": "https://president.jp/list/rss",
+     "lean": "høyre"
+    },
+    {
+     "name": "Nippon.com",
+     "url": "https://www.nippon.com/en/",
+     "lean": "allmenn",
+     "lang": "en"
+    },
+    {
+     "name": "Jiji Press",
+     "url": "https://www.jiji.com/rss/ranking.rdf",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Nikkei xTECH",
+     "url": "https://xtech.nikkei.com/rss/index.rdf",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Impress Watch",
+     "url": "https://www.watch.impress.co.jp/data/rss/1.0/ipw/feed.rdf",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Natalie (musikk)",
+     "url": "https://natalie.mu/music/feed/news",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Anime News Network",
+     "url": "https://www.animenewsnetwork.com/all/rss.xml",
+     "lean": "allmenn",
+     "lang": "en"
+    },
+    {
+     "name": "SoraNews24",
+     "url": "https://soranews24.com/feed/",
+     "lean": "allmenn",
+     "lang": "en"
+    },
+    {
+     "name": "HuffPost Japan",
+     "url": "https://www.huffingtonpost.jp/feeds/index.xml",
+     "lean": "venstre"
+    },
+    {
+     "name": "Hokkaido Shimbun",
+     "url": "https://www.hokkaido-np.co.jp/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "in",
@@ -2535,7 +3565,111 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "Deccan Herald",
+     "url": "https://www.deccanherald.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Telegraph India",
+     "url": "https://www.telegraphindia.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "India Today",
+     "url": "https://www.indiatoday.in/rss/home",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Economic Times",
+     "url": "https://economictimes.indiatimes.com/rssfeedsdefault.cms",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Mint",
+     "url": "https://www.livemint.com/rss/news",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Business Standard",
+     "url": "https://www.business-standard.com/rss/home_page_top_stories.rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The News Minute",
+     "url": "https://www.thenewsminute.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Frontline",
+     "url": "https://frontline.thehindu.com/feeder/default.rss",
+     "lean": "venstre"
+    },
+    {
+     "name": "ESPNcricinfo",
+     "url": "https://www.espncricinfo.com/rss/content/story/feeds/0.xml",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Bollywood Hungama",
+     "url": "https://www.bollywoodhungama.com/feed/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Aaj Tak (hindi)",
+     "url": "https://www.aajtak.in/rssfeeds/?id=home",
+     "lean": "høyre",
+     "lang": "hi"
+    },
+    {
+     "name": "Dainik Bhaskar (hindi)",
+     "url": "https://www.bhaskar.com/",
+     "lean": "sentrum",
+     "lang": "hi"
+    },
+    {
+     "name": "The Federal",
+     "url": "https://thefederal.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Organiser",
+     "url": "https://organiser.org/feed/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "National Herald",
+     "url": "https://www.nationalheraldindia.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Outlook India",
+     "url": "https://www.outlookindia.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Caravan",
+     "url": "https://caravanmagazine.in/",
+     "lean": "venstre"
+    },
+    {
+     "name": "The Hindu BusinessLine",
+     "url": "https://www.thehindubusinessline.com/feeder/default.rss",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Times Now",
+     "url": "https://www.timesnownews.com/feeds/gns-en-latest.xml",
+     "lean": "høyre"
+    },
+    {
+     "name": "LiveLaw",
+     "url": "https://www.livelaw.in/",
+     "lean": "allmenn"
+    }
+   ]
   },
   {
    "code": "br",
@@ -2589,7 +3723,109 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "g1",
+     "url": "https://g1.globo.com/rss/g1/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "CNN Brasil",
+     "url": "https://www.cnnbrasil.com.br/feed/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Metrópoles",
+     "url": "https://www.metropoles.com/feed",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Poder360",
+     "url": "https://www.poder360.com.br/feed/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Valor Econômico",
+     "url": "https://valor.globo.com/rss/valor",
+     "lean": "sentrum"
+    },
+    {
+     "name": "InfoMoney",
+     "url": "https://www.infomoney.com.br/feed/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Exame",
+     "url": "https://exame.com/feed/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Veja",
+     "url": "https://veja.abril.com.br/feed/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Gazeta do Povo",
+     "url": "https://www.gazetadopovo.com.br/feed/rss/ultimas-noticias.xml",
+     "lean": "høyre"
+    },
+    {
+     "name": "Jovem Pan",
+     "url": "https://jovempan.com.br/feed",
+     "lean": "høyre"
+    },
+    {
+     "name": "Revista Fórum",
+     "url": "https://revistaforum.com.br/feed",
+     "lean": "venstre"
+    },
+    {
+     "name": "Brasil 247",
+     "url": "https://www.brasil247.com/feed",
+     "lean": "venstre"
+    },
+    {
+     "name": "The Intercept Brasil",
+     "url": "https://www.intercept.com.br/feed/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Diário do Centro do Mundo",
+     "url": "https://www.diariodocentrodomundo.com.br/feed/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Correio Braziliense",
+     "url": "https://www.correiobraziliense.com.br/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "GZH",
+     "url": "https://gauchazh.clicrbs.com.br/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nexo",
+     "url": "https://www.nexojornal.com.br/rss.xml",
+     "lean": "sentrum"
+    },
+    {
+     "name": "piauí",
+     "url": "https://piaui.folha.uol.com.br/feed/",
+     "lean": "venstre"
+    },
+    {
+     "name": "ge (Globo Esporte)",
+     "url": "https://ge.globo.com/rss/ge/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Olhar Digital",
+     "url": "https://olhardigital.com.br/feed/",
+     "lean": "allmenn"
+    }
+   ]
   },
   {
    "code": "ca",
