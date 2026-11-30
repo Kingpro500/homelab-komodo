@@ -203,6 +203,84 @@
      "name": "NRK Nordland",
      "url": "https://www.nrk.no/nordland/toppsaker.rss",
      "lean": "allmenn"
+    },
+    {
+     "name": "ABC Nyheter",
+     "url": "https://www.abcnyheter.no/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Dagen",
+     "url": "https://www.dagen.no/",
+     "lean": "høyre",
+     "bm": true
+    },
+    {
+     "name": "Human Rights Service",
+     "url": "https://www.rights.no/",
+     "lean": "ytre høyre",
+     "bm": true
+    },
+    {
+     "name": "Gamer.no",
+     "url": "https://www.gamer.no/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Nidaros",
+     "url": "https://www.nidaros.no/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Tidens Krav",
+     "url": "https://www.tk.no/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Åndalsnes Avis",
+     "url": "https://www.andalsnes-avis.no/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "BilNorge",
+     "url": "https://www.bilnorge.no/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Motor",
+     "url": "https://www.motor.no/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Tjen Folket Media",
+     "url": "https://tjen-folket.no/",
+     "lean": "ytre venstre",
+     "bm": true
+    },
+    {
+     "name": "Norge IDAG",
+     "url": "https://www.idag.no/",
+     "lean": "høyre",
+     "bm": true
+    },
+    {
+     "name": "Klikk",
+     "url": "https://www.klikk.no/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Innomag",
+     "url": "https://www.innomag.no/",
+     "lean": "sentrum",
+     "bm": true
     }
    ]
   },
@@ -366,6 +444,12 @@
      "name": "SweClockers",
      "url": "https://www.sweclockers.com/feeds/nyheter",
      "lean": "allmenn"
+    },
+    {
+     "name": "Stoppa Pressarna",
+     "url": "https://stoppapressarna.se/",
+     "lean": "venstre",
+     "bm": true
     }
    ]
   },
@@ -531,6 +615,24 @@
      "name": "Frihedsbrevet",
      "url": "https://www.frihedsbrevet.dk/",
      "lean": "sentrum"
+    },
+    {
+     "name": "Se og Hør",
+     "url": "https://www.seoghoer.dk/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Document.dk",
+     "url": "https://www.document.dk/",
+     "lean": "ytre høyre",
+     "bm": true
+    },
+    {
+     "name": "Snaphanen",
+     "url": "https://snaphanen.dk/",
+     "lean": "ytre høyre",
+     "bm": true
     }
    ]
   },
@@ -890,6 +992,30 @@
      "name": "Politics.co.uk",
      "url": "https://www.politics.co.uk/feed/",
      "lean": "sentrum"
+    },
+    {
+     "name": "Auto Express",
+     "url": "https://www.autoexpress.co.uk/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Trusted Reviews",
+     "url": "https://www.trustedreviews.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "The Irish News",
+     "url": "https://www.irishnews.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Free West Media",
+     "url": "https://freewestmedia.com/",
+     "lean": "ytre høyre",
+     "bm": true
     }
    ]
   },
@@ -1128,6 +1254,150 @@
      "name": "ZeroHedge",
      "url": "https://feeds.feedburner.com/zerohedge/feed",
      "lean": "ytre høyre"
+    },
+    {
+     "name": "CNN",
+     "url": "https://edition.cnn.com/",
+     "lean": "venstre",
+     "bm": true
+    },
+    {
+     "name": "9to5Mac",
+     "url": "https://9to5mac.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Engadget",
+     "url": "https://www.engadget.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Lifehacker",
+     "url": "https://lifehacker.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "PJ Media",
+     "url": "https://pjmedia.com/",
+     "lean": "høyre",
+     "bm": true
+    },
+    {
+     "name": "RedState",
+     "url": "https://redstate.com/",
+     "lean": "høyre",
+     "bm": true
+    },
+    {
+     "name": "The Daily Signal",
+     "url": "https://www.dailysignal.com/",
+     "lean": "høyre",
+     "bm": true
+    },
+    {
+     "name": "FrontPage Mag",
+     "url": "https://www.frontpagemag.com/",
+     "lean": "ytre høyre",
+     "bm": true
+    },
+    {
+     "name": "The Conservative Treehouse",
+     "url": "https://theconservativetreehouse.com/",
+     "lean": "ytre høyre",
+     "bm": true
+    },
+    {
+     "name": "RadarOnline",
+     "url": "https://radaronline.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Perez Hilton",
+     "url": "https://perezhilton.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "TorrentFreak",
+     "url": "https://torrentfreak.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "TechNewsWorld",
+     "url": "https://www.technewsworld.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "TechHive",
+     "url": "https://www.techhive.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "BetaNews",
+     "url": "https://betanews.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "MakeUseOf",
+     "url": "https://www.makeuseof.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Fast Company",
+     "url": "https://www.fastcompany.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Autoweek",
+     "url": "https://www.autoweek.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Car and Driver",
+     "url": "https://www.caranddriver.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Investopedia",
+     "url": "https://www.investopedia.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Astral Codex Ten",
+     "url": "https://www.astralcodexten.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "TheGamer",
+     "url": "https://www.thegamer.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "JNS",
+     "url": "https://www.jns.org/",
+     "lean": "høyre",
+     "bm": true
+    },
+    {
+     "name": "WISH-TV",
+     "url": "https://www.wishtv.com/",
+     "lean": "sentrum",
+     "bm": true
     }
    ]
   },
@@ -1321,6 +1591,30 @@
      "name": "ORF",
      "url": "https://rss.orf.at/news.xml",
      "lean": "allmenn"
+    },
+    {
+     "name": "Hamburger Abendblatt",
+     "url": "https://www.abendblatt.de/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Frankfurter Rundschau",
+     "url": "https://www.fr.de/",
+     "lean": "venstre",
+     "bm": true
+    },
+    {
+     "name": "Main-Post",
+     "url": "https://www.mainpost.de/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "NDR",
+     "url": "https://www.ndr.de/",
+     "lean": "allmenn",
+     "bm": true
     }
    ]
   },
@@ -1476,6 +1770,12 @@
      "name": "La Dépêche",
      "url": "https://www.ladepeche.fr/rss.xml",
      "lean": "sentrum"
+    },
+    {
+     "name": "HuffPost France",
+     "url": "https://www.huffingtonpost.fr/",
+     "lean": "venstre",
+     "bm": true
     }
    ]
   },
@@ -1555,7 +1855,15 @@
      "added": true
     }
    ],
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Il Foglio",
+     "url": "https://www.ilfoglio.it/",
+     "lean": "høyre",
+     "bm": true
+    }
+   ]
   },
   {
    "code": "es",
@@ -1619,7 +1927,15 @@
      "added": true
     }
    ],
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "El Periódico",
+     "url": "https://www.elperiodico.com/",
+     "lean": "venstre",
+     "bm": true
+    }
+   ]
   },
   {
    "code": "gr",
@@ -1804,6 +2120,20 @@
     "norden",
     "europa",
     "amerika"
+   ],
+   "extra": [
+    {
+     "name": "Jerusalem Post",
+     "url": "https://www.jpost.com/",
+     "lean": "høyre",
+     "bm": true
+    },
+    {
+     "name": "Israel Hayom (en)",
+     "url": "https://www.israelhayom.com/",
+     "lean": "høyre",
+     "bm": true
+    }
    ]
   },
   {
@@ -1866,7 +2196,15 @@
      "lean": "ytre høyre"
     }
    ],
-   "region": "midtosten"
+   "region": "midtosten",
+   "extra": [
+    {
+     "name": "Fars News",
+     "url": "https://www.farsnews.ir/",
+     "lean": "ytre høyre",
+     "bm": true
+    }
+   ]
   },
   {
    "code": "me",
@@ -2015,7 +2353,21 @@
      "added": true
     }
    ],
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Nezavisimaya Gazeta",
+     "url": "https://www.ng.ru/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "VladNews",
+     "url": "https://vladnews.ru/",
+     "lean": "sentrum",
+     "bm": true
+    }
+   ]
   },
   {
    "code": "nl",
@@ -2064,7 +2416,21 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "AD",
+     "url": "https://www.ad.nl/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "De Gelderlander",
+     "url": "https://www.gelderlander.nl/",
+     "lean": "sentrum",
+     "bm": true
+    }
+   ]
   },
   {
    "code": "ch",
@@ -2176,7 +2542,57 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Dziennik Polski",
+     "url": "https://dziennikpolski24.pl/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Fakt",
+     "url": "https://www.fakt.pl/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Interia",
+     "url": "https://www.interia.pl/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Onet",
+     "url": "https://www.onet.pl/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Puls Biznesu",
+     "url": "https://www.pb.pl/",
+     "lean": "høyre",
+     "bm": true
+    },
+    {
+     "name": "Super Express",
+     "url": "https://www.se.pl/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Wirtualna Polska",
+     "url": "https://www.wp.pl/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "Przegląd Sportowy",
+     "url": "https://przegladsportowy.onet.pl/",
+     "lean": "sentrum",
+     "bm": true
+    }
+   ]
   },
   {
    "code": "be",
@@ -2286,7 +2702,15 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Evenimentul Zilei",
+     "url": "https://evz.ro/",
+     "lean": "høyre",
+     "bm": true
+    }
+   ]
   },
   {
    "code": "cz",
@@ -3668,6 +4092,18 @@
      "name": "LiveLaw",
      "url": "https://www.livelaw.in/",
      "lean": "allmenn"
+    },
+    {
+     "name": "The New Indian Express",
+     "url": "https://www.newindianexpress.com/",
+     "lean": "sentrum",
+     "bm": true
+    },
+    {
+     "name": "The Siasat Daily",
+     "url": "https://www.siasat.com/",
+     "lean": "venstre",
+     "bm": true
     }
    ]
   },
