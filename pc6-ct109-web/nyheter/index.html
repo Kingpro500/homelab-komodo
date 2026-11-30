@@ -263,7 +263,8 @@ async function load(){
   layout();
   EXTRA = null;
   xopen.forEach(code => showExtra(code));
-  if (location.hash) goTo(decodeURIComponent(location.hash.slice(1)));
+  // hopp til #kode i adressen én gang, og fjern den etterpå – ellers åpnes den boksen igjen ved hver innlasting
+  if (location.hash) { goTo(decodeURIComponent(location.hash.slice(1))); history.replaceState(null, "", location.pathname + location.search); }
 }
 // Landrekkefølge, ny for hver sidevisning (fast mens siden er åpen):
 // Norge først; andreplassen går på omgang mellom USA, UK og Israel; regionens største land ligger fast
