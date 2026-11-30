@@ -24,6 +24,7 @@ PER_COUNTRY = int(os.environ.get("PER_COUNTRY", "10"))
 PER_PAPER = int(os.environ.get("PER_PAPER", "3"))
 MAX_NEW_TR = int(os.environ.get("MAX_NEW_TRANSLATIONS", "700"))  # nye oversettelser per runde; resten vises på originalspråket til neste runde
 new_tr = 0
+new_extra = 0
 MAX_NEW_DESC = int(os.environ.get("MAX_NEW_INGRESS", "300"))  # nye ingress-oversettelser per runde
 new_desc = 0
 TAG_RE = re.compile(r"<[^>]+>")
@@ -60,6 +61,13 @@ google_calls = [0]
 GOOGLE_GAP = float(os.environ.get("GOOGLE_GAP", 10))
 FRESH = set(os.environ.get("FRESH", "no,us").split(","))  # seksjoner som hentes hver runde
 SPREAD = int(os.environ.get("SPREAD", 43200))            # alle andre fornyes én gang i løpet av så mange sekunder (12 t)
+# Ekstra kilder per land ("extra" i feeds.json): egen fil extra.json, hver kilde hentes én gang i døgnet,
+# bare Bing som reserve (aldri Google News), eget tak på nye oversettelser.
+EXTRA_SPREAD = int(os.environ.get("EXTRA_SPREAD", 86400))
+EXTRA_PER = int(os.environ.get("EXTRA_PER", 5))
+MAX_NEW_EXTRA_TR = int(os.environ.get("MAX_NEW_EXTRA_TRANSLATIONS", 150))
+MAX_EXTRA_FIRST = int(os.environ.get("MAX_EXTRA_FIRST", 300))  # høyst så mange aldri hentede ekstrakilder per runde
+EXTRA_FILE = os.path.join(DATA, "extra.json")
 _google_lock = threading.Lock()
 # Andre nettsteder som sperrer ved mange kall: minste antall sekunder mellom kall
 THROTTLE = {"www.bing.com": 2.0, "www.reddit.com": 7.0, "www.youtube.com": 1.0}
@@ -239,13 +247,17 @@ def site_search_url(url, country, lang=None):
     return "https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:2d") + "&" + edition
 
 
-def translate(s, lang, desc=False):
+def translate(s, lang, desc=False, extra=False):
     key = f"{lang}|{s}"
     if key in cache:
         cache[key]["seen"] = time.time()
         return cache[key]["t"]
-    global new_tr, new_desc
-    if desc:
+    global new_tr, new_desc, new_extra
+    if extra:
+        if new_extra >= MAX_NEW_EXTRA_TR:
+            return None
+        new_extra += 1
+    elif desc:
         if new_desc >= MAX_NEW_DESC:
             return None
         new_desc += 1
@@ -294,9 +306,21 @@ def load_cache():
         discovered = {}
 
 
-def tr_items(items, lang):
+def tr_items(items, lang, extra=False):
     for it in items:
         d = it.pop("desc", None)
+        if extra:
+            # ekstrakilder: bare titler oversettes (eget tak); uoversatte merkes og prøves igjen i senere runder
+            if lang in NO_TRANSLATE:
+                it["title"] = it.pop("original")
+                if d:
+                    it["ingress"] = d
+            else:
+                t = translate(it["original"], lang, extra=True)
+                it["title"] = t or it["original"]
+                if not t:
+                    it["pending"] = 1
+            continue
         if lang not in NO_TRANSLATE:
             it["title"] = translate(it["original"], lang) or it["original"]
             if d:
@@ -315,10 +339,10 @@ def save_json(path, obj):
     os.replace(tmp, path)
 
 
-def fetch_paper(pp, c):
+def fetch_paper(pp, c, n=None, engines=("bing", "gnews")):
     """Hent én avis/kilde. Returnerer (oppføring, uoversatte saker)."""
     plang = pp.get("lang", c.get("lang", "en"))
-    n = c.get("per_paper", PER_PAPER)
+    n = n or c.get("per_paper", PER_PAPER)
     entry = {"name": pp["name"], "home": pp.get("home", pp["url"]), "lang": plang, "lean": pp.get("lean"), "items": [], "error": None, "via": "rss"}
     try:
         got = parse_feed(get(find_feed(pp["url"])), "rss")
@@ -328,7 +352,7 @@ def fetch_paper(pp, c):
         # reserve: nyhetssøk på kildens eget domene — Bing først, Google News til slutt
         log(c["name"], pp["name"], "ingen RSS, bruker søk:", f"{type(e).__name__}: {e}"[:100])
         got, errs = [], []
-        for engine, su in (("bing", bing_search_url(pp["url"])), ("gnews", site_search_url(pp["url"], c, plang))):
+        for engine, su in [(e, bing_search_url(pp["url"]) if e == "bing" else site_search_url(pp["url"], c, plang)) for e in engines]:
             try:
                 hit = search_cache.get(su)
                 if hit and time.time() - hit["t"] < SEARCH_TTL:
@@ -368,6 +392,45 @@ def fetch_top(c):
     return items[:c.get("per_top", PER_COUNTRY)], errors
 
 
+def run_extra(conf, cycle):
+    """Ekstrakildene: de som aldri er hentet + de eldste, så mange at alle fornyes i løpet av EXTRA_SPREAD."""
+    t0 = time.time()
+    try:
+        with open(EXTRA_FILE) as f:
+            old = json.load(f).get("countries", {})
+    except Exception:
+        old = {}
+    want = [(c, pp) for c in conf.get("countries", []) for pp in c.get("extra", [])]
+    have = {(code, e["name"]): e for code, es in old.items() for e in es}
+    missing = [(c, pp) for c, pp in want if (c["code"], pp["name"]) not in have][:MAX_EXTRA_FIRST]
+    known = sorted(((c, pp) for c, pp in want if (c["code"], pp["name"]) in have), key=lambda x: have[(x[0]["code"], x[1]["name"])].get("fetched", 0))
+    budget = -(-len(want) * cycle // EXTRA_SPREAD) if want else 0
+    todo = missing + [x for x in known if t0 - have[(x[0]["code"], x[1]["name"])].get("fetched", 0) >= EXTRA_SPREAD or known.index(x) < budget]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        res = list(pool.map(lambda x: (x[0], fetch_paper(x[1], x[0], EXTRA_PER, ("bing",))), todo))
+    for c, (entry, got) in res:
+        entry["items"] = tr_items(got, entry["lang"], extra=True)
+        entry["fetched"] = t0
+        have[(c["code"], entry["name"])] = entry
+    # prøv igjen å oversette titler som ikke rakk det før (innenfor taket)
+    for e in have.values():
+        for it in e.get("items", []):
+            if it.get("pending"):
+                t = translate(it["title"], e["lang"], extra=True)
+                if t:
+                    it["original"], it["title"] = it["title"], t
+                    del it["pending"]
+    out = {}
+    for c, pp in want:
+        e = have.get((c["code"], pp["name"]))
+        if e:
+            out.setdefault(c["code"], []).append(e)
+    save_json(EXTRA_FILE, {"updated": datetime.now(timezone.utc).isoformat(), "countries": out})
+    pend = sum(1 for es in out.values() for e in es for it in e.get("items", []) if it.get("pending"))
+    log("ekstrakilder:", len(todo), "hentet,", len(want) - len(todo), "gjenbrukt,", new_extra, "nye oversettelser,", pend, "venter på oversettelse,",
+        sum(1 for es in out.values() for e in es if not e.get("items")), "uten saker")
+
+
 def run_once():
     with open(os.path.join(APP, "feeds.json")) as f:
         conf = json.load(f)
@@ -375,8 +438,8 @@ def run_once():
     order = conf.get("order", [])
     sections.sort(key=lambda s: order.index(s["code"]) if s["code"] in order else len(order))
     t0 = time.time()
-    global new_tr, new_desc
-    new_tr = new_desc = 0
+    global new_tr, new_desc, new_extra
+    new_tr = new_desc = new_extra = 0
     google_calls[0] = 0
     # seksjoner med "refresh" (de mindre landene) hentes sjeldnere: gjenbruk forrige resultat til det er gammelt nok
     prev, prev_meta = {}, {}
@@ -403,7 +466,7 @@ def run_once():
     out = []
     for si, c in enumerate(sections):
         if si in reuse:
-            out.append(prev[c["code"]] | {k: c.get(k) for k in ("name", "flag", "kind", "region", "also")} | {"tier": c.get("tier", 1)})
+            out.append(prev[c["code"]] | {k: c.get(k) for k in ("name", "flag", "kind", "region", "also")} | {"tier": c.get("tier", 1), "extra_n": len(c.get("extra", []))})
             continue
         lang = c.get("lang", "en")
         items, errors = tops[si]
@@ -418,7 +481,11 @@ def run_once():
         else:
             top_items, top_err, top_t = tr_items(items, c.get("top_lang", lang)), "; ".join(errors) or None, t0
         out.append({k: c.get(k) for k in ("code", "name", "flag", "kind", "region", "also")} | {"lang": lang, "items": top_items, "papers": papers,
-                    "error": top_err, "tier": c.get("tier", 1), "fetched": t0, "top_fetched": top_t})
+                    "error": top_err, "tier": c.get("tier", 1), "fetched": t0, "top_fetched": top_t, "extra_n": len(c.get("extra", []))})
+    try:
+        run_extra(conf, cycle)
+    except Exception as e:
+        log("ekstrakilder feilet:", type(e).__name__, e)
     # rydd cache: glem oversettelser som ikke er brukt på 7 dager
     cutoff = time.time() - 7 * 86400
     for k in [k for k, v in cache.items() if v.get("seen", 0) < cutoff]:

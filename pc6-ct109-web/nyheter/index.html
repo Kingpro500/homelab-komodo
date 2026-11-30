@@ -63,6 +63,9 @@ button.more{background:none;border:0;color:var(--accent);cursor:pointer;padding:
 .err{color:#e0af68;font-size:11px;margin:2px 0}
 .papers{margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
 .paper{margin-top:4px}
+.xtra{margin-top:6px}
+.xtra .more{display:block}
+.xp:empty{display:none}
 .paper h3{font-size:12px;margin:0;font-weight:600;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .paper h3 a{color:var(--accent)}
 .paper ul{padding-left:16px}
@@ -190,6 +193,35 @@ function goTo(code){
 }
 const li = (it, extraCls, showSource) => `
   <li class="${extraCls}"><span class="t">${esc(ago(it.published))}</span><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" title="${esc(it.title)}${it.ingress ? "\n\n" + esc(it.ingress) : ""}${it.original ? "\n\n" + esc(it.original) : ""}${showSource && it.source ? "\n— " + esc(it.source) : ""}">${esc(it.title)}</a>${showSource && it.source ? `<span class="m"> · ${esc(it.source)}</span>` : ""}${it.original ? `<span class="orig">${esc(it.original)}</span>` : ""}${it.ingress ? `<span class="ing">${esc(it.ingress)}</span>` : ""}</li>`;
+function papersHtml(code, list){
+  return (list || []).slice().sort((a, b) => rk(code + "|" + a.name) - rk(code + "|" + b.name)).map(p => `
+      <div class="paper l-${cls(p.lean)}"><h3><a href="${esc(p.home)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a>
+        <span class="lean l-${cls(p.lean)}">${esc(p.lean || "ukjent")}</span>
+        ${p.via && p.via !== "rss" ? `<span class="via" title="Ingen åpen RSS; saker funnet via nyhetssøk (${p.via === "bing" ? "Bing" : "Google News"}) på kildens domene">via søk</span>` : ""}</h3>
+        ${p.items.length ? `<ul>${p.items.map((it, i) => li(it, "", false)).join("")}</ul>` : ""}
+        ${p.error ? `<p class="err">⚠ ${esc(p.error)}</p>` : ""}</div>`).join("");
+}
+// ➕ Flere kilder: ekstrakildene ligger i egen fil (extra.json, hentes én gang i døgnet) og lastes først når en boks åpnes
+let EXTRA = null;
+const xopen = new Set(store("xopen") || []);
+const getExtra = () => EXTRA || (EXTRA = fetch("extra.json?" + Date.now()).then(r => r.ok ? r.json() : {countries: {}}).catch(() => ({countries: {}})));
+async function showExtra(code){
+  const box = document.getElementById("xp-" + code); if (!box) return;
+  const d = await getExtra();
+  const list = (d.countries || {})[code] || [];
+  box.innerHTML = list.length ? papersHtml(code, list) : `<p class="err">Ekstrakildene er ikke hentet ennå – de hentes i løpet av det første døgnet.</p>`;
+  box.previousElementSibling.textContent = box.previousElementSibling.textContent.replace("➕", "➖ Skjul");
+  relayout();
+}
+function toggleExtra(code){
+  const box = document.getElementById("xp-" + code); if (!box) return;
+  if (xopen.has(code)) {
+    xopen.delete(code); box.innerHTML = "";
+    box.previousElementSibling.textContent = box.previousElementSibling.textContent.replace("➖ Skjul", "➕");
+    relayout();
+  } else { xopen.add(code); showExtra(code); }
+  store("xopen", [...xopen]);
+}
 async function load(){
   let d;
   try {
@@ -208,12 +240,7 @@ async function load(){
   lastCols = 0;
   document.getElementById("main").innerHTML = d.countries.map(c => {
     const items = c.items.map((it, i) => li(it, i >= SHOW ? "extra" : "", true)).join("");
-    const papers = (c.papers || []).slice().sort((a, b) => rk(c.code + "|" + a.name) - rk(c.code + "|" + b.name)).map(p => `
-      <div class="paper l-${cls(p.lean)}"><h3><a href="${esc(p.home)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a>
-        <span class="lean l-${cls(p.lean)}">${esc(p.lean || "ukjent")}</span>
-        ${p.via && p.via !== "rss" ? `<span class="via" title="Ingen åpen RSS; saker funnet via nyhetssøk (${p.via === "bing" ? "Bing" : "Google News"}) på kildens domene">via søk</span>` : ""}</h3>
-        ${p.items.length ? `<ul>${p.items.map((it, i) => li(it, "", false)).join("")}</ul>` : ""}
-        ${p.error ? `<p class="err">⚠ ${esc(p.error)}</p>` : ""}</div>`).join("");
+    const papers = papersHtml(c.code, c.papers);
     const from = TRANSLATED_FROM[c.lang];
     return `<section data-i="${d.countries.indexOf(c)}" id="${esc(c.code)}" data-tier="${c.tier || 1}" ${c.region ? `data-region="${esc(c.region)}"` : ""} ${c.tier === 2 && !c.region ? "data-defshut=1" : ""} class="${regCls(c)} ${c.tier === 2 && c.region ? "regonly" : ""} k-${c.kind === "tema" ? "tema" : "land"} ${open.has(c.code) ? "open" : ""} ${isShut(c) ? "shut" : ""}">
       <h2 onclick="toggleShut('${esc(c.code)}')"><span>${esc(c.flag)} ${esc(c.name)}</span><small>${from ? "oversatt fra " + from + " · " : ""}${(c.papers||[]).length} ${c.kind === "tema" ? "kilder" : "aviser"}</small></h2>
@@ -221,10 +248,13 @@ async function load(){
       ${c.error ? `<p class="err">⚠ ${esc(c.error)}</p>` : ""}
       ${c.items.length > SHOW ? `<button class="more" onclick="toggleMore('${esc(c.code)}', this)">${open.has(c.code) ? "færre" : "flere toppsaker"}</button>` : ""}
       ${papers ? `<div class="papers">${papers}</div>` : ""}
+      ${c.extra_n ? `<div class="xtra"><button class="more" onclick="toggleExtra('${esc(c.code)}')">${xopen.has(c.code) ? "➖ Skjul" : "➕"} flere kilder (${c.extra_n})</button><div class="papers xp" id="xp-${esc(c.code)}"></div></div>` : ""}
     </section>`;
   }).join("");
   applyPrefs();
   layout();
+  EXTRA = null;
+  xopen.forEach(code => showExtra(code));
   if (location.hash) goTo(decodeURIComponent(location.hash.slice(1)));
 }
 // Landrekkefølge, ny for hver sidevisning (fast mens siden er åpen):
