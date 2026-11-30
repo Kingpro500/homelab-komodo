@@ -439,7 +439,7 @@ committed or written to NetBox or the map; only the file locations are listed.
 | Emby | 10.0.0.150:8096 (PC6 CT200) | Hermes `.env`: `EMBY_API_KEY` | 2026-11-09 (200) |
 | Unraid | 10.0.0.101 (PC6 VM201) | Hermes `.env`: `UNRAID_URL`, `UNRAID_API_KEY` (GraphQL); root shell via `qm guest exec 201` | 2026-11-09 (200) |
 | Komodo Core | 10.0.0.117:9120 (PC8 CT110) | `/root/claude-kapi.sh /read/... '{json}'` inside CT110 (logs in with `compose.env` admin, JWT process-local); Hermes `.env` also has `KOMODO_API_KEY/SECRET` | 2026-11-09 |
-| n8n | 10.0.0.119:5678 (PC8 CT310) | API key labelled `hermes` in the n8n database / Hermes `.env` `N8N_API_KEY`; header `X-N8N-API-KEY` | 2026-11-08 |
+| n8n | 10.0.0.119:5678 (PC8 CT310) | API key labelled `hermes` in the n8n database / Hermes `.env` `N8N_API_KEY`; header `X-N8N-API-KEY`. Workflows read Proxmox only through the n8n credential «Proxmox inventory read (n8n)»; no tokens in Code nodes (Nettverkskart-vakt moved 2026-11-30) | 2026-11-08 |
 | NetBox | 10.0.0.124:8001 (PC6 CT120) | Django shell: `docker exec netbox-app /opt/netbox/venv/bin/python manage.py shell` | 2026-11-09 |
 | Network map | Gitea 10.0.0.176:3000 | CT120 `/opt/moved-services/nettkart-repo` + `/usr/local/sbin/nettkart-publish` (credentials in `/etc/nettkart/`) | 2026-11-09 (v2.163) |
 | GitHub push | github.com | deploy key `claude-cowork-pc6` (`/root/.ssh/claude_github_deploy` on PC6, clone `/root/claude-work/homelab-komodo`) | 2026-11-09 |
