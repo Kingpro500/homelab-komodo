@@ -939,11 +939,6 @@
      "lean": "høyre"
     },
     {
-     "name": "Guido Fawkes",
-     "url": "https://order-order.com/feed/",
-     "lean": "høyre"
-    },
-    {
      "name": "Byline Times",
      "url": "https://bylinetimes.com/feed/",
      "lean": "venstre"
@@ -1016,6 +1011,16 @@
      "url": "https://freewestmedia.com/",
      "lean": "ytre høyre",
      "bm": true
+    },
+    {
+     "name": "LBC",
+     "url": "https://lbc.co.uk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Register",
+     "url": "https://theregister.com/",
+     "lean": "sentrum"
     }
    ]
   },
@@ -1862,6 +1867,106 @@
      "url": "https://www.ilfoglio.it/",
      "lean": "høyre",
      "bm": true
+    },
+    {
+     "name": "Il Fatto Quotidiano",
+     "url": "https://ilfattoquotidiano.it/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Il Sole 24 Ore",
+     "url": "https://ilsole24ore.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Il Post",
+     "url": "https://ilpost.it/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Fanpage",
+     "url": "https://fanpage.it/",
+     "lean": "venstre"
+    },
+    {
+     "name": "TGCom24",
+     "url": "https://tgcom24.mediaset.it/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Rai News",
+     "url": "https://rainews.it/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "ANSA",
+     "url": "https://ansa.it/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Open",
+     "url": "https://open.online/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Il Mattino",
+     "url": "https://ilmattino.it/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Il Resto del Carlino",
+     "url": "https://ilrestodelcarlino.it/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "La Nazione",
+     "url": "https://lanazione.it/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Il Secolo XIX",
+     "url": "https://ilsecoloxix.it/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "La Gazzetta dello Sport",
+     "url": "https://gazzetta.it/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Corriere dello Sport",
+     "url": "https://corrieredellosport.it/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "HDblog",
+     "url": "https://hdblog.it/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Internazionale",
+     "url": "https://internazionale.it/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Il Riformista",
+     "url": "https://ilriformista.it/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Domani",
+     "url": "https://editorialedomani.it/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Il Tempo",
+     "url": "https://iltempo.it/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Today.it",
+     "url": "https://today.it/",
+     "lean": "sentrum"
     }
    ]
   },
@@ -1934,6 +2039,107 @@
      "url": "https://www.elperiodico.com/",
      "lean": "venstre",
      "bm": true
+    },
+    {
+     "name": "El Mundo",
+     "url": "https://elmundo.es/",
+     "lean": "høyre"
+    },
+    {
+     "name": "El Confidencial",
+     "url": "https://elconfidencial.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Público",
+     "url": "https://publico.es/",
+     "lean": "venstre"
+    },
+    {
+     "name": "La Vanguardia",
+     "url": "https://lavanguardia.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Español",
+     "url": "https://elespanol.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Libertad Digital",
+     "url": "https://libertaddigital.com/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "The Objective",
+     "url": "https://theobjective.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "infoLibre",
+     "url": "https://infolibre.es/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Marca",
+     "url": "https://marca.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "AS",
+     "url": "https://as.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Mundo Deportivo",
+     "url": "https://mundodeportivo.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Expansión",
+     "url": "https://expansion.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Cinco Días",
+     "url": "https://cincodias.elpais.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Correo",
+     "url": "https://elcorreo.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "La Voz de Galicia",
+     "url": "https://lavozdegalicia.es/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Heraldo de Aragón",
+     "url": "https://heraldo.es/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Xataka",
+     "url": "https://xataka.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Europa Press",
+     "url": "https://europapress.es/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ara",
+     "url": "https://ara.cat/",
+     "lean": "venstre",
+     "lang": "ca"
+    },
+    {
+     "name": "El Debate",
+     "url": "https://eldebate.com/",
+     "lean": "høyre"
     }
    ]
   },
@@ -2003,7 +2209,100 @@
      "lean": "ytre høyre"
     }
    ],
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "To Vima",
+     "url": "https://tovima.gr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ta Nea",
+     "url": "https://tanea.gr/",
+     "lean": "venstre"
+    },
+    {
+     "name": "in.gr",
+     "url": "https://in.gr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Naftemporiki",
+     "url": "https://naftemporiki.gr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "ERT News",
+     "url": "https://ertnews.gr/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "CNN Greece",
+     "url": "https://cnn.gr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Avgi",
+     "url": "https://avgi.gr/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Documento",
+     "url": "https://documentonews.gr/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Liberal.gr",
+     "url": "https://liberal.gr/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Capital.gr",
+     "url": "https://capital.gr/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Euro2day",
+     "url": "https://euro2day.gr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sport24",
+     "url": "https://sport24.gr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Gazzetta.gr",
+     "url": "https://gazzetta.gr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "LiFO",
+     "url": "https://lifo.gr/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Eleftheros Typos",
+     "url": "https://eleftherostypos.gr/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Dimokratia",
+     "url": "https://dimokratia.gr/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "Inside Story",
+     "url": "https://insidestory.gr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "eKathimerini",
+     "url": "https://ekathimerini.com/",
+     "lean": "høyre",
+     "lang": "en"
+    }
+   ]
   },
   {
    "code": "hu",
@@ -2058,7 +2357,91 @@
      "added": true
     }
    ],
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Index",
+     "url": "https://index.hu/",
+     "lean": "høyre"
+    },
+    {
+     "name": "444",
+     "url": "https://444.hu/",
+     "lean": "venstre"
+    },
+    {
+     "name": "HVG",
+     "url": "https://hvg.hu/",
+     "lean": "venstre"
+    },
+    {
+     "name": "24.hu",
+     "url": "https://24.hu/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Hír TV",
+     "url": "https://hirtv.hu/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Portfolio",
+     "url": "https://portfolio.hu/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Magyar Hírlap",
+     "url": "https://magyarhirlap.hu/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Blikk",
+     "url": "https://blikk.hu/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nemzeti Sport",
+     "url": "https://nemzetisport.hu/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Rakéta",
+     "url": "https://raketa.hu/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Válasz Online",
+     "url": "https://valaszonline.hu/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Átlátszó",
+     "url": "https://atlatszo.hu/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Hungary Today",
+     "url": "https://hungarytoday.hu/",
+     "lean": "høyre",
+     "lang": "en"
+    },
+    {
+     "name": "Hungarian Conservative",
+     "url": "https://hungarianconservative.com/",
+     "lean": "høyre",
+     "lang": "en"
+    },
+    {
+     "name": "Mfor",
+     "url": "https://mfor.hu/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Infostart",
+     "url": "https://infostart.hu/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "il",
@@ -2133,6 +2516,88 @@
      "url": "https://www.israelhayom.com/",
      "lean": "høyre",
      "bm": true
+    },
+    {
+     "name": "Calcalist",
+     "url": "https://calcalist.co.il/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TheMarker",
+     "url": "https://themarker.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Maariv",
+     "url": "https://maariv.co.il/",
+     "lean": "høyre"
+    },
+    {
+     "name": "N12 / Mako",
+     "url": "https://mako.co.il/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kan News",
+     "url": "https://kan.org.il/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "i24NEWS",
+     "url": "https://i24news.tv/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Makor Rishon",
+     "url": "https://makorrishon.co.il/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Davar",
+     "url": "https://davar1.co.il/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Zman Yisrael",
+     "url": "https://zman.co.il/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sport5",
+     "url": "https://sport5.co.il/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Geektime",
+     "url": "https://geektime.co.il/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ice",
+     "url": "https://ice.co.il/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Local Call",
+     "url": "https://mekomit.co.il/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "Ynetnews",
+     "url": "https://ynetnews.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Kikar HaShabbat",
+     "url": "https://kikar.co.il/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Behadrei Haredim",
+     "url": "https://bhol.co.il/",
+     "lean": "høyre"
     }
    ]
   },
@@ -2203,6 +2668,114 @@
      "url": "https://www.farsnews.ir/",
      "lean": "ytre høyre",
      "bm": true
+    },
+    {
+     "name": "IRNA",
+     "url": "https://irna.ir/",
+     "lean": "statlig",
+     "lang": "fa"
+    },
+    {
+     "name": "ISNA",
+     "url": "https://isna.ir/",
+     "lean": "statlig",
+     "lang": "fa"
+    },
+    {
+     "name": "Hamshahri",
+     "url": "https://hamshahrionline.ir/",
+     "lean": "sentrum",
+     "lang": "fa"
+    },
+    {
+     "name": "Donya-e-Eqtesad",
+     "url": "https://donya-e-eqtesad.com/",
+     "lean": "sentrum",
+     "lang": "fa"
+    },
+    {
+     "name": "Entekhab",
+     "url": "https://entekhab.ir/",
+     "lean": "venstre",
+     "lang": "fa"
+    },
+    {
+     "name": "Asriran",
+     "url": "https://asriran.com/",
+     "lean": "sentrum",
+     "lang": "fa"
+    },
+    {
+     "name": "Fararu",
+     "url": "https://fararu.com/",
+     "lean": "venstre",
+     "lang": "fa"
+    },
+    {
+     "name": "Radio Farda",
+     "url": "https://radiofarda.com/",
+     "lean": "opposisjon",
+     "lang": "fa"
+    },
+    {
+     "name": "Radio Zamaneh",
+     "url": "https://radiozamaneh.com/",
+     "lean": "opposisjon",
+     "lang": "fa"
+    },
+    {
+     "name": "Press TV",
+     "url": "https://presstv.ir/",
+     "lean": "statlig",
+     "lang": "en"
+    },
+    {
+     "name": "Ettelaat",
+     "url": "https://ettelaat.com/",
+     "lean": "sentrum",
+     "lang": "fa"
+    },
+    {
+     "name": "Jahan News",
+     "url": "https://jahannews.com/",
+     "lean": "ytre høyre",
+     "lang": "fa"
+    },
+    {
+     "name": "Raja News",
+     "url": "https://rajanews.com/",
+     "lean": "ytre høyre",
+     "lang": "fa"
+    },
+    {
+     "name": "Didban Iran",
+     "url": "https://didbaniran.ir/",
+     "lean": "venstre",
+     "lang": "fa"
+    },
+    {
+     "name": "Eghtesad News",
+     "url": "https://eghtesadnews.com/",
+     "lean": "sentrum",
+     "lang": "fa"
+    },
+    {
+     "name": "Kayhan London",
+     "url": "https://kayhan.london/",
+     "lean": "opposisjon",
+     "lang": "fa"
+    },
+    {
+     "name": "Javan",
+     "url": "https://javanonline.ir/",
+     "lean": "ytre høyre",
+     "lang": "fa"
+    },
+    {
+     "name": "Zoomit",
+     "url": "https://zoomit.ir/",
+     "lean": "sentrum",
+     "lang": "fa"
     }
    ]
   },
@@ -2243,7 +2816,76 @@
      "added": true
     }
    ],
-   "region": "midtosten"
+   "region": "midtosten",
+   "extra": [
+    {
+     "name": "Asharq Al-Awsat",
+     "url": "https://english.aawsat.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "The New Arab",
+     "url": "https://newarab.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Middle East Monitor",
+     "url": "https://middleeastmonitor.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Amwaj.media",
+     "url": "https://amwaj.media/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "L'Orient Today",
+     "url": "https://lorientlejour.com/",
+     "lean": "sentrum",
+     "lang": "fr"
+    },
+    {
+     "name": "Naharnet",
+     "url": "https://naharnet.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Syria Direct",
+     "url": "https://syriadirect.org/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Al-Akhbar",
+     "url": "https://al-akhbar.com/",
+     "lean": "ytre venstre",
+     "lang": "ar"
+    },
+    {
+     "name": "Mondoweiss",
+     "url": "https://mondoweiss.net/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "Washington Institute",
+     "url": "https://washingtoninstitute.org/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Syrian Observer",
+     "url": "https://syrianobserver.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Cradle",
+     "url": "https://thecradle.co/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "Palestine Chronicle",
+     "url": "https://palestinechronicle.com/",
+     "lean": "ytre venstre"
+    }
+   ]
   },
   {
    "code": "tr",
@@ -2295,7 +2937,121 @@
      "added": true
     }
    ],
-   "region": "midtosten"
+   "region": "midtosten",
+   "extra": [
+    {
+     "name": "Hürriyet",
+     "url": "https://hurriyet.com.tr/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Sözcü",
+     "url": "https://sozcu.com.tr/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Milliyet",
+     "url": "https://milliyet.com.tr/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Sabah",
+     "url": "https://sabah.com.tr/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "Habertürk",
+     "url": "https://haberturk.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "NTV",
+     "url": "https://ntv.com.tr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "T24",
+     "url": "https://t24.com.tr/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Bianet",
+     "url": "https://bianet.org/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "Karar",
+     "url": "https://karar.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Yeni Şafak",
+     "url": "https://yenisafak.com/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "Halk TV",
+     "url": "https://halktv.com.tr/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Diken",
+     "url": "https://diken.com.tr/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Oda TV",
+     "url": "https://odatv.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Evrensel",
+     "url": "https://evrensel.net/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "Anadolu Ajansı",
+     "url": "https://aa.com.tr/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Hürriyet Daily News",
+     "url": "https://hurriyetdailynews.com/",
+     "lean": "høyre",
+     "lang": "en"
+    },
+    {
+     "name": "Bloomberg HT",
+     "url": "https://bloomberght.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Fanatik",
+     "url": "https://fanatik.com.tr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Webtekno",
+     "url": "https://webtekno.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Serbestiyet",
+     "url": "https://serbestiyet.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Turkish Minute",
+     "url": "https://turkishminute.com/",
+     "lean": "opposisjon",
+     "lang": "en"
+    },
+    {
+     "name": "Türkiye Gazetesi",
+     "url": "https://turkiyegazetesi.com.tr/",
+     "lean": "høyre"
+    }
+   ]
   },
   {
    "code": "ru",
@@ -2366,6 +3122,103 @@
      "url": "https://vladnews.ru/",
      "lean": "sentrum",
      "bm": true
+    },
+    {
+     "name": "RBC",
+     "url": "https://rbc.ru/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Vedomosti",
+     "url": "https://vedomosti.ru/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "RIA Novosti",
+     "url": "https://ria.ru/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Interfax",
+     "url": "https://interfax.ru/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Lenta.ru",
+     "url": "https://lenta.ru/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Gazeta.ru",
+     "url": "https://gazeta.ru/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Fontanka",
+     "url": "https://fontanka.ru/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Insider",
+     "url": "https://theins.ru/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Mediazona",
+     "url": "https://zona.media/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "The Moscow Times",
+     "url": "https://themoscowtimes.com/",
+     "lean": "opposisjon",
+     "lang": "en"
+    },
+    {
+     "name": "TV Rain",
+     "url": "https://tvrain.tv/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Sport-Express",
+     "url": "https://sport-express.ru/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Habr",
+     "url": "https://habr.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "RT",
+     "url": "https://rt.com/",
+     "lean": "statlig",
+     "lang": "en"
+    },
+    {
+     "name": "Rossiyskaya Gazeta",
+     "url": "https://rg.ru/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Moskovsky Komsomolets",
+     "url": "https://mk.ru/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Komsomolskaya Pravda",
+     "url": "https://kp.ru/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Holod",
+     "url": "https://holod.media/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Verstka",
+     "url": "https://verstka.media/",
+     "lean": "opposisjon"
     }
    ]
   },
@@ -2429,6 +3282,83 @@
      "url": "https://www.gelderlander.nl/",
      "lean": "sentrum",
      "bm": true
+    },
+    {
+     "name": "NU.nl",
+     "url": "https://nu.nl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "RTL Nieuws",
+     "url": "https://rtl.nl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Trouw",
+     "url": "https://trouw.nl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Het Parool",
+     "url": "https://parool.nl/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Het Financieele Dagblad",
+     "url": "https://fd.nl/",
+     "lean": "høyre"
+    },
+    {
+     "name": "EW",
+     "url": "https://ewmagazine.nl/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Follow the Money",
+     "url": "https://ftm.nl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Tweakers",
+     "url": "https://tweakers.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Voetbal International",
+     "url": "https://vi.nl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Brabants Dagblad",
+     "url": "https://bd.nl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Tubantia",
+     "url": "https://tubantia.nl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Reformatorisch Dagblad",
+     "url": "https://rd.nl/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Nederlands Dagblad",
+     "url": "https://nd.nl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "DutchNews",
+     "url": "https://dutchnews.nl/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "NL Times",
+     "url": "https://nltimes.nl/",
+     "lean": "sentrum",
+     "lang": "en"
     }
    ]
   },
@@ -2486,7 +3416,94 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "20 Minuten",
+     "url": "https://20min.ch/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Blick",
+     "url": "https://blick.ch/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Watson",
+     "url": "https://watson.ch/",
+     "lean": "venstre"
+    },
+    {
+     "name": "RTS Info",
+     "url": "https://rts.ch/",
+     "lean": "allmenn",
+     "lang": "fr"
+    },
+    {
+     "name": "Tribune de Genève",
+     "url": "https://tdg.ch/",
+     "lean": "sentrum",
+     "lang": "fr"
+    },
+    {
+     "name": "24 heures",
+     "url": "https://24heures.ch/",
+     "lean": "sentrum",
+     "lang": "fr"
+    },
+    {
+     "name": "Luzerner Zeitung",
+     "url": "https://luzernerzeitung.ch/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Aargauer Zeitung",
+     "url": "https://aargauerzeitung.ch/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Berner Zeitung",
+     "url": "https://bernerzeitung.ch/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Basler Zeitung",
+     "url": "https://bazonline.ch/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Republik",
+     "url": "https://republik.ch/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Inside Paradeplatz",
+     "url": "https://insideparadeplatz.ch/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "finews.ch",
+     "url": "https://finews.ch/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "RSI",
+     "url": "https://rsi.ch/",
+     "lean": "allmenn",
+     "lang": "it"
+    },
+    {
+     "name": "Corriere del Ticino",
+     "url": "https://cdt.ch/",
+     "lean": "sentrum",
+     "lang": "it"
+    },
+    {
+     "name": "Infosperber",
+     "url": "https://infosperber.ch/",
+     "lean": "venstre"
+    }
+   ]
   },
   {
    "code": "pl",
@@ -2591,6 +3608,81 @@
      "url": "https://przegladsportowy.onet.pl/",
      "lean": "sentrum",
      "bm": true
+    },
+    {
+     "name": "Do Rzeczy",
+     "url": "https://dorzeczy.pl/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Polityka",
+     "url": "https://polityka.pl/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Newsweek Polska",
+     "url": "https://newsweek.pl/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Business Insider Polska",
+     "url": "https://businessinsider.com.pl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Money.pl",
+     "url": "https://money.pl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Bankier.pl",
+     "url": "https://bankier.pl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "OKO.press",
+     "url": "https://oko.press/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Gazeta.pl",
+     "url": "https://gazeta.pl/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Polsat News",
+     "url": "https://polsatnews.pl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "RMF24",
+     "url": "https://rmf24.pl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Niezależna",
+     "url": "https://niezalezna.pl/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "Sport.pl",
+     "url": "https://sport.pl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Spider's Web",
+     "url": "https://spidersweb.pl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "naTemat",
+     "url": "https://natemat.pl/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Tygodnik Powszechny",
+     "url": "https://tygodnikpowszechny.pl/",
+     "lean": "sentrum"
     }
    ]
   },
@@ -2652,7 +3744,70 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "De Morgen",
+     "url": "https://demorgen.be/",
+     "lean": "venstre",
+     "lang": "nl"
+    },
+    {
+     "name": "De Tijd",
+     "url": "https://tijd.be/",
+     "lean": "høyre",
+     "lang": "nl"
+    },
+    {
+     "name": "Knack",
+     "url": "https://knack.be/",
+     "lean": "sentrum",
+     "lang": "nl"
+    },
+    {
+     "name": "RTBF",
+     "url": "https://rtbf.be/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "DH Les Sports+",
+     "url": "https://dhnet.be/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "L'Echo",
+     "url": "https://lecho.be/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Sudinfo",
+     "url": "https://sudinfo.be/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Apache",
+     "url": "https://apache.be/",
+     "lean": "venstre",
+     "lang": "nl"
+    },
+    {
+     "name": "Sporza",
+     "url": "https://sporza.be/",
+     "lean": "allmenn",
+     "lang": "nl"
+    },
+    {
+     "name": "Politico Europe",
+     "url": "https://politico.eu/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "7sur7",
+     "url": "https://7sur7.be/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "ro",
@@ -2709,6 +3864,86 @@
      "url": "https://evz.ro/",
      "lean": "høyre",
      "bm": true
+    },
+    {
+     "name": "G4Media",
+     "url": "https://g4media.ro/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ziarul Financiar",
+     "url": "https://zf.ro/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Gândul",
+     "url": "https://gandul.ro/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Antena 3 CNN",
+     "url": "https://antena3.ro/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Mediafax",
+     "url": "https://mediafax.ro/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Agerpres",
+     "url": "https://agerpres.ro/",
+     "lean": "statlig"
+    },
+    {
+     "name": "România Liberă",
+     "url": "https://romanialibera.ro/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Știrile ProTV",
+     "url": "https://stirileprotv.ro/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Gazeta Sporturilor",
+     "url": "https://gsp.ro/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Recorder",
+     "url": "https://recorder.ro/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Profit.ro",
+     "url": "https://profit.ro/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Spotmedia",
+     "url": "https://spotmedia.ro/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "B1 TV",
+     "url": "https://b1tv.ro/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Republica",
+     "url": "https://republica.ro/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "DCNews",
+     "url": "https://dcnews.ro/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Cotidianul",
+     "url": "https://cotidianul.ro/",
+     "lean": "høyre"
     }
    ]
   },
@@ -2760,7 +3995,89 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "iDNES",
+     "url": "https://idnes.cz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Aktuálně.cz",
+     "url": "https://aktualne.cz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Seznam Zprávy",
+     "url": "https://seznamzpravy.cz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "ČT24",
+     "url": "https://ct24.ceskatelevize.cz/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Hospodářské noviny",
+     "url": "https://hn.cz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Respekt",
+     "url": "https://respekt.cz/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Blesk",
+     "url": "https://blesk.cz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Echo24",
+     "url": "https://echo24.cz/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Forum24",
+     "url": "https://forum24.cz/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Deník",
+     "url": "https://denik.cz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "E15",
+     "url": "https://e15.cz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Reflex",
+     "url": "https://reflex.cz/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Sport.cz",
+     "url": "https://sport.cz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Lupa.cz",
+     "url": "https://lupa.cz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Hlídací pes",
+     "url": "https://hlidacipes.org/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "CNN Prima News",
+     "url": "https://cnn.iprima.cz/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "pt",
@@ -2809,7 +4126,85 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Diário de Notícias",
+     "url": "https://dn.pt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Jornal de Notícias",
+     "url": "https://jn.pt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "SIC Notícias",
+     "url": "https://sicnoticias.pt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "CNN Portugal",
+     "url": "https://cnnportugal.iol.pt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Jornal de Negócios",
+     "url": "https://jornaldenegocios.pt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "ECO",
+     "url": "https://eco.sapo.pt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sábado",
+     "url": "https://sabado.pt/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Visão",
+     "url": "https://visao.pt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "A Bola",
+     "url": "https://abola.pt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Record",
+     "url": "https://record.pt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "O Jogo",
+     "url": "https://ojogo.pt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Polígrafo",
+     "url": "https://poligrafo.sapo.pt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Notícias ao Minuto",
+     "url": "https://noticiasaominuto.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nascer do Sol",
+     "url": "https://sol.sapo.pt/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Portugal Resident",
+     "url": "https://portugalresident.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    }
+   ]
   },
   {
    "code": "ua",
@@ -2862,7 +4257,84 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "RBC-Ukraine",
+     "url": "https://rbc.ua/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "UNIAN",
+     "url": "https://unian.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "LB.ua",
+     "url": "https://lb.ua/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Hromadske",
+     "url": "https://hromadske.ua/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Dzerkalo Tyzhnia",
+     "url": "https://zn.ua/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "NV",
+     "url": "https://nv.ua/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ekonomichna Pravda",
+     "url": "https://epravda.com.ua/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Censor.net",
+     "url": "https://censor.net/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Liga.net",
+     "url": "https://liga.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TSN",
+     "url": "https://tsn.ua/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Obozrevatel",
+     "url": "https://obozrevatel.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Glavcom",
+     "url": "https://glavcom.ua/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Babel",
+     "url": "https://babel.ua/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Detector Media",
+     "url": "https://detector.media/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Focus",
+     "url": "https://focus.ua/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "sk",
@@ -2911,7 +4383,79 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Nový Čas",
+     "url": "https://cas.sk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TA3",
+     "url": "https://ta3.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TASR Teraz",
+     "url": "https://teraz.sk/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Trend",
+     "url": "https://trend.sk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Hospodárske noviny",
+     "url": "https://hnonline.sk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Postoj",
+     "url": "https://postoj.sk/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Startitup",
+     "url": "https://startitup.sk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Topky",
+     "url": "https://topky.sk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Pluska",
+     "url": "https://pluska.sk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Šport.sk",
+     "url": "https://sport.sk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Interez",
+     "url": "https://interez.sk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Živé.sk",
+     "url": "https://zive.sk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Refresher",
+     "url": "https://refresher.sk/",
+     "lean": "venstre"
+    },
+    {
+     "name": "STVR",
+     "url": "https://stvr.sk/",
+     "lean": "allmenn"
+    }
+   ]
   },
   {
    "code": "bg",
@@ -2962,7 +4506,89 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "24 Chasa",
+     "url": "https://24chasa.bg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Capital",
+     "url": "https://capital.bg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Club Z",
+     "url": "https://clubz.bg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "OFFNews",
+     "url": "https://offnews.bg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Fakti",
+     "url": "https://fakti.bg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "BTA",
+     "url": "https://bta.bg/",
+     "lean": "statlig"
+    },
+    {
+     "name": "bTV Novinite",
+     "url": "https://btvnovinite.bg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nova",
+     "url": "https://nova.bg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Blitz",
+     "url": "https://blitz.bg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Bivol",
+     "url": "https://bivol.bg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Monitor",
+     "url": "https://monitor.bg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sportal",
+     "url": "https://sportal.bg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Investor.bg",
+     "url": "https://investor.bg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "BNT News",
+     "url": "https://bntnews.bg/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Telegraph",
+     "url": "https://telegraph.bg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Banker",
+     "url": "https://banker.bg/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "hr",
@@ -3013,7 +4639,90 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Novi list",
+     "url": "https://novilist.hr/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Slobodna Dalmacija",
+     "url": "https://slobodnadalmacija.hr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "24sata",
+     "url": "https://24sata.hr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Net.hr",
+     "url": "https://net.hr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "RTL.hr",
+     "url": "https://rtl.hr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "N1 Hrvatska",
+     "url": "https://n1info.hr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Telegram",
+     "url": "https://telegram.hr/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Nacional",
+     "url": "https://nacional.hr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Lider",
+     "url": "https://lider.media/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Poslovni dnevnik",
+     "url": "https://poslovni.hr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Dnevno.hr",
+     "url": "https://dnevno.hr/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "Glas Istre",
+     "url": "https://glasistre.hr/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Bug",
+     "url": "https://bug.hr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Faktograf",
+     "url": "https://faktograf.hr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "HINA",
+     "url": "https://hina.hr/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Total Croatia News",
+     "url": "https://total-croatia-news.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    }
+   ]
   },
   {
    "code": "rs",
@@ -3062,7 +4771,94 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Nova.rs",
+     "url": "https://nova.rs/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Večernje novosti",
+     "url": "https://novosti.rs/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Kurir",
+     "url": "https://kurir.rs/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Alo",
+     "url": "https://alo.rs/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "Espreso",
+     "url": "https://espreso.co.rs/",
+     "lean": "høyre"
+    },
+    {
+     "name": "NIN",
+     "url": "https://nin.rs/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Vreme",
+     "url": "https://vreme.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "KRIK",
+     "url": "https://krik.rs/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Insajder",
+     "url": "https://insajder.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Mondo",
+     "url": "https://mondo.rs/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "B92",
+     "url": "https://b92.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Telegraf",
+     "url": "https://telegraf.rs/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Sportski žurnal",
+     "url": "https://zurnal.rs/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Mozzart Sport",
+     "url": "https://mozzartsport.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nedeljnik",
+     "url": "https://nedeljnik.rs/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Euronews Srbija",
+     "url": "https://euronews.rs/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Tanjug",
+     "url": "https://tanjug.rs/",
+     "lean": "statlig"
+    }
+   ]
   },
   {
    "code": "lu",
@@ -3105,7 +4901,54 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "RTL.lu",
+     "url": "https://rtl.lu/",
+     "lean": "allmenn",
+     "lang": "lb"
+    },
+    {
+     "name": "Le Quotidien",
+     "url": "https://lequotidien.lu/",
+     "lean": "sentrum",
+     "lang": "fr"
+    },
+    {
+     "name": "Delano",
+     "url": "https://delano.lu/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Paperjam",
+     "url": "https://paperjam.lu/",
+     "lean": "sentrum",
+     "lang": "fr"
+    },
+    {
+     "name": "Lëtzebuerger Journal",
+     "url": "https://journal.lu/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Chronicle.lu",
+     "url": "https://chronicle.lu/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Zeitung vum Lëtzebuerger Vollek",
+     "url": "https://zlv.lu/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "Woxx",
+     "url": "https://woxx.lu/",
+     "lean": "venstre"
+    }
+   ]
   },
   {
    "code": "by",
@@ -3153,7 +4996,41 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Novy Chas",
+     "url": "https://novychas.online/",
+     "lean": "opposisjon",
+     "lang": "be"
+    },
+    {
+     "name": "Radio Svaboda",
+     "url": "https://svaboda.org/",
+     "lean": "opposisjon",
+     "lang": "be"
+    },
+    {
+     "name": "Reform.news",
+     "url": "https://reform.news/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "SB Belarus Segodnya",
+     "url": "https://sb.by/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Onliner",
+     "url": "https://onliner.by/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Minsk-Novosti",
+     "url": "https://minsknews.by/",
+     "lean": "statlig"
+    }
+   ]
   },
   {
    "code": "lt",
@@ -3198,7 +5075,60 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Verslo žinios",
+     "url": "https://vz.lt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "BNS",
+     "url": "https://bns.lt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Diena",
+     "url": "https://diena.lt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TV3",
+     "url": "https://tv3.lt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Respublika",
+     "url": "https://respublika.lt/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Bernardinai",
+     "url": "https://bernardinai.lt/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Made in Vilnius",
+     "url": "https://madeinvilnius.lt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Lithuania Tribune",
+     "url": "https://lithuaniatribune.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Klaipėda",
+     "url": "https://kl.lt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "BasketNews",
+     "url": "https://basketnews.lt/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "si",
@@ -3242,7 +5172,70 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "24ur",
+     "url": "https://24ur.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "N1 Slovenija",
+     "url": "https://n1info.si/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Večer",
+     "url": "https://vecer.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Siol",
+     "url": "https://siol.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Žurnal24",
+     "url": "https://zurnal24.si/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Slovenske novice",
+     "url": "https://slovenskenovice.si/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Finance",
+     "url": "https://finance.si/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Demokracija",
+     "url": "https://demokracija.si/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "Necenzurirano",
+     "url": "https://necenzurirano.si/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Svet24",
+     "url": "https://svet24.si/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Reporter",
+     "url": "https://reporter.si/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Slovenia Times",
+     "url": "https://sloveniatimes.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    }
+   ]
   },
   {
    "code": "lv",
@@ -3287,7 +5280,60 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "TVNet",
+     "url": "https://tvnet.lv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Apollo",
+     "url": "https://apollo.lv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Jauns.lv",
+     "url": "https://jauns.lv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "IR",
+     "url": "https://ir.lv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Re:Baltica",
+     "url": "https://rebaltica.lv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Dienas Bizness",
+     "url": "https://db.lv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sportacentrs",
+     "url": "https://sportacentrs.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Latvijas Avīze",
+     "url": "https://la.lv/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Pietiek",
+     "url": "https://pietiek.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Baltic News Network",
+     "url": "https://bnn-news.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    }
+   ]
   },
   {
    "code": "ee",
@@ -3339,7 +5385,45 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Äripäev",
+     "url": "https://aripaev.ee/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Õhtuleht",
+     "url": "https://ohtuleht.ee/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sirp",
+     "url": "https://sirp.ee/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Objektiiv",
+     "url": "https://objektiiv.ee/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "Telegram",
+     "url": "https://telegram.ee/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Estonian World",
+     "url": "https://estonianworld.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Soccernet",
+     "url": "https://soccernet.ee/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "is",
@@ -3533,7 +5617,100 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Oslobođenje",
+     "url": "https://oslobodjenje.ba/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Faktor",
+     "url": "https://faktor.ba/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Istraga",
+     "url": "https://istraga.ba/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nezavisne novine",
+     "url": "https://nezavisne.com/",
+     "lean": "sentrum",
+     "lang": "sr"
+    },
+    {
+     "name": "Glas Srpske",
+     "url": "https://glassrpske.com/",
+     "lean": "høyre",
+     "lang": "sr"
+    },
+    {
+     "name": "RTRS",
+     "url": "https://rtrs.tv/",
+     "lean": "statlig",
+     "lang": "sr"
+    },
+    {
+     "name": "Hayat",
+     "url": "https://hayat.ba/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Radiosarajevo",
+     "url": "https://radiosarajevo.ba/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Depo Portal",
+     "url": "https://depo.ba/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Bljesak",
+     "url": "https://bljesak.info/",
+     "lean": "høyre",
+     "lang": "hr"
+    },
+    {
+     "name": "Hercegovina.info",
+     "url": "https://hercegovina.info/",
+     "lean": "høyre",
+     "lang": "hr"
+    },
+    {
+     "name": "Raport",
+     "url": "https://raport.ba/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Detektor",
+     "url": "https://detektor.ba/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Žurnal",
+     "url": "https://zurnal.info/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sarajevo Times",
+     "url": "https://sarajevotimes.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Capital.ba",
+     "url": "https://capital.ba/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Fokus",
+     "url": "https://fokus.ba/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "al",
@@ -3570,7 +5747,81 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Gazeta Shqiptare",
+     "url": "https://gazetashqiptare.al/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Panorama",
+     "url": "https://panorama.com.al/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Lapsi",
+     "url": "https://lapsi.al/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "ABC News Albania",
+     "url": "https://abcnews.al/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Gazeta Tema",
+     "url": "https://gazetatema.net/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Syri",
+     "url": "https://syri.net/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Gazeta Dita",
+     "url": "https://gazetadita.al/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "BIRN Reporter",
+     "url": "https://reporter.al/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Faktoje",
+     "url": "https://faktoje.al/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Albanian Daily News",
+     "url": "https://albaniandailynews.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Tirana Times",
+     "url": "https://tiranatimes.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Ora News",
+     "url": "https://oranews.tv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Koha Jonë",
+     "url": "https://kohajone.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Politiko",
+     "url": "https://politiko.al/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "mt",
@@ -3610,7 +5861,40 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Newsbook",
+     "url": "https://newsbook.com.mt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Lovin Malta",
+     "url": "https://lovinmalta.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TVM News",
+     "url": "https://tvmnews.mt/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Illum",
+     "url": "https://illum.com.mt/",
+     "lean": "sentrum",
+     "lang": "mt"
+    },
+    {
+     "name": "Business Now",
+     "url": "https://businessnow.mt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sportsdesk",
+     "url": "https://sportsdesk.com.mt/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "md",
@@ -3653,7 +5937,80 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Unimedia",
+     "url": "https://unimedia.info/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Deschide.md",
+     "url": "https://deschide.md/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Jurnal.md",
+     "url": "https://jurnal.md/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TV8",
+     "url": "https://tv8.md/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ziarul Național",
+     "url": "https://ziarulnational.md/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Europa Liberă Moldova",
+     "url": "https://moldova.europalibera.org/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Moldova.org",
+     "url": "https://moldova.org/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "RISE Moldova",
+     "url": "https://rise.md/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Bani.md",
+     "url": "https://bani.md/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Mold-Street",
+     "url": "https://mold-street.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Diez",
+     "url": "https://diez.md/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Realitatea.md",
+     "url": "https://realitatea.md/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Stiri.md",
+     "url": "https://stiri.md/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Noi.md",
+     "url": "https://noi.md/",
+     "lean": "sentrum",
+     "lang": "ru"
+    }
+   ]
   },
   {
    "code": "mk",
@@ -3694,7 +6051,90 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "europa"
+   "region": "europa",
+   "extra": [
+    {
+     "name": "Kurir",
+     "url": "https://kurir.mk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Telma",
+     "url": "https://telma.com.mk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sitel",
+     "url": "https://sitel.com.mk/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Kanal 5",
+     "url": "https://kanal5.com.mk/",
+     "lean": "høyre"
+    },
+    {
+     "name": "MKD.mk",
+     "url": "https://mkd.mk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Fokus",
+     "url": "https://fokus.mk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Plusinfo",
+     "url": "https://plusinfo.mk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Libertas",
+     "url": "https://libertas.mk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Netpress",
+     "url": "https://netpress.com.mk/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Večer",
+     "url": "https://vecer.mk/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Meta.mk",
+     "url": "https://meta.mk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Prizma",
+     "url": "https://prizma.mk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "360 Stepeni",
+     "url": "https://360stepeni.mk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Lokalno",
+     "url": "https://lokalno.mk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Okno",
+     "url": "https://okno.mk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Alsat",
+     "url": "https://alsat.mk/",
+     "lean": "sentrum",
+     "lang": "sq"
+    }
+   ]
   },
   {
    "code": "cn",
