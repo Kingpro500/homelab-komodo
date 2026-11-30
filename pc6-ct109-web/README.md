@@ -85,7 +85,7 @@ Asia, Oseania, Gulfen, Amerika og Afrika: 758 av 931 kandidater ga ferske saker 
 Valget «ekstrakilder per land» (5 / 10 / 20 / alle, lagres i nettleseren) begrenser hvor mange av ekstrakildene som vises når raden åpnes; utvalget er tilfeldig og nytt for hver sidevisning, og knappen viser f.eks. «flere kilder (5 av 33)».
 
 ### Navigasjon (fra 30.11)
-Rekken med én knapp per land/delstat/tema i toppen er fjernet (den tok halve skjermen). I stedet er det én nedtrekksmeny «🌐 Gå til land eller tema …» (gruppert i land/delstater og tema); den bytter fane ved behov og åpner lukkede bokser.
+Rekken med én knapp per land/delstat/tema i toppen er fjernet etter ønske (den tok halve skjermen). Landene og temaene står bare som bokser nedover siden; fanene (Alle, Land, Tema, regioner, Tilfeldig) er som før.
 
 ### 🔗 Lenke- og nyhetsaggregatorer (fra 30.11)
 Egen temaseksjon (`t-agg`, rett etter Storbritannia) med 29 aggregatorer på tvers av ståsted: Drudge, Bongino Report, The Liberty Daily, Whatfinger, Revolver, Crooks and Liars, Common Dreams, Antiwar.com, LewRockwell, Memeorandum, RealClearWorld/Science, Alltop, Brutalist Report, Fark, Startsiden, SOL, MSN Nyheter, Techmeme, Slashdot, Lobsters, Tildes, Techurls, DevURLs, InfoQ, Ben's Bites, Finurls, Abnormal Returns og Seeking Alpha. Ingen Google News-toppsaker for seksjonen (ingen ekstra Google-kall). Aggregatorer som allerede lå andre steder (RealClearPolitics, AllSides, Citizen Free Press, Hacker News, ZeroHedge, Omni, Arts & Letters Daily, Phys.org m.fl.) står der de var.
