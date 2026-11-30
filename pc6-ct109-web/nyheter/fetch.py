@@ -57,7 +57,7 @@ _last_google = 0.0
 google_calls = [0]
 # Google sperrer hele hjemme-IP-en ("Sorry … automated queries") ved for mange kall – også for nettleseren
 # som klikker på sakene. Derfor: lengre pause mellom kall, toppsaker sjeldnere, og de mindre landene spredt utover rundene.
-GOOGLE_GAP = float(os.environ.get("GOOGLE_GAP", 6))
+GOOGLE_GAP = float(os.environ.get("GOOGLE_GAP", 10))
 TOP_REFRESH = int(os.environ.get("TOP_REFRESH", 3600))   # toppsaker (Google News) hentes høyst én gang i timen
 MAX_REFRESH = int(os.environ.get("MAX_REFRESH", 40))     # høyst så mange "refresh"-seksjoner hentes på nytt per runde
 _google_lock = threading.Lock()
