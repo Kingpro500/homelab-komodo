@@ -71,3 +71,6 @@ Google sperret hele hjemme-IP-en («Sorry … automated queries») fordi hentere
 - 29.11: Het Nieuwsblad fikk direkte RSS-adresse; BNR → Sega, New Jersey Monitor → NJ Spotlight News, New Hampshire Bulletin → InDepthNH (begge blokkerer med 403), NUPI → Ny Tid. Fjernet duplikater (War on the Rocks, E24, Snopes, selfh.st sto to ganger i samme tema).
 - 30.11: Daily Montanan (403) → Montana Free Press. Pausen mellom Google-kall økt fra 6 til 10 s fordi Google fortsatt svarte 429 av og til.
 - 30.11: Toppsakene for de mindre landene/delstatene hentes sjeldnere: høyst 20 lister per runde (`MAX_TOP_SMALL`, eldste først), så hver liste fornyes omtrent hver 7. time i stedet for hver 3.–4. Avisene i de samme landene hentes like ofte som før.
+
+### Hentefrekvens (fra 30.11)
+Bare Norge og USA (`FRESH=no,us`) hentes hver runde (hvert 30. min). Alle andre land, delstater og temaer spres jevnt over 12 timer (`SPREAD=43200`): hver runde hentes de eldste, så mange at alle fornyes minst én gang i løpet av 12 t (ca. 10 seksjoner per runde). Erstatter `refresh`/`TOP_REFRESH`/`MAX_REFRESH`/`MAX_TOP_SMALL`. Gir få Google-kall per runde.
