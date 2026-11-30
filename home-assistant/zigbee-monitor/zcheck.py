@@ -13,4 +13,4 @@ if age>20: print(f'DROP LOGGER STALE {age:.0f} min')
 for i,r in last.items():
   ch=[];[ch.append(p) for p in parents.get(i,[]) if not ch or ch[-1]!=p]
   flag='DROP' if (r['last_seen_min'] or 0)>120 else 'ok'
-  print(f"{flag} {r['ts']} {r['name']} [{i[-5:]}] seen={r['last_seen_min']}m batt={r['batt_mV']}mV parent={r['hb_parent']} route={r['route']} parent_hist={ch}")
+  print(f"{flag} {r['ts']} {r['name']} [{i[-5:]}] seen={r['last_seen_min']}m batt={r['batt_mV']}mV/{r.get('batt_pct')}% parent={r['hb_parent']} route={r['route']} parent_hist={ch}")
