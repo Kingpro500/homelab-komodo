@@ -106,6 +106,7 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
     <label title="Kort sammendrag under overskriften, der kilden har det (ikke for Google News-toppsaker)"><input type="checkbox" id="optIng"> ingress</label>
     <label><input type="checkbox" id="optOrig"> vis originaltekst</label>
     <label>saker per avis <select id="optPP"><option>2</option><option>3</option><option>5</option><option>10</option></select></label>
+    <label title="Hvor mange kilder som vises når du åpner «➕ flere kilder» (tilfeldig utvalg, nytt for hver sidevisning)">ekstrakilder per land <select id="optXN"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="0">alle</option></select></label>
     <label><input type="checkbox" id="optShut"> lukk alle land</label>
   </div>
 </header>
@@ -144,6 +145,7 @@ function applyPrefs(){
   document.getElementById("optIng").checked = !!store("ing");
   document.getElementById("optWrap").checked = !!store("wrap");
   document.getElementById("optPP").value = String(store("pp") || (store("three") ? 3 : 2));
+  document.getElementById("optXN").value = String(xMax());
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("off", hidden.has(c.dataset.l)));
   document.querySelectorAll(".tabs b").forEach(b => b.classList.toggle("on", b.dataset.v === (store("view") || "alle")));
 }
@@ -159,6 +161,7 @@ const zoomBy = d => { store("zoom", Math.round(Math.min(2.2, Math.max(0.7, (stor
 document.getElementById("zm").onclick = () => zoomBy(-0.1);
 document.getElementById("zp").onclick = () => zoomBy(0.1);
 document.getElementById("optIng").onchange = e => { store("ing", e.target.checked); applyPrefs(); relayout(); };
+document.getElementById("optXN").onchange = e => { store("xn", +e.target.value); xRefresh(); };
 document.getElementById("optPP").onchange = e => { store("pp", +e.target.value); applyPrefs(); relayout(); };
 document.getElementById("optShut").onchange = e => {
   document.querySelectorAll("section").forEach(s => {
@@ -193,8 +196,9 @@ function goTo(code){
 }
 const li = (it, extraCls, showSource) => `
   <li class="${extraCls}"><span class="t">${esc(ago(it.published))}</span><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" title="${esc(it.title)}${it.ingress ? "\n\n" + esc(it.ingress) : ""}${it.original ? "\n\n" + esc(it.original) : ""}${showSource && it.source ? "\n— " + esc(it.source) : ""}">${esc(it.title)}</a>${showSource && it.source ? `<span class="m"> · ${esc(it.source)}</span>` : ""}${it.original ? `<span class="orig">${esc(it.original)}</span>` : ""}${it.ingress ? `<span class="ing">${esc(it.ingress)}</span>` : ""}</li>`;
-function papersHtml(code, list){
-  return (list || []).slice().sort((a, b) => rk(code + "|" + a.name) - rk(code + "|" + b.name)).map(p => `
+function papersHtml(code, list, max){
+  const l = (list || []).slice().sort((a, b) => rk(code + "|" + a.name) - rk(code + "|" + b.name));
+  return (max ? l.slice(0, max) : l).map(p => `
       <div class="paper l-${cls(p.lean)}"><h3><a href="${esc(p.home)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a>
         <span class="lean l-${cls(p.lean)}">${esc(p.lean || "ukjent")}</span>
         ${p.via && p.via !== "rss" ? `<span class="via" title="Ingen åpen RSS; saker funnet via nyhetssøk (${p.via === "bing" ? "Bing" : "Google News"}) på kildens domene">via søk</span>` : ""}</h3>
@@ -204,20 +208,26 @@ function papersHtml(code, list){
 // ➕ Flere kilder: ekstrakildene ligger i egen fil (extra.json, hentes én gang i døgnet) og lastes først når en boks åpnes
 let EXTRA = null;
 const xopen = new Set(store("xopen") || []);
+const xMax = () => +(store("xn") || 0);  // 0 = alle
+const xLabel = (open, n) => `${open ? "➖ Skjul" : "➕"} flere kilder (${xMax() && xMax() < n ? xMax() + " av " + n : n})`;
+function xRefresh(){
+  document.querySelectorAll(".xtra .more").forEach(b => b.textContent = xLabel(xopen.has(b.dataset.c), +b.dataset.n));
+  xopen.forEach(code => showExtra(code));
+}
 const getExtra = () => EXTRA || (EXTRA = fetch("extra.json?" + Date.now()).then(r => r.ok ? r.json() : {countries: {}}).catch(() => ({countries: {}})));
 async function showExtra(code){
   const box = document.getElementById("xp-" + code); if (!box) return;
   const d = await getExtra();
   const list = (d.countries || {})[code] || [];
-  box.innerHTML = list.length ? papersHtml(code, list) : `<p class="err">Ekstrakildene er ikke hentet ennå – de hentes i løpet av det første døgnet.</p>`;
-  box.previousElementSibling.textContent = box.previousElementSibling.textContent.replace("➕", "➖ Skjul");
+  box.innerHTML = list.length ? papersHtml(code, list, xMax()) : `<p class="err">Ekstrakildene er ikke hentet ennå – de hentes i løpet av det første døgnet.</p>`;
+  box.previousElementSibling.textContent = xLabel(true, +box.previousElementSibling.dataset.n);
   relayout();
 }
 function toggleExtra(code){
   const box = document.getElementById("xp-" + code); if (!box) return;
   if (xopen.has(code)) {
     xopen.delete(code); box.innerHTML = "";
-    box.previousElementSibling.textContent = box.previousElementSibling.textContent.replace("➖ Skjul", "➕");
+    box.previousElementSibling.textContent = xLabel(false, +box.previousElementSibling.dataset.n);
     relayout();
   } else { xopen.add(code); showExtra(code); }
   store("xopen", [...xopen]);
@@ -248,7 +258,7 @@ async function load(){
       ${c.error ? `<p class="err">⚠ ${esc(c.error)}</p>` : ""}
       ${c.items.length > SHOW ? `<button class="more" onclick="toggleMore('${esc(c.code)}', this)">${open.has(c.code) ? "færre" : "flere toppsaker"}</button>` : ""}
       ${papers ? `<div class="papers">${papers}</div>` : ""}
-      ${c.extra_n ? `<div class="xtra"><button class="more" onclick="toggleExtra('${esc(c.code)}')">${xopen.has(c.code) ? "➖ Skjul" : "➕"} flere kilder (${c.extra_n})</button><div class="papers xp" id="xp-${esc(c.code)}"></div></div>` : ""}
+      ${c.extra_n ? `<div class="xtra"><button class="more" data-c="${esc(c.code)}" data-n="${c.extra_n}" onclick="toggleExtra('${esc(c.code)}')">${xLabel(xopen.has(c.code), c.extra_n)}</button><div class="papers xp" id="xp-${esc(c.code)}"></div></div>` : ""}
     </section>`;
   }).join("");
   applyPrefs();
