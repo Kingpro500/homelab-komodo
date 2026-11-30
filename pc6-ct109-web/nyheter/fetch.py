@@ -60,6 +60,7 @@ google_calls = [0]
 GOOGLE_GAP = float(os.environ.get("GOOGLE_GAP", 10))
 TOP_REFRESH = int(os.environ.get("TOP_REFRESH", 3600))   # toppsaker (Google News) hentes høyst én gang i timen
 MAX_REFRESH = int(os.environ.get("MAX_REFRESH", 40))     # høyst så mange "refresh"-seksjoner hentes på nytt per runde
+MAX_TOP_SMALL = int(os.environ.get("MAX_TOP_SMALL", 20)) # høyst så mange toppsaklister for de mindre landene per runde (eldste først)
 _google_lock = threading.Lock()
 # Andre nettsteder som sperrer ved mange kall: minste antall sekunder mellom kall
 THROTTLE = {"www.bing.com": 2.0, "www.reddit.com": 7.0, "www.youtube.com": 1.0}
@@ -394,6 +395,9 @@ def run_once():
     # toppsakene: gjenbruk forrige liste (allerede oversatt) til den er TOP_REFRESH gammel
     top_reuse = {si for si, c in enumerate(sections) if si not in reuse and c["code"] in prev
                  and t0 - prev[c["code"]].get("top_fetched", prev[c["code"]]["fetched"]) < TOP_REFRESH - 300}
+    small = sorted((si for si, c in enumerate(sections) if c.get("refresh") and si not in reuse and si not in top_reuse and c["code"] in prev),
+                   key=lambda si: prev[sections[si]["code"]].get("top_fetched", prev[sections[si]["code"]]["fetched"]))
+    top_reuse |= set(small[MAX_TOP_SMALL:])
     with ThreadPoolExecutor(max_workers=8) as pool:
         tops = list(pool.map(lambda sc: ([], []) if sc[0] in reuse or sc[0] in top_reuse else fetch_top(sc[1]), enumerate(sections)))
         jobs = [(si, pool.submit(fetch_paper, pp, c)) for si, c in enumerate(sections) if si not in reuse for pp in c.get("papers", [])]
