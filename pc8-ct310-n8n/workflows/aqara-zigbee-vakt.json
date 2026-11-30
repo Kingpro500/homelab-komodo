@@ -1,0 +1,189 @@
+{
+  "id": "H7wBgz05myb1w51E",
+  "active": true,
+  "name": "Aqara Zigbee-vakt",
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Hvert tiende minutt",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a2",
+      "name": "Hent Aqara-sensorer fra HA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.0.0.7:8123/api/template",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"template\": \"{% set ns = namespace(o=[]) %}{% for s in states.sensor if s.attributes.device_class == 'temperature' and device_attr(s.entity_id, 'manufacturer') == 'LUMI' %}{% set ns.o = ns.o + [{'e': s.entity_id, 'n': device_attr(s.entity_id, 'name_by_user') or device_attr(s.entity_id, 'name'), 'a': area_name(s.entity_id), 'm': device_attr(s.entity_id, 'model'), 's': s.state, 'lr': as_timestamp(s.last_reported)}] %}{% endfor %}{{ ns.o | tojson }}\"}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "6zH1NVLTEbnYKEAF",
+          "name": "Home Assistant Bearer (n8n)"
+        }
+      }
+    },
+    {
+      "id": "a3",
+      "name": "Vurder og dedupliser",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Aqara-vakt: varsler bare ved overgang (stille > grense / tilbake). Baseline: sensorer som allerede er døde ved første kjøring varsles ikke.\nconst STILLE_MIN = 120;      // to tapte Aqara-heartbeats (~50-60 min)\nconst TILBAKE_MIN = 15;\nconst raw = $json.data !== undefined ? $json.data : $json;\nconst list = typeof raw === 'string' ? JSON.parse(raw) : raw;\nif (!Array.isArray(list)) throw new Error('Uventet svar fra HA /api/template');\nconst sd = $getWorkflowStaticData('global');\nsd.s = sd.s || {};\nconst first = !sd.init;\nconst now = Date.now() / 1000;\nconst out = [];\nfor (const x of list) {\n  const age = x.lr ? (now - x.lr) / 60 : 1e9;\n  const prev = sd.s[x.e];\n  const stale = age > STILLE_MIN || x.s === 'unavailable';\n  const fresh = age < TILBAKE_MIN && x.s !== 'unavailable';\n  const navn = `${x.n}${x.a ? ' (' + x.a + ')' : ''}`;\n  if (!prev) { sd.s[x.e] = stale ? 'down' : 'up'; if (!first && stale) {} continue; }\n  if (prev === 'up' && stale) {\n    sd.s[x.e] = 'down';\n    out.push({json: {type: 'down', entity: x.e, sensor: x.n, area: x.a, model: x.m, minutes: Math.round(age),\n      last_reported: x.lr ? new Date(x.lr * 1000).toISOString() : null,\n      title: `Aqara-sensor stille: ${x.n}`,\n      message: `${navn} har ikke rapportert på ${Math.round(age)} min (modell ${x.m}, tilstand ${x.s}). Hermes lager diagnose.`,\n      severity: 'warning', service: 'aqara-zigbee', status: 'down'}});\n  } else if (prev === 'down' && fresh) {\n    sd.s[x.e] = 'up';\n    out.push({json: {type: 'up', entity: x.e, sensor: x.n, area: x.a, model: x.m,\n      title: `Aqara-sensor tilbake: ${x.n}`, message: `${navn} rapporterer igjen (${x.s}).`,\n      severity: 'info', service: 'aqara-zigbee', status: 'recovered'}});\n  }\n}\nsd.init = true;\nsd.last_checked_at = new Date().toISOString();\nsd.antall = list.length;\nreturn out;"
+      }
+    },
+    {
+      "id": "a4",
+      "name": "Send til felles varslingskanal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        -100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5678/webhook/homelab-alerts",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "a5",
+      "name": "Bygg Hermes-diagnose",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const items = $input.all().filter(i => i.json.type === 'down');\nreturn items.map(i => {\n  const d = i.json;\n  const oppgave = {\n    sensor: d.sensor, rom: d.area, entity: d.entity, modell: d.model, stille_min: d.minutes, sist_rapportert: d.last_reported,\n    diagnose: 'Read-only: finn NÅR og HVORFOR denne Aqara-sensoren (ZHA i HA VM100 pc9) sluttet å rapportere. Ingen endringer, ingen re-paring, ingen restart.',\n    kontroller: [\n      'VictoriaLogs 10.0.0.211:9428, query: source:zigbee-monitor _msg:\"' + d.sensor + '\" _time:24h — siste last_seen_min, hb_parent (router fra Xiaomi-heartbeat), route, batt_mV, og når last_seen begynte å stige',\n      'Samme query for alle sensorer (source:zigbee-monitor _time:3h): falt andre sensorer med samme hb_parent/route samtidig? (felles router => router/signal)',\n      'HA REST (HASS_URL/HASS_TOKEN): /api/history/period for ' + d.entity + ' siste 24 t, og om routerens egne entiteter (strøm/effekt) rapporterte normalt i samme tidsrom',\n      'Batteri: batt_mV < 2800 => batteri; >= 2900 => ikke batteri'\n    ],\n    rapportkrav: 'Én kort konklusjon: batteri / signal-router / sensor (gammel lumi.weather som mister forelder) / ukjent, med tidspunkt for siste melding, siste router, batteri-mV og om andre sensorer på samme router falt. Anbefal tiltak.',\n    begrensninger: ['kun lesing', 'ikke endre HA, ZHA, n8n eller kartet', 'ikke vis tokens']\n  };\n  return {json: {action: 'add', tittel: 'Aqara-diagnose: ' + d.sensor + ' stille ' + d.minutes + ' min', oppgave: JSON.stringify(oppgave, null, 2),\n    kontroll: \"curl -s -m 10 http://10.0.0.211:9428/select/logsql/query --data-urlencode 'query=source:zigbee-monitor _time:30m | stats count() n' | grep -q '\\\"n\\\":\\\"[1-9]'\",\n    godkjenning: 'ai', kategori: 'diagnostics', ressurser: ['ha:home-assistant']}};\n});"
+      }
+    },
+    {
+      "id": "a6",
+      "name": "Send til hermes-ko",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.0.0.119:5678/webhook/hermes-ko",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "P9uE226FEOUtgGUY",
+          "name": "hermes-ko token"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Hvert tiende minutt": {
+      "main": [
+        [
+          {
+            "node": "Hent Aqara-sensorer fra HA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent Aqara-sensorer fra HA": {
+      "main": [
+        [
+          {
+            "node": "Vurder og dedupliser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vurder og dedupliser": {
+      "main": [
+        [
+          {
+            "node": "Send til felles varslingskanal",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Bygg Hermes-diagnose",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bygg Hermes-diagnose": {
+      "main": [
+        [
+          {
+            "node": "Send til hermes-ko",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Oslo"
+  }
+}
