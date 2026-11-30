@@ -58,9 +58,8 @@ google_calls = [0]
 # Google sperrer hele hjemme-IP-en ("Sorry … automated queries") ved for mange kall – også for nettleseren
 # som klikker på sakene. Derfor: lengre pause mellom kall, toppsaker sjeldnere, og de mindre landene spredt utover rundene.
 GOOGLE_GAP = float(os.environ.get("GOOGLE_GAP", 10))
-TOP_REFRESH = int(os.environ.get("TOP_REFRESH", 3600))   # toppsaker (Google News) hentes høyst én gang i timen
-MAX_REFRESH = int(os.environ.get("MAX_REFRESH", 40))     # høyst så mange "refresh"-seksjoner hentes på nytt per runde
-MAX_TOP_SMALL = int(os.environ.get("MAX_TOP_SMALL", 20)) # høyst så mange toppsaklister for de mindre landene per runde (eldste først)
+FRESH = set(os.environ.get("FRESH", "no,us").split(","))  # seksjoner som hentes hver runde
+SPREAD = int(os.environ.get("SPREAD", 43200))            # alle andre fornyes én gang i løpet av så mange sekunder (12 t)
 _google_lock = threading.Lock()
 # Andre nettsteder som sperrer ved mange kall: minste antall sekunder mellom kall
 THROTTLE = {"www.bing.com": 2.0, "www.reddit.com": 7.0, "www.youtube.com": 1.0}
@@ -380,24 +379,23 @@ def run_once():
     new_tr = new_desc = 0
     google_calls[0] = 0
     # seksjoner med "refresh" (de mindre landene) hentes sjeldnere: gjenbruk forrige resultat til det er gammelt nok
-    prev = {}
+    prev, prev_meta = {}, {}
     try:
         with open(os.path.join(DATA, "data.json")) as f:
-            prev = {x["code"]: x for x in json.load(f).get("countries", []) if x.get("fetched")}
+            prev_meta = json.load(f)
+            prev = {x["code"]: x for x in prev_meta.get("countries", []) if x.get("fetched")}
     except Exception:
         pass
-    reuse = {si for si, c in enumerate(sections)
-             if c.get("refresh") and c["code"] in prev and t0 - prev[c["code"]]["fetched"] < c["refresh"] - 300}
-    # spre de mindre landene: høyst MAX_REFRESH av de forfalte hentes nå (de eldste først), resten venter til neste runde
-    due = sorted((si for si, c in enumerate(sections) if c.get("refresh") and si not in reuse and c["code"] in prev),
-                 key=lambda si: prev[sections[si]["code"]]["fetched"])
-    reuse |= set(due[MAX_REFRESH:])
-    # toppsakene: gjenbruk forrige liste (allerede oversatt) til den er TOP_REFRESH gammel
-    top_reuse = {si for si, c in enumerate(sections) if si not in reuse and c["code"] in prev
-                 and t0 - prev[c["code"]].get("top_fetched", prev[c["code"]]["fetched"]) < TOP_REFRESH - 300}
-    small = sorted((si for si, c in enumerate(sections) if c.get("refresh") and si not in reuse and si not in top_reuse and c["code"] in prev),
-                   key=lambda si: prev[sections[si]["code"]].get("top_fetched", prev[sections[si]["code"]]["fetched"]))
-    top_reuse |= set(small[MAX_TOP_SMALL:])
+    # Bare FRESH-seksjonene (Norge og USA) hentes hver runde. Alle andre land, delstater og temaer spres jevnt
+    # over SPREAD sekunder (12 t): hver runde hentes de eldste, så mange at alle rekker én runde i løpet av SPREAD.
+    others = [si for si, c in enumerate(sections) if c["code"] not in FRESH]
+    cycle = INTERVAL + prev_meta.get("duration", 600)
+    budget = max(1, -(-len(others) * cycle // SPREAD))
+    known = sorted((si for si in others if sections[si]["code"] in prev), key=lambda si: prev[sections[si]["code"]]["fetched"])
+    fetch_now = {si for si in others if sections[si]["code"] not in prev} | set(known[:budget]) \
+        | {si for si in known if t0 - prev[sections[si]["code"]]["fetched"] >= SPREAD}
+    reuse = {si for si in known if si not in fetch_now}
+    top_reuse = set()
     with ThreadPoolExecutor(max_workers=8) as pool:
         tops = list(pool.map(lambda sc: ([], []) if sc[0] in reuse or sc[0] in top_reuse else fetch_top(sc[1]), enumerate(sections)))
         jobs = [(si, pool.submit(fetch_paper, pp, c)) for si, c in enumerate(sections) if si not in reuse for pp in c.get("papers", [])]
@@ -430,8 +428,8 @@ def run_once():
     for k in [k for k, v in search_cache.items() if time.time() - v["t"] > SEARCH_TTL]:
         del search_cache[k]
     save_json(SEARCH_FILE, search_cache)
-    save_json(os.path.join(DATA, "data.json"), {"updated": datetime.now(timezone.utc).isoformat(), "interval": INTERVAL, "countries": out})
-    log("ferdig på", int(time.time() - t0), "s:", len(reuse), "seksjoner gjenbrukt,", len(top_reuse), "toppsaklister gjenbrukt,", google_calls[0], "Google News-kall,", new_tr, "nye oversettelser,", new_desc, "nye ingresser oversatt,", sum(len(c["items"]) for c in out), "toppsaker,",
+    save_json(os.path.join(DATA, "data.json"), {"updated": datetime.now(timezone.utc).isoformat(), "interval": INTERVAL, "duration": int(time.time() - t0), "countries": out})
+    log("ferdig på", int(time.time() - t0), "s:", len(sections) - len(reuse), "seksjoner hentet,", len(reuse), "gjenbrukt,", google_calls[0], "Google News-kall,", new_tr, "nye oversettelser,", new_desc, "nye ingresser oversatt,", sum(len(c["items"]) for c in out), "toppsaker,",
         sum(len(p["items"]) for c in out for p in c["papers"]), "kildesaker fra", len(out), "seksjoner")
 
 
