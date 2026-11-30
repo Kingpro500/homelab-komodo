@@ -6195,7 +6195,98 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "China Daily",
+     "url": "https://chinadaily.com.cn/",
+     "lean": "statlig",
+     "lang": "en"
+    },
+    {
+     "name": "CGTN",
+     "url": "https://cgtn.com/",
+     "lean": "statlig",
+     "lang": "en"
+    },
+    {
+     "name": "Sixth Tone",
+     "url": "https://sixthtone.com/",
+     "lean": "statlig",
+     "lang": "en"
+    },
+    {
+     "name": "The Paper",
+     "url": "https://thepaper.cn/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Caixin",
+     "url": "https://caixin.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "36Kr",
+     "url": "https://36kr.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sina News",
+     "url": "https://news.sina.com.cn/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Guancha",
+     "url": "https://guancha.cn/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "Initium Media",
+     "url": "https://theinitium.com/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "VOA Chinese",
+     "url": "https://voachinese.com/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Huxiu",
+     "url": "https://huxiu.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "IT Home",
+     "url": "https://ithome.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Yicai",
+     "url": "https://yicai.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Jiemian",
+     "url": "https://jiemian.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Economic Observer",
+     "url": "https://eeo.com.cn/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Beijing News",
+     "url": "https://bjnews.com.cn/",
+     "lean": "statlig"
+    },
+    {
+     "name": "China Media Project",
+     "url": "https://chinamediaproject.org/",
+     "lean": "sentrum",
+     "lang": "en"
+    }
+   ]
   },
   {
    "code": "jp",
@@ -6761,7 +6852,123 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "Global News",
+     "url": "https://globalnews.ca/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "CTV News",
+     "url": "https://ctvnews.ca/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Le Devoir",
+     "url": "https://ledevoir.com/",
+     "lean": "venstre",
+     "lang": "fr"
+    },
+    {
+     "name": "Radio-Canada",
+     "url": "https://ici.radio-canada.ca/",
+     "lean": "allmenn",
+     "lang": "fr"
+    },
+    {
+     "name": "Le Journal de Montréal",
+     "url": "https://journaldemontreal.com/",
+     "lean": "høyre",
+     "lang": "fr"
+    },
+    {
+     "name": "Le Journal de Québec",
+     "url": "https://journaldequebec.com/",
+     "lean": "høyre",
+     "lang": "fr"
+    },
+    {
+     "name": "Montreal Gazette",
+     "url": "https://montrealgazette.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ottawa Citizen",
+     "url": "https://ottawacitizen.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Vancouver Sun",
+     "url": "https://vancouversun.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Calgary Herald",
+     "url": "https://calgaryherald.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Winnipeg Free Press",
+     "url": "https://winnipegfreepress.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Toronto Sun",
+     "url": "https://torontosun.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Western Standard",
+     "url": "https://westernstandard.news/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "The Walrus",
+     "url": "https://thewalrus.ca/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Maclean's",
+     "url": "https://macleans.ca/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Hub",
+     "url": "https://thehub.ca/",
+     "lean": "høyre"
+    },
+    {
+     "name": "iPolitics",
+     "url": "https://ipolitics.ca/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Narwhal",
+     "url": "https://thenarwhal.ca/",
+     "lean": "venstre"
+    },
+    {
+     "name": "The Hill Times",
+     "url": "https://hilltimes.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sportsnet",
+     "url": "https://sportsnet.ca/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "MobileSyrup",
+     "url": "https://mobilesyrup.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "blogTO",
+     "url": "https://blogto.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "kr",
@@ -6810,7 +7017,106 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "JoongAng Ilbo",
+     "url": "https://joongang.co.kr/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Dong-A Ilbo",
+     "url": "https://donga.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Kyunghyang Shinmun",
+     "url": "https://khan.co.kr/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Hankook Ilbo",
+     "url": "https://hankookilbo.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Maeil Business",
+     "url": "https://mk.co.kr/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Korea Economic Daily",
+     "url": "https://hankyung.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "KBS News",
+     "url": "https://news.kbs.co.kr/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "MBC News",
+     "url": "https://imnews.imbc.com/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "SBS News",
+     "url": "https://news.sbs.co.kr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "JTBC News",
+     "url": "https://news.jtbc.co.kr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "OhmyNews",
+     "url": "https://ohmynews.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Pressian",
+     "url": "https://pressian.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "NK News",
+     "url": "https://nknews.org/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Daily NK",
+     "url": "https://dailynk.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Seoul Shinmun",
+     "url": "https://seoul.co.kr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Munhwa Ilbo",
+     "url": "https://munhwa.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Newsis",
+     "url": "https://newsis.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Inven",
+     "url": "https://inven.co.kr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "ZDNet Korea",
+     "url": "https://zdnet.co.kr/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "mx",
@@ -6860,7 +7166,99 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "Excélsior",
+     "url": "https://excelsior.com.mx/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Financiero",
+     "url": "https://elfinanciero.com.mx/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Economista",
+     "url": "https://eleconomista.com.mx/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Aristegui Noticias",
+     "url": "https://aristeguinoticias.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "SinEmbargo",
+     "url": "https://sinembargo.mx/",
+     "lean": "venstre"
+    },
+    {
+     "name": "La Silla Rota",
+     "url": "https://lasillarota.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Expansión",
+     "url": "https://expansion.mx/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Récord",
+     "url": "https://record.com.mx/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Latinus",
+     "url": "https://latinus.us/",
+     "lean": "høyre"
+    },
+    {
+     "name": "El Debate",
+     "url": "https://debate.com.mx/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Norte",
+     "url": "https://elnorte.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "El Heraldo de México",
+     "url": "https://heraldodemexico.com.mx/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Vanguardia",
+     "url": "https://vanguardia.com.mx/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nexos",
+     "url": "https://nexos.com.mx/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Letras Libres",
+     "url": "https://letraslibres.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Xataka México",
+     "url": "https://xataka.com.mx/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Radio Fórmula",
+     "url": "https://radioformula.com.mx/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Pie de Página",
+     "url": "https://piedepagina.mx/",
+     "lean": "venstre"
+    }
+   ]
   },
   {
    "code": "au",
@@ -6914,7 +7312,99 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "The Age",
+     "url": "https://theage.com.au/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "news.com.au",
+     "url": "https://news.com.au/",
+     "lean": "høyre"
+    },
+    {
+     "name": "The Conversation",
+     "url": "https://theconversation.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Crikey",
+     "url": "https://crikey.com.au/",
+     "lean": "venstre"
+    },
+    {
+     "name": "The New Daily",
+     "url": "https://thenewdaily.com.au/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Michael West Media",
+     "url": "https://michaelwest.com.au/",
+     "lean": "venstre"
+    },
+    {
+     "name": "AFR",
+     "url": "https://afr.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "SBS News",
+     "url": "https://sbs.com.au/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "7NEWS",
+     "url": "https://7news.com.au/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Courier-Mail",
+     "url": "https://couriermail.com.au/",
+     "lean": "høyre"
+    },
+    {
+     "name": "The Daily Telegraph",
+     "url": "https://dailytelegraph.com.au/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Herald Sun",
+     "url": "https://heraldsun.com.au/",
+     "lean": "høyre"
+    },
+    {
+     "name": "The Saturday Paper",
+     "url": "https://thesaturdaypaper.com.au/",
+     "lean": "venstre"
+    },
+    {
+     "name": "The Monthly",
+     "url": "https://themonthly.com.au/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Brisbane Times",
+     "url": "https://brisbanetimes.com.au/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "WAtoday",
+     "url": "https://watoday.com.au/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Independent Australia",
+     "url": "https://independentaustralia.net/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "iTnews",
+     "url": "https://itnews.com.au/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "id",
@@ -6965,7 +7455,105 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "CNN Indonesia",
+     "url": "https://cnnindonesia.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kumparan",
+     "url": "https://kumparan.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Liputan6",
+     "url": "https://liputan6.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Okezone",
+     "url": "https://okezone.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Suara.com",
+     "url": "https://suara.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Tribunnews",
+     "url": "https://tribunnews.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Media Indonesia",
+     "url": "https://mediaindonesia.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Bisnis.com",
+     "url": "https://bisnis.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kontan",
+     "url": "https://kontan.co.id/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "CNBC Indonesia",
+     "url": "https://cnbcindonesia.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "IDN Times",
+     "url": "https://idntimes.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Tirto",
+     "url": "https://tirto.id/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Merdeka.com",
+     "url": "https://merdeka.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sindonews",
+     "url": "https://sindonews.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Viva",
+     "url": "https://viva.co.id/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Jawa Pos",
+     "url": "https://jawapos.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Katadata",
+     "url": "https://katadata.co.id/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Bola.net",
+     "url": "https://bola.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Jakarta Globe",
+     "url": "https://jakartaglobe.id/",
+     "lean": "sentrum",
+     "lang": "en"
+    }
+   ]
   },
   {
    "code": "sa",
@@ -7008,7 +7596,69 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "midtosten"
+   "region": "midtosten",
+   "extra": [
+    {
+     "name": "Okaz",
+     "url": "https://okaz.com.sa/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Al Riyadh",
+     "url": "https://alriyadh.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Al Watan",
+     "url": "https://alwatan.com.sa/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Al Madina",
+     "url": "https://al-madina.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Al Eqtisadiah",
+     "url": "https://aleqt.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Sabq",
+     "url": "https://sabq.org/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Al Yaum",
+     "url": "https://alyaum.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Asharq Al-Awsat",
+     "url": "https://aawsat.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Al Arabiya",
+     "url": "https://alarabiya.net/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Argaam",
+     "url": "https://argaam.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Al Bilad",
+     "url": "https://albiladdaily.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Makkah",
+     "url": "https://makkahnewspaper.com/",
+     "lean": "statlig"
+    }
+   ]
   },
   {
    "code": "ar",
@@ -7058,7 +7708,104 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "Perfil",
+     "url": "https://perfil.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ámbito",
+     "url": "https://ambito.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Cronista",
+     "url": "https://cronista.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "iProfesional",
+     "url": "https://iprofesional.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "La Política Online",
+     "url": "https://lapoliticaonline.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Destape",
+     "url": "https://eldestapeweb.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Tiempo Argentino",
+     "url": "https://tiempoar.com.ar/",
+     "lean": "venstre"
+    },
+    {
+     "name": "TN",
+     "url": "https://tn.com.ar/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Olé",
+     "url": "https://ole.com.ar/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "La Voz del Interior",
+     "url": "https://lavoz.com.ar/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Los Andes",
+     "url": "https://losandes.com.ar/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "La Capital",
+     "url": "https://lacapital.com.ar/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Chequeado",
+     "url": "https://chequeado.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "La Izquierda Diario",
+     "url": "https://laizquierdadiario.com/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "Minuto Uno",
+     "url": "https://minutouno.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "A24",
+     "url": "https://a24.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Noticias Argentinas",
+     "url": "https://noticiasargentinas.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TyC Sports",
+     "url": "https://tycsports.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Revista Anfibia",
+     "url": "https://revistaanfibia.com/",
+     "lean": "venstre"
+    }
+   ]
   },
   {
    "code": "sg",
@@ -7097,7 +7844,66 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "The Business Times",
+     "url": "https://businesstimes.com.sg/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Lianhe Zaobao",
+     "url": "https://zaobao.com.sg/",
+     "lean": "sentrum",
+     "lang": "zh"
+    },
+    {
+     "name": "The Independent SG",
+     "url": "https://theindependent.sg/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Rice Media",
+     "url": "https://ricemedia.co/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Vulcan Post",
+     "url": "https://vulcanpost.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Tech in Asia",
+     "url": "https://techinasia.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Berita Harian",
+     "url": "https://beritaharian.sg/",
+     "lean": "sentrum",
+     "lang": "ms"
+    },
+    {
+     "name": "AsiaOne",
+     "url": "https://asiaone.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Edge Singapore",
+     "url": "https://theedgesingapore.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Must Share News",
+     "url": "https://mustsharenews.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "New Naratif",
+     "url": "https://newnaratif.com/",
+     "lean": "venstre"
+    }
+   ]
   },
   {
    "code": "ae",
@@ -7134,7 +7940,81 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "midtosten"
+   "region": "midtosten",
+   "extra": [
+    {
+     "name": "Al Khaleej",
+     "url": "https://alkhaleej.ae/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Al Bayan",
+     "url": "https://albayan.ae/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Emarat Al Youm",
+     "url": "https://emaratalyoum.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Al Ittihad",
+     "url": "https://aletihad.ae/",
+     "lean": "statlig"
+    },
+    {
+     "name": "WAM",
+     "url": "https://wam.ae/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Gulf Today",
+     "url": "https://gulftoday.ae/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Arabian Business",
+     "url": "https://arabianbusiness.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Zawya",
+     "url": "https://zawya.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Gulf Business",
+     "url": "https://gulfbusiness.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Sky News Arabia",
+     "url": "https://skynewsarabia.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Time Out Dubai",
+     "url": "https://timeoutdubai.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "What's On",
+     "url": "https://whatson.ae/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Lovin Dubai",
+     "url": "https://lovin.co/",
+     "lean": "sentrum",
+     "lang": "en"
+    }
+   ]
   },
   {
    "code": "th",
@@ -7188,7 +8068,106 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "Matichon",
+     "url": "https://matichon.co.th/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Khaosod",
+     "url": "https://khaosod.co.th/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Thai PBS",
+     "url": "https://thaipbs.or.th/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Prachachat",
+     "url": "https://prachachat.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Post Today",
+     "url": "https://posttoday.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Manager Online",
+     "url": "https://mgronline.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Sanook",
+     "url": "https://sanook.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Daily News",
+     "url": "https://dailynews.co.th/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Standard",
+     "url": "https://thestandard.co/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Matter",
+     "url": "https://thematter.co/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Isranews",
+     "url": "https://isranews.org/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Prachatai",
+     "url": "https://prachatai.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Krungthep Turakij",
+     "url": "https://bangkokbiznews.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Siam Sport",
+     "url": "https://siamsport.co.th/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kom Chad Luek",
+     "url": "https://komchadluek.net/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Amarin TV",
+     "url": "https://amarintv.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Workpoint Today",
+     "url": "https://workpointtoday.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Thaiger",
+     "url": "https://thethaiger.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Pattaya Mail",
+     "url": "https://pattayamail.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    }
+   ]
   },
   {
    "code": "co",
@@ -7227,7 +8206,95 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "El Colombiano",
+     "url": "https://elcolombiano.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "El País Cali",
+     "url": "https://elpais.com.co/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Heraldo",
+     "url": "https://elheraldo.co/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Portafolio",
+     "url": "https://portafolio.co/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "La República",
+     "url": "https://larepublica.co/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Pulzo",
+     "url": "https://pulzo.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Caracol Radio",
+     "url": "https://caracol.com.co/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Blu Radio",
+     "url": "https://bluradio.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Cambio",
+     "url": "https://cambiocolombia.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Razón Pública",
+     "url": "https://razonpublica.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Las2orillas",
+     "url": "https://las2orillas.co/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Colombia One",
+     "url": "https://colombiaone.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "El Universal Cartagena",
+     "url": "https://eluniversal.com.co/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Vanguardia",
+     "url": "https://vanguardia.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "KienyKe",
+     "url": "https://kienyke.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Cuestión Pública",
+     "url": "https://cuestionpublica.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Valora Analitik",
+     "url": "https://valoraanalitik.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "my",
@@ -7271,7 +8338,109 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "Berita Harian",
+     "url": "https://bharian.com.my/",
+     "lean": "høyre",
+     "lang": "ms"
+    },
+    {
+     "name": "Utusan Malaysia",
+     "url": "https://utusan.com.my/",
+     "lean": "høyre",
+     "lang": "ms"
+    },
+    {
+     "name": "Sinar Harian",
+     "url": "https://sinarharian.com.my/",
+     "lean": "sentrum",
+     "lang": "ms"
+    },
+    {
+     "name": "Harian Metro",
+     "url": "https://hmetro.com.my/",
+     "lean": "sentrum",
+     "lang": "ms"
+    },
+    {
+     "name": "The Edge Malaysia",
+     "url": "https://theedgemalaysia.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Astro Awani",
+     "url": "https://astroawani.com/",
+     "lean": "sentrum",
+     "lang": "ms"
+    },
+    {
+     "name": "Bernama",
+     "url": "https://bernama.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Sin Chew Daily",
+     "url": "https://sinchew.com.my/",
+     "lean": "sentrum",
+     "lang": "zh"
+    },
+    {
+     "name": "China Press",
+     "url": "https://chinapress.com.my/",
+     "lean": "sentrum",
+     "lang": "zh"
+    },
+    {
+     "name": "Oriental Daily",
+     "url": "https://orientaldaily.com.my/",
+     "lean": "sentrum",
+     "lang": "zh"
+    },
+    {
+     "name": "Harakah Daily",
+     "url": "https://harakahdaily.net/",
+     "lean": "ytre høyre",
+     "lang": "ms"
+    },
+    {
+     "name": "The Vibes",
+     "url": "https://thevibes.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "SAYS",
+     "url": "https://says.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "SoyaCincau",
+     "url": "https://soyacincau.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Lowyat.NET",
+     "url": "https://lowyat.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kosmo",
+     "url": "https://kosmo.com.my/",
+     "lean": "sentrum",
+     "lang": "ms"
+    },
+    {
+     "name": "The Sun",
+     "url": "https://thesun.my/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Rakyat Post",
+     "url": "https://therakyatpost.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "vn",
@@ -7314,7 +8483,99 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "VnExpress",
+     "url": "https://vnexpress.net/",
+     "lean": "statlig",
+     "lang": "vi"
+    },
+    {
+     "name": "Tuổi Trẻ",
+     "url": "https://tuoitre.vn/",
+     "lean": "statlig",
+     "lang": "vi"
+    },
+    {
+     "name": "Thanh Niên",
+     "url": "https://thanhnien.vn/",
+     "lean": "statlig",
+     "lang": "vi"
+    },
+    {
+     "name": "Dân Trí",
+     "url": "https://dantri.com.vn/",
+     "lean": "statlig",
+     "lang": "vi"
+    },
+    {
+     "name": "VietNamNet",
+     "url": "https://vietnamnet.vn/",
+     "lean": "statlig",
+     "lang": "vi"
+    },
+    {
+     "name": "Znews",
+     "url": "https://znews.vn/",
+     "lean": "statlig",
+     "lang": "vi"
+    },
+    {
+     "name": "Tiền Phong",
+     "url": "https://tienphong.vn/",
+     "lean": "statlig",
+     "lang": "vi"
+    },
+    {
+     "name": "VTV",
+     "url": "https://vtv.vn/",
+     "lean": "statlig",
+     "lang": "vi"
+    },
+    {
+     "name": "Nhân Dân",
+     "url": "https://nhandan.vn/",
+     "lean": "statlig",
+     "lang": "vi"
+    },
+    {
+     "name": "CafeF",
+     "url": "https://cafef.vn/",
+     "lean": "statlig",
+     "lang": "vi"
+    },
+    {
+     "name": "VnEconomy",
+     "url": "https://vneconomy.vn/",
+     "lean": "statlig",
+     "lang": "vi"
+    },
+    {
+     "name": "Kenh14",
+     "url": "https://kenh14.vn/",
+     "lean": "statlig",
+     "lang": "vi"
+    },
+    {
+     "name": "Bóng Đá",
+     "url": "https://bongda.com.vn/",
+     "lean": "sentrum",
+     "lang": "vi"
+    },
+    {
+     "name": "Viet Nam News",
+     "url": "https://vietnamnews.vn/",
+     "lean": "statlig",
+     "lang": "en"
+    },
+    {
+     "name": "Luật Khoa",
+     "url": "https://luatkhoa.com/",
+     "lean": "opposisjon",
+     "lang": "vi"
+    }
+   ]
   },
   {
    "code": "bd",
@@ -7363,7 +8624,84 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "Prothom Alo",
+     "url": "https://prothomalo.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Jugantor",
+     "url": "https://jugantor.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ittefaq",
+     "url": "https://ittefaq.com.bd/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Manab Zamin",
+     "url": "https://mzamin.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Naya Diganta",
+     "url": "https://dailynayadiganta.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Jago News",
+     "url": "https://jagonews24.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Bangla Tribune",
+     "url": "https://banglatribune.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Dhaka Post",
+     "url": "https://dhakapost.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Financial Express",
+     "url": "https://thefinancialexpress.com.bd/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Netra News",
+     "url": "https://netra.news/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Daily Sun",
+     "url": "https://daily-sun.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "UNB",
+     "url": "https://unb.com.bd/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Bonik Barta",
+     "url": "https://bonikbarta.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Daily Observer",
+     "url": "https://observerbd.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    }
+   ]
   },
   {
    "code": "ph",
@@ -7412,7 +8750,96 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "ABS-CBN News",
+     "url": "https://abs-cbn.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Manila Bulletin",
+     "url": "https://mb.com.ph/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "BusinessWorld",
+     "url": "https://bworldonline.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "BusinessMirror",
+     "url": "https://businessmirror.com.ph/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Daily Tribune",
+     "url": "https://tribune.net.ph/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Philippine News Agency",
+     "url": "https://pna.gov.ph/",
+     "lean": "statlig"
+    },
+    {
+     "name": "VERA Files",
+     "url": "https://verafiles.org/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "PCIJ",
+     "url": "https://pcij.org/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "SunStar",
+     "url": "https://sunstar.com.ph/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Abante",
+     "url": "https://abante.com.ph/",
+     "lean": "sentrum",
+     "lang": "tl"
+    },
+    {
+     "name": "Bombo Radyo",
+     "url": "https://bomboradyo.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Spin.ph",
+     "url": "https://spin.ph/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Esquire Philippines",
+     "url": "https://esquiremag.ph/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Politiko",
+     "url": "https://politiko.com.ph/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Bilyonaryo",
+     "url": "https://bilyonaryo.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "YugaTech",
+     "url": "https://yugatech.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Remate",
+     "url": "https://remate.ph/",
+     "lean": "sentrum",
+     "lang": "tl"
+    }
+   ]
   },
   {
    "code": "za",
@@ -7461,7 +8888,85 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "TimesLIVE",
+     "url": "https://timeslive.co.za/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Citizen",
+     "url": "https://citizen.co.za/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "EWN",
+     "url": "https://ewn.co.za/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Moneyweb",
+     "url": "https://moneyweb.co.za/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "GroundUp",
+     "url": "https://groundup.org.za/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Netwerk24",
+     "url": "https://netwerk24.com/",
+     "lean": "sentrum",
+     "lang": "af"
+    },
+    {
+     "name": "eNCA",
+     "url": "https://enca.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TechCentral",
+     "url": "https://techcentral.co.za/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "MyBroadband",
+     "url": "https://mybroadband.co.za/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The South African",
+     "url": "https://thesouthafrican.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Daily Investor",
+     "url": "https://dailyinvestor.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Briefly",
+     "url": "https://briefly.co.za/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kick Off",
+     "url": "https://kickoff.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "SuperSport",
+     "url": "https://supersport.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Food For Mzansi",
+     "url": "https://foodformzansi.co.za/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "pk",
@@ -7505,7 +9010,102 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "The Nation",
+     "url": "https://nation.com.pk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Daily Times",
+     "url": "https://dailytimes.com.pk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "ARY News",
+     "url": "https://arynews.tv/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Samaa",
+     "url": "https://samaa.tv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Dunya News",
+     "url": "https://dunyanews.tv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Express News",
+     "url": "https://express.pk/",
+     "lean": "sentrum",
+     "lang": "ur"
+    },
+    {
+     "name": "Daily Jang",
+     "url": "https://jang.com.pk/",
+     "lean": "sentrum",
+     "lang": "ur"
+    },
+    {
+     "name": "Nawa-i-Waqt",
+     "url": "https://nawaiwaqt.com.pk/",
+     "lean": "høyre",
+     "lang": "ur"
+    },
+    {
+     "name": "Pakistan Today",
+     "url": "https://pakistantoday.com.pk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Pakistan Observer",
+     "url": "https://pakobserver.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Friday Times",
+     "url": "https://thefridaytimes.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "ProPakistani",
+     "url": "https://propakistani.pk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "APP",
+     "url": "https://app.com.pk/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Aaj News",
+     "url": "https://aaj.tv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Hum News",
+     "url": "https://humnews.pk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "24 News HD",
+     "url": "https://24newshd.tv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Bol News",
+     "url": "https://bolnews.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Minute Mirror",
+     "url": "https://minutemirror.com.pk/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "eg",
@@ -7548,7 +9148,87 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "Al-Ahram",
+     "url": "https://ahram.org.eg/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Al-Masry Al-Youm",
+     "url": "https://almasryalyoum.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Youm7",
+     "url": "https://youm7.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Al-Shorouk",
+     "url": "https://shorouknews.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Watan News",
+     "url": "https://elwatannews.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Masrawy",
+     "url": "https://masrawy.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Cairo24",
+     "url": "https://cairo24.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Al Dostor",
+     "url": "https://dostor.org/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Akhbar El Yom",
+     "url": "https://akhbarelyom.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Al Bawaba News",
+     "url": "https://albawabhnews.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Daily News Egypt",
+     "url": "https://dailynewsegypt.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Arab Finance",
+     "url": "https://arabfinance.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Enterprise",
+     "url": "https://enterprise.press/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "FilGoal",
+     "url": "https://filgoal.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sada El Balad",
+     "url": "https://elbalad.news/",
+     "lean": "statlig"
+    }
+   ]
   },
   {
    "code": "cl",
@@ -7597,7 +9277,94 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "CNN Chile",
+     "url": "https://cnnchile.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "T13",
+     "url": "https://t13.cl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "24 Horas",
+     "url": "https://24horas.cl/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Cooperativa",
+     "url": "https://cooperativa.cl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Desconcierto",
+     "url": "https://eldesconcierto.cl/",
+     "lean": "venstre"
+    },
+    {
+     "name": "El Líbero",
+     "url": "https://ellibero.cl/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Ex-Ante",
+     "url": "https://ex-ante.cl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Diario Financiero",
+     "url": "https://df.cl/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Interferencia",
+     "url": "https://interferencia.cl/",
+     "lean": "venstre"
+    },
+    {
+     "name": "The Clinic",
+     "url": "https://theclinic.cl/",
+     "lean": "venstre"
+    },
+    {
+     "name": "El Dínamo",
+     "url": "https://eldinamo.cl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "La Cuarta",
+     "url": "https://lacuarta.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Meganoticias",
+     "url": "https://meganoticias.cl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "ADN Radio",
+     "url": "https://adnradio.cl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Publimetro",
+     "url": "https://publimetro.cl/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Ciudadano",
+     "url": "https://elciudadano.com/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "Radio Universidad de Chile",
+     "url": "https://radio.uchile.cl/",
+     "lean": "venstre"
+    }
+   ]
   },
   {
    "code": "pe",
@@ -7641,7 +9408,89 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "Perú21",
+     "url": "https://peru21.pe/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Correo",
+     "url": "https://diariocorreo.pe/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Gestión",
+     "url": "https://gestion.pe/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Ojo Público",
+     "url": "https://ojo-publico.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Canal N",
+     "url": "https://canaln.pe/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "América TV",
+     "url": "https://americatv.com.pe/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Latina",
+     "url": "https://latina.pe/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Trome",
+     "url": "https://trome.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Wayka",
+     "url": "https://wayka.pe/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Andina",
+     "url": "https://andina.pe/",
+     "lean": "statlig"
+    },
+    {
+     "name": "El Peruano",
+     "url": "https://elperuano.pe/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Exitosa",
+     "url": "https://exitosanoticias.pe/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Willax",
+     "url": "https://willax.pe/",
+     "lean": "ytre høyre"
+    },
+    {
+     "name": "Caretas",
+     "url": "https://caretas.pe/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sudaca",
+     "url": "https://sudaca.pe/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Búho",
+     "url": "https://elbuho.pe/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "kz",
@@ -7684,7 +9533,96 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "Kazinform",
+     "url": "https://inform.kz/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Kursiv",
+     "url": "https://kursiv.media/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Forbes Kazakhstan",
+     "url": "https://forbes.kz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Zakon.kz",
+     "url": "https://zakon.kz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nur.kz",
+     "url": "https://nur.kz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "KTK",
+     "url": "https://ktk.kz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Khabar 24",
+     "url": "https://24.kz/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Azattyq",
+     "url": "https://azattyq.org/",
+     "lean": "opposisjon",
+     "lang": "kk"
+    },
+    {
+     "name": "Kazakhstanskaya Pravda",
+     "url": "https://kazpravda.kz/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Egemen Qazaqstan",
+     "url": "https://egemen.kz/",
+     "lean": "statlig",
+     "lang": "kk"
+    },
+    {
+     "name": "Liter",
+     "url": "https://liter.kz/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Ulysmedia",
+     "url": "https://ulysmedia.kz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Exclusive",
+     "url": "https://exclusive.kz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "KazTAG",
+     "url": "https://kaztag.kz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kapital",
+     "url": "https://kapital.kz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Informburo",
+     "url": "https://informburo.kz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Factcheck.kz",
+     "url": "https://factcheck.kz/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "ng",
@@ -7733,7 +9671,99 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "ThisDay",
+     "url": "https://thisdaylive.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Nation",
+     "url": "https://thenationonlineng.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Leadership",
+     "url": "https://leadership.ng/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Daily Post",
+     "url": "https://dailypost.ng/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TheCable",
+     "url": "https://thecable.ng/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "BusinessDay",
+     "url": "https://businessday.ng/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Channels TV",
+     "url": "https://channelstv.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TVC News",
+     "url": "https://tvcnews.tv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Sun",
+     "url": "https://sunnewsonline.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nigerian Tribune",
+     "url": "https://tribuneonlineng.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ripples Nigeria",
+     "url": "https://ripplesnigeria.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Peoples Gazette",
+     "url": "https://gazettengr.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Legit.ng",
+     "url": "https://legit.ng/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nairametrics",
+     "url": "https://nairametrics.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TechCabal",
+     "url": "https://techcabal.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Arise News",
+     "url": "https://arise.tv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Independent",
+     "url": "https://independent.ng/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Blueprint",
+     "url": "https://blueprint.ng/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "dz",
@@ -7774,7 +9804,78 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "Le Soir d'Algérie",
+     "url": "https://lesoirdalgerie.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "L'Expression",
+     "url": "https://lexpressiondz.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "El Khabar",
+     "url": "https://elkhabar.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Echorouk",
+     "url": "https://echoroukonline.com/",
+     "lean": "høyre",
+     "lang": "ar"
+    },
+    {
+     "name": "Ennahar",
+     "url": "https://ennaharonline.com/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "El Moudjahid",
+     "url": "https://elmoudjahid.dz/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Algérie Patriotique",
+     "url": "https://algeriepatriotique.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Le Jeune Indépendant",
+     "url": "https://jeune-independant.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Algérie Eco",
+     "url": "https://algerie-eco.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Observ'Algérie",
+     "url": "https://observalgerie.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Horizons",
+     "url": "https://horizons.dz/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Radio Algérienne",
+     "url": "https://radioalgerie.dz/",
+     "lean": "statlig"
+    },
+    {
+     "name": "El Bilad",
+     "url": "https://elbilad.net/",
+     "lean": "sentrum",
+     "lang": "ar"
+    }
+   ]
   },
   {
    "code": "nz",
@@ -7823,7 +9924,74 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "1News",
+     "url": "https://1news.co.nz/",
+     "lean": "allmenn"
+    },
+    {
+     "name": "Newstalk ZB",
+     "url": "https://newstalkzb.co.nz/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Otago Daily Times",
+     "url": "https://odt.co.nz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Post",
+     "url": "https://thepost.co.nz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Press",
+     "url": "https://thepress.co.nz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "BusinessDesk",
+     "url": "https://businessdesk.co.nz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "interest.co.nz",
+     "url": "https://interest.co.nz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "NBR",
+     "url": "https://nbr.co.nz/",
+     "lean": "høyre"
+    },
+    {
+     "name": "The Daily Blog",
+     "url": "https://thedailyblog.co.nz/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "Kiwiblog",
+     "url": "https://kiwiblog.co.nz/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Waatea News",
+     "url": "https://waateanews.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Pundit",
+     "url": "https://pundit.co.nz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The BFD",
+     "url": "https://thebfd.co.nz/",
+     "lean": "ytre høyre"
+    }
+   ]
   },
   {
    "code": "iq",
@@ -7863,7 +10031,66 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "midtosten"
+   "region": "midtosten",
+   "extra": [
+    {
+     "name": "Alsumaria",
+     "url": "https://alsumaria.tv/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Baghdad Today",
+     "url": "https://baghdadtoday.news/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Al Mada",
+     "url": "https://almadapaper.net/",
+     "lean": "venstre",
+     "lang": "ar"
+    },
+    {
+     "name": "Iraqi News",
+     "url": "https://iraqinews.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Basnews",
+     "url": "https://basnews.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "964 Media",
+     "url": "https://964media.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Alaalem",
+     "url": "https://alaalem.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Ultra Iraq",
+     "url": "https://ultrairaq.ultrasawt.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Iraq Business News",
+     "url": "https://iraq-businessnews.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Al Sabaah",
+     "url": "https://alsabaah.iq/",
+     "lean": "statlig",
+     "lang": "ar"
+    }
+   ]
   },
   {
    "code": "qa",
@@ -7898,7 +10125,70 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "midtosten"
+   "region": "midtosten",
+   "extra": [
+    {
+     "name": "Al Raya",
+     "url": "https://raya.com/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Al Sharq",
+     "url": "https://al-sharq.com/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Al Watan",
+     "url": "https://al-watan.com/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Qatar Tribune",
+     "url": "https://qatar-tribune.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "QNA",
+     "url": "https://qna.org.qa/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Marhaba",
+     "url": "https://marhaba.qa/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "ILoveQatar",
+     "url": "https://iloveqatar.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Al Arab",
+     "url": "https://alarab.qa/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Al Jazeera Arabic",
+     "url": "https://aljazeera.net/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Al-Araby Al-Jadeed",
+     "url": "https://alaraby.co.uk/",
+     "lean": "venstre",
+     "lang": "ar"
+    },
+    {
+     "name": "Qatar Living",
+     "url": "https://qatarliving.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "cu",
@@ -7942,7 +10232,85 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "Juventud Rebelde",
+     "url": "https://juventudrebelde.cu/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Cubasí",
+     "url": "https://cubasi.cu/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Prensa Latina",
+     "url": "https://prensa-latina.cu/",
+     "lean": "statlig"
+    },
+    {
+     "name": "CubaNet",
+     "url": "https://cubanet.org/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Martí Noticias",
+     "url": "https://radiotelevisionmarti.com/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "elTOQUE",
+     "url": "https://eltoque.com/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Periódico Cubano",
+     "url": "https://periodicocubano.com/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "ADN Cuba",
+     "url": "https://adncuba.com/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "OnCuba",
+     "url": "https://oncubanews.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Trabajadores",
+     "url": "https://trabajadores.cu/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Bohemia",
+     "url": "https://bohemia.cu/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Rialta",
+     "url": "https://rialta.org/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Periodismo de Barrio",
+     "url": "https://periodismodebarrio.org/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Havana Times",
+     "url": "https://havanatimes.org/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "Radio Rebelde",
+     "url": "https://radiorebelde.cu/",
+     "lean": "statlig"
+    }
+   ]
   },
   {
    "code": "ma",
@@ -7988,7 +10356,106 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "Hespress",
+     "url": "https://hespress.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Hespress FR",
+     "url": "https://fr.hespress.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Médias24",
+     "url": "https://medias24.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TelQuel",
+     "url": "https://telquel.ma/",
+     "lean": "venstre"
+    },
+    {
+     "name": "L'Economiste",
+     "url": "https://leconomiste.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "La Vie Éco",
+     "url": "https://lavieeco.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Le Matin",
+     "url": "https://lematin.ma/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Al Akhbar",
+     "url": "https://alakhbar.press.ma/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Alyaoum24",
+     "url": "https://alyaoum24.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Barlamane",
+     "url": "https://barlamane.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Goud",
+     "url": "https://goud.ma/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Le Site Info",
+     "url": "https://lesiteinfo.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "H24info",
+     "url": "https://h24info.ma/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Hibapress",
+     "url": "https://hibapress.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Febrayer",
+     "url": "https://febrayer.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Lakome2",
+     "url": "https://lakome2.com/",
+     "lean": "opposisjon",
+     "lang": "ar"
+    },
+    {
+     "name": "ENASS",
+     "url": "https://enass.ma/",
+     "lean": "venstre"
+    },
+    {
+     "name": "SNRTnews",
+     "url": "https://snrtnews.com/",
+     "lean": "statlig"
+    }
+   ]
   },
   {
    "code": "uz",
@@ -8032,7 +10499,62 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "UzA",
+     "url": "https://uza.uz/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Spot",
+     "url": "https://spot.uz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Repost",
+     "url": "https://repost.uz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "UzReport",
+     "url": "https://uzreport.news/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ozodlik",
+     "url": "https://ozodlik.org/",
+     "lean": "opposisjon",
+     "lang": "uz"
+    },
+    {
+     "name": "Xabar",
+     "url": "https://xabar.uz/",
+     "lean": "statlig",
+     "lang": "uz"
+    },
+    {
+     "name": "Qalampir",
+     "url": "https://qalampir.uz/",
+     "lean": "sentrum",
+     "lang": "uz"
+    },
+    {
+     "name": "Uznews",
+     "url": "https://uznews.uz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Anhor",
+     "url": "https://anhor.uz/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "UPL",
+     "url": "https://upl.uz/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "ao",
@@ -8073,7 +10595,44 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "Expansão",
+     "url": "https://expansao.co.ao/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Maka Angola",
+     "url": "https://makaangola.org/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Correio da Kianda",
+     "url": "https://correiokianda.info/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "O País",
+     "url": "https://opais.co.ao/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Angola24horas",
+     "url": "https://angola24horas.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Rádio Nacional de Angola",
+     "url": "https://rna.ao/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Mercado",
+     "url": "https://mercado.co.ao/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "ke",
@@ -8117,7 +10676,74 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "Kenyans.co.ke",
+     "url": "https://kenyans.co.ke/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Tuko",
+     "url": "https://tuko.co.ke/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Business Daily",
+     "url": "https://businessdailyafrica.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The EastAfrican",
+     "url": "https://theeastafrican.co.ke/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Capital FM",
+     "url": "https://capitalfm.co.ke/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "People Daily",
+     "url": "https://pd.co.ke/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Mwakilishi",
+     "url": "https://mwakilishi.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Elephant",
+     "url": "https://theelephant.info/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Kenya Insights",
+     "url": "https://kenyainsights.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "TechWeez",
+     "url": "https://techweez.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kahawa Tungu",
+     "url": "https://kahawatungu.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Pulse Kenya",
+     "url": "https://pulselive.co.ke/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Kenya Times",
+     "url": "https://thekenyatimes.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "kw",
@@ -8152,7 +10778,43 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "midtosten"
+   "region": "midtosten",
+   "extra": [
+    {
+     "name": "Al Rai",
+     "url": "https://alraimedia.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Al Anba",
+     "url": "https://alanba.com.kw/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Al Jarida",
+     "url": "https://aljarida.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Al Seyassah",
+     "url": "https://alseyassah.com/",
+     "lean": "høyre",
+     "lang": "ar"
+    },
+    {
+     "name": "Times Kuwait",
+     "url": "https://timeskuwait.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "248am",
+     "url": "https://248am.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "do",
@@ -8194,7 +10856,69 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "Hoy",
+     "url": "https://hoy.com.do/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Día",
+     "url": "https://eldia.com.do/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Caribe",
+     "url": "https://elcaribe.com.do/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "N Digital",
+     "url": "https://n.com.do/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Acento",
+     "url": "https://acento.com.do/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Noticias SIN",
+     "url": "https://noticiassin.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "CDN",
+     "url": "https://cdn.com.do/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Nuevo Diario",
+     "url": "https://elnuevodiario.com.do/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Z101",
+     "url": "https://z101digital.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Dinero",
+     "url": "https://eldinero.com.do/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Remolacha",
+     "url": "https://remolacha.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "De Último Minuto",
+     "url": "https://deultimominuto.net/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "ec",
@@ -8235,7 +10959,59 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "La Hora",
+     "url": "https://lahora.com.ec/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "GK",
+     "url": "https://gk.city/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Plan V",
+     "url": "https://planv.com.ec/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ecuavisa",
+     "url": "https://ecuavisa.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Teleamazonas",
+     "url": "https://teleamazonas.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Metro Ecuador",
+     "url": "https://metroecuador.com.ec/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Vistazo",
+     "url": "https://vistazo.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Mercurio",
+     "url": "https://elmercurio.com.ec/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ecuador Chequea",
+     "url": "https://ecuadorchequea.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Diario",
+     "url": "https://eldiario.ec/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "gt",
@@ -8276,7 +11052,54 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "Publinews",
+     "url": "https://publinews.gt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "La Hora",
+     "url": "https://lahora.gt/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Diario de Centro América",
+     "url": "https://dca.gob.gt/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Ojoconmipisto",
+     "url": "https://ojoconmipisto.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Agencia Ocote",
+     "url": "https://agenciaocote.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Emisoras Unidas",
+     "url": "https://emisorasunidas.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Prensa Comunitaria",
+     "url": "https://prensacomunitaria.org/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Canal Antigua",
+     "url": "https://canalantigua.tv/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Con Criterio",
+     "url": "https://concriterio.gt/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "gh",
@@ -8315,7 +11138,69 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "Daily Guide",
+     "url": "https://dailyguidenetwork.com/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Ghanaian Times",
+     "url": "https://ghanaiantimes.com.gh/",
+     "lean": "statlig"
+    },
+    {
+     "name": "The Chronicle",
+     "url": "https://thechronicle.com.gh/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Modern Ghana",
+     "url": "https://modernghana.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Pulse Ghana",
+     "url": "https://pulse.com.gh/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Adom Online",
+     "url": "https://adomonline.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "3News",
+     "url": "https://3news.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Starr FM",
+     "url": "https://starrfm.com.gh/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Business Ghana",
+     "url": "https://businessghana.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Herald",
+     "url": "https://theheraldghana.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "YEN",
+     "url": "https://yen.com.gh/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ghana Business News",
+     "url": "https://ghanabusinessnews.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "et",
@@ -8354,7 +11239,62 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "Fana",
+     "url": "https://fanabc.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "EBC",
+     "url": "https://ebc.et/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Addis Fortune",
+     "url": "https://addisfortune.news/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Capital Ethiopia",
+     "url": "https://capitalethiopia.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ethiopia Insight",
+     "url": "https://ethiopia-insight.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Wazema Radio",
+     "url": "https://wazemaradio.com/",
+     "lean": "sentrum",
+     "lang": "am"
+    },
+    {
+     "name": "Ethiopia Observer",
+     "url": "https://ethiopiaobserver.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Zehabesha",
+     "url": "https://zehabesha.com/",
+     "lean": "opposisjon",
+     "lang": "am"
+    },
+    {
+     "name": "Ethiopia Insider",
+     "url": "https://ethiopiainsider.com/",
+     "lean": "sentrum",
+     "lang": "am"
+    },
+    {
+     "name": "Addis Zeybe",
+     "url": "https://addiszeybe.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "ve",
@@ -8398,7 +11338,90 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "Tal Cual",
+     "url": "https://talcualdigital.com/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "El Estímulo",
+     "url": "https://elestimulo.com/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Runrunes",
+     "url": "https://runrun.es/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Armando.info",
+     "url": "https://armando.info/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Crónica Uno",
+     "url": "https://cronica.uno/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Correo del Caroní",
+     "url": "https://correodelcaroni.com/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "El Universal",
+     "url": "https://eluniversal.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Globovisión",
+     "url": "https://globovision.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Correo del Orinoco",
+     "url": "https://correodelorinoco.gob.ve/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Banca y Negocios",
+     "url": "https://bancaynegocios.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Contrapunto",
+     "url": "https://contrapunto.com/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "La Patilla",
+     "url": "https://lapatilla.com/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Caraota Digital",
+     "url": "https://caraotadigital.net/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "2001 Online",
+     "url": "https://2001online.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Aporrea",
+     "url": "https://aporrea.org/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "Caracas Chronicles",
+     "url": "https://caracaschronicles.com/",
+     "lean": "opposisjon",
+     "lang": "en"
+    }
+   ]
   },
   {
    "code": "cd",
@@ -8439,7 +11462,49 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "Politico.cd",
+     "url": "https://politico.cd/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Mediacongo",
+     "url": "https://mediacongo.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Zoom Eco",
+     "url": "https://zoom-eco.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ouragan",
+     "url": "https://ouragan.cd/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Deskeco",
+     "url": "https://deskeco.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Actu30",
+     "url": "https://actu30.cd/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Infos27",
+     "url": "https://infos27.cd/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kivu Morning Post",
+     "url": "https://kivumorningpost.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "om",
@@ -8474,7 +11539,43 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "midtosten"
+   "region": "midtosten",
+   "extra": [
+    {
+     "name": "Oman Daily",
+     "url": "https://omandaily.om/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Atheer",
+     "url": "https://atheer.om/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Al Roya",
+     "url": "https://alroya.om/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Shabiba",
+     "url": "https://shabiba.com/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Oman News Agency",
+     "url": "https://omannews.gov.om/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Y Magazine",
+     "url": "https://y-oman.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "cr",
@@ -8516,7 +11617,59 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "Teletica",
+     "url": "https://teletica.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Observador",
+     "url": "https://observador.cr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Diario Extra",
+     "url": "https://diarioextra.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "La Teja",
+     "url": "https://lateja.cr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Financiero",
+     "url": "https://elfinancierocr.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Delfino",
+     "url": "https://delfino.cr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "AMPrensa",
+     "url": "https://amprensa.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Mundo CR",
+     "url": "https://elmundo.cr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Monumental",
+     "url": "https://monumental.co.cr/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "La República",
+     "url": "https://larepublica.net/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "lk",
@@ -8561,7 +11714,82 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "Daily News",
+     "url": "https://dailynews.lk/",
+     "lean": "statlig"
+    },
+    {
+     "name": "The Island",
+     "url": "https://island.lk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sunday Times",
+     "url": "https://sundaytimes.lk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Newsfirst",
+     "url": "https://newsfirst.lk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Lankadeepa",
+     "url": "https://lankadeepa.lk/",
+     "lean": "sentrum",
+     "lang": "si"
+    },
+    {
+     "name": "Divaina",
+     "url": "https://divaina.lk/",
+     "lean": "sentrum",
+     "lang": "si"
+    },
+    {
+     "name": "Lanka Business Online",
+     "url": "https://lankabusinessonline.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Tamil Guardian",
+     "url": "https://tamilguardian.com/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Virakesari",
+     "url": "https://virakesari.lk/",
+     "lean": "sentrum",
+     "lang": "ta"
+    },
+    {
+     "name": "Hiru News",
+     "url": "https://hirunews.lk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Morning",
+     "url": "https://themorning.lk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sri Lanka Mirror",
+     "url": "https://srilankamirror.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Newswire",
+     "url": "https://newswire.lk/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Lanka News Web",
+     "url": "https://lankanewsweb.net/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "ci",
@@ -8602,7 +11830,39 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "L'Intelligent d'Abidjan",
+     "url": "https://lintelligentdabidjan.info/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "AIP",
+     "url": "https://aip.ci/",
+     "lean": "statlig"
+    },
+    {
+     "name": "RTI Info",
+     "url": "https://rti.info/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Yeclo",
+     "url": "https://yeclo.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "7info",
+     "url": "https://7info.ci/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sport-Ivoire",
+     "url": "https://sport-ivoire.ci/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "pa",
@@ -8643,7 +11903,49 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "La Estrella de Panamá",
+     "url": "https://laestrella.com.pa/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Telemetro",
+     "url": "https://telemetro.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Mi Diario",
+     "url": "https://midiario.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Metro Libre",
+     "url": "https://metrolibre.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Eco TV",
+     "url": "https://ecotvpanama.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "En Segundos",
+     "url": "https://ensegundos.com.pa/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Día a Día",
+     "url": "https://diaadia.com.pa/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Bayano Digital",
+     "url": "https://bayanodigital.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "tz",
@@ -8683,7 +11985,21 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "HabariLeo",
+     "url": "https://habarileo.co.tz/",
+     "lean": "statlig",
+     "lang": "sw"
+    },
+    {
+     "name": "Global Publishers",
+     "url": "https://globalpublishers.co.tz/",
+     "lean": "sentrum",
+     "lang": "sw"
+    }
+   ]
   },
   {
    "code": "uy",
@@ -8724,7 +12040,44 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "Subrayado",
+     "url": "https://subrayado.com.uy/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Teledoce",
+     "url": "https://teledoce.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Búsqueda",
+     "url": "https://busqueda.com.uy/",
+     "lean": "høyre"
+    },
+    {
+     "name": "Brecha",
+     "url": "https://brecha.com.uy/",
+     "lean": "ytre venstre"
+    },
+    {
+     "name": "Caras y Caretas",
+     "url": "https://carasycaretas.com.uy/",
+     "lean": "venstre"
+    },
+    {
+     "name": "En Perspectiva",
+     "url": "https://enperspectiva.uy/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Uypress",
+     "url": "https://uypress.net/",
+     "lean": "venstre"
+    }
+   ]
   },
   {
    "code": "az",
@@ -8769,7 +12122,94 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "AZERTAC",
+     "url": "https://azertag.az/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Musavat",
+     "url": "https://musavat.com/",
+     "lean": "opposisjon",
+     "lang": "az"
+    },
+    {
+     "name": "Haqqin",
+     "url": "https://haqqin.az/",
+     "lean": "statlig",
+     "lang": "ru"
+    },
+    {
+     "name": "Oxu.az",
+     "url": "https://oxu.az/",
+     "lean": "sentrum",
+     "lang": "az"
+    },
+    {
+     "name": "Qafqazinfo",
+     "url": "https://qafqazinfo.az/",
+     "lean": "sentrum",
+     "lang": "az"
+    },
+    {
+     "name": "Minval",
+     "url": "https://minval.az/",
+     "lean": "statlig",
+     "lang": "ru"
+    },
+    {
+     "name": "Day.az",
+     "url": "https://news.day.az/",
+     "lean": "statlig",
+     "lang": "ru"
+    },
+    {
+     "name": "Vesti.az",
+     "url": "https://vesti.az/",
+     "lean": "statlig",
+     "lang": "ru"
+    },
+    {
+     "name": "Abzas Media",
+     "url": "https://abzas.org/",
+     "lean": "opposisjon",
+     "lang": "az"
+    },
+    {
+     "name": "JAMnews",
+     "url": "https://jam-news.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Caliber",
+     "url": "https://caliber.az/",
+     "lean": "statlig"
+    },
+    {
+     "name": "AzerNews",
+     "url": "https://azernews.az/",
+     "lean": "statlig"
+    },
+    {
+     "name": "News.az",
+     "url": "https://news.az/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Modern.az",
+     "url": "https://modern.az/",
+     "lean": "sentrum",
+     "lang": "az"
+    },
+    {
+     "name": "Azadliq Radiosu",
+     "url": "https://azadliq.org/",
+     "lean": "opposisjon",
+     "lang": "az"
+    }
+   ]
   },
   {
    "code": "mm",
@@ -8814,7 +12254,15 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "MRTV",
+     "url": "https://mrtv.gov.mm/",
+     "lean": "statlig",
+     "lang": "my"
+    }
+   ]
   },
   {
    "code": "tm",
@@ -8850,7 +12298,36 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "Azatlyk",
+     "url": "https://azathabar.com/",
+     "lean": "opposisjon",
+     "lang": "tk"
+    },
+    {
+     "name": "Turkmenistan Today",
+     "url": "https://tdh.gov.tm/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Golden Age",
+     "url": "https://turkmenistan.gov.tm/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Business Turkmenistan",
+     "url": "https://business.com.tm/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Arzuw News",
+     "url": "https://arzuw.news/",
+     "lean": "statlig",
+     "lang": "tk"
+    }
+   ]
   },
   {
    "code": "ug",
@@ -8889,7 +12366,59 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "ChimpReports",
+     "url": "https://chimpreports.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Independent",
+     "url": "https://independent.co.ug/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Uganda Radio Network",
+     "url": "https://ugandaradionetwork.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "NTV Uganda",
+     "url": "https://ntv.co.ug/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sqoop",
+     "url": "https://sqoop.co.ug/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "SoftPower",
+     "url": "https://softpower.ug/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Watchdog Uganda",
+     "url": "https://watchdoguganda.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Red Pepper",
+     "url": "https://redpepper.co.ug/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Kawowo Sports",
+     "url": "https://kawowo.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "CEO East Africa",
+     "url": "https://ceo.co.ug/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "zw",
@@ -8933,7 +12462,69 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "The Sunday Mail",
+     "url": "https://sundaymail.co.zw/",
+     "lean": "statlig"
+    },
+    {
+     "name": "ZimEye",
+     "url": "https://zimeye.net/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Bulawayo24",
+     "url": "https://bulawayo24.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Pindula",
+     "url": "https://pindula.co.zw/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "iHarare",
+     "url": "https://iharare.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Zimbabwe Mail",
+     "url": "https://thezimbabwemail.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "263Chat",
+     "url": "https://263chat.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Zim Morning Post",
+     "url": "https://zimmorningpost.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Techzim",
+     "url": "https://techzim.co.zw/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Zimbabwe Situation",
+     "url": "https://zimbabwesituation.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "CITE",
+     "url": "https://cite.org.zw/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "H-Metro",
+     "url": "https://hmetro.co.zw/",
+     "lean": "statlig"
+    }
+   ]
   },
   {
    "code": "jo",
@@ -8973,7 +12564,73 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "midtosten"
+   "region": "midtosten",
+   "extra": [
+    {
+     "name": "Al Ghad",
+     "url": "https://alghad.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Ad-Dustour",
+     "url": "https://addustour.com/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Al Rai",
+     "url": "https://alrai.com/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Roya News",
+     "url": "https://royanews.tv/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Jordan News",
+     "url": "https://jordannews.jo/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Saraya News",
+     "url": "https://sarayanews.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Ammon News",
+     "url": "https://ammonnews.net/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "7iber",
+     "url": "https://7iber.com/",
+     "lean": "venstre",
+     "lang": "ar"
+    },
+    {
+     "name": "Al Mamlaka",
+     "url": "https://almamlakatv.com/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Al Bawaba",
+     "url": "https://albawaba.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "ARIJ",
+     "url": "https://arij.net/",
+     "lean": "sentrum",
+     "lang": "ar"
+    }
+   ]
   },
   {
    "code": "cm",
@@ -9015,7 +12672,66 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "Datacameroon",
+     "url": "https://datacameroon.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Cameroon News Agency",
+     "url": "https://cameroonnewsagency.com/",
+     "lean": "sentrum",
+     "lang": "en"
+    },
+    {
+     "name": "CRTV",
+     "url": "https://crtv.cm/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Investir au Cameroun",
+     "url": "https://investiraucameroun.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Stop Blablacam",
+     "url": "https://stopblablacam.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Lebledparle",
+     "url": "https://lebledparle.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Camer.be",
+     "url": "https://camer.be/",
+     "lean": "opposisjon"
+    },
+    {
+     "name": "Cameroon Concord News",
+     "url": "https://cameroonconcordnews.com/",
+     "lean": "opposisjon",
+     "lang": "en"
+    },
+    {
+     "name": "EcoMatin",
+     "url": "https://ecomatin.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "237actu",
+     "url": "https://237actu.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "CamerounWeb",
+     "url": "https://camerounweb.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "py",
@@ -9056,7 +12772,49 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "El Nacional",
+     "url": "https://elnacional.com.py/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Ñandutí",
+     "url": "https://nanduti.com.py/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "NPY",
+     "url": "https://npy.com.py/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Telefuturo",
+     "url": "https://telefuturo.com.py/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Crónica",
+     "url": "https://cronica.com.py/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "5días",
+     "url": "https://5dias.com.py/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "MarketData",
+     "url": "https://marketdata.com.py/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Extra",
+     "url": "https://extra.com.py/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "tn",
@@ -9103,7 +12861,89 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "Mosaïque FM",
+     "url": "https://mosaiquefm.net/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Webdo",
+     "url": "https://webdo.tn/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Leaders",
+     "url": "https://leaders.com.tn/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Réalités",
+     "url": "https://realites.com.tn/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Inkyfada",
+     "url": "https://inkyfada.com/",
+     "lean": "venstre"
+    },
+    {
+     "name": "Espace Manager",
+     "url": "https://espacemanager.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Al Chourouk",
+     "url": "https://alchourouk.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Assabah News",
+     "url": "https://assabahnews.tn/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Tuniscope",
+     "url": "https://tuniscope.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Diwan FM",
+     "url": "https://diwanfm.net/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "African Manager",
+     "url": "https://africanmanager.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "ilBoursa",
+     "url": "https://ilboursa.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Jawhara FM",
+     "url": "https://jawharafm.net/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Tunisie Numérique",
+     "url": "https://tunisienumerique.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Babnet",
+     "url": "https://babnet.net/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "ly",
@@ -9139,7 +12979,37 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "afrika"
+   "region": "afrika",
+   "extra": [
+    {
+     "name": "Al Marsad",
+     "url": "https://almarsad.co/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Libya Update",
+     "url": "https://libyaupdate.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "LANA",
+     "url": "https://lana.gov.ly/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Ean Libya",
+     "url": "https://eanlibya.com/",
+     "lean": "sentrum",
+     "lang": "ar"
+    },
+    {
+     "name": "Libyan Express",
+     "url": "https://libyanexpress.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "kh",
@@ -9174,7 +13044,31 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "DAP News",
+     "url": "https://dap-news.com/",
+     "lean": "statlig",
+     "lang": "km"
+    },
+    {
+     "name": "AKP",
+     "url": "https://akp.gov.kh/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Cambodianess",
+     "url": "https://cambodianess.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Sabay News",
+     "url": "https://news.sabay.com.kh/",
+     "lean": "sentrum",
+     "lang": "km"
+    }
+   ]
   },
   {
    "code": "bo",
@@ -9215,7 +13109,59 @@
    "per_paper": 5,
    "refresh": 7200,
    "top_lang": "en",
-   "region": "amerika"
+   "region": "amerika",
+   "extra": [
+    {
+     "name": "Los Tiempos",
+     "url": "https://lostiempos.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Correo del Sur",
+     "url": "https://correodelsur.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Unitel",
+     "url": "https://unitel.bo/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Brújula Digital",
+     "url": "https://brujuladigital.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Diario",
+     "url": "https://eldiario.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Visión 360",
+     "url": "https://vision360.bo/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "ATB",
+     "url": "https://atb.com.bo/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Bolivia Verifica",
+     "url": "https://boliviaverifica.bo/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "El Potosí",
+     "url": "https://elpotosi.net/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Noticias Fides",
+     "url": "https://noticiasfides.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "bh",
@@ -9255,7 +13201,43 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "midtosten"
+   "region": "midtosten",
+   "extra": [
+    {
+     "name": "Gulf Daily News",
+     "url": "https://gdnonline.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Al Ayam",
+     "url": "https://alayam.com/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Akhbar Al Khaleej",
+     "url": "https://akhbar-alkhaleej.com/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Al Bilad",
+     "url": "https://albiladpress.com/",
+     "lean": "statlig",
+     "lang": "ar"
+    },
+    {
+     "name": "Bahrain Mirror",
+     "url": "https://bahrainmirror.com/",
+     "lean": "opposisjon",
+     "lang": "ar"
+    },
+    {
+     "name": "BIRD",
+     "url": "https://birdbh.org/",
+     "lean": "opposisjon"
+    }
+   ]
   },
   {
    "code": "np",
@@ -9301,7 +13283,94 @@
    "per_top": 5,
    "per_paper": 5,
    "refresh": 7200,
-   "region": "asia"
+   "region": "asia",
+   "extra": [
+    {
+     "name": "Onlinekhabar",
+     "url": "https://onlinekhabar.com/",
+     "lean": "sentrum",
+     "lang": "ne"
+    },
+    {
+     "name": "Onlinekhabar English",
+     "url": "https://english.onlinekhabar.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Nagarik",
+     "url": "https://nagariknews.nagariknetwork.com/",
+     "lean": "sentrum",
+     "lang": "ne"
+    },
+    {
+     "name": "Ratopati",
+     "url": "https://ratopati.com/",
+     "lean": "sentrum",
+     "lang": "ne"
+    },
+    {
+     "name": "Setopati",
+     "url": "https://setopati.com/",
+     "lean": "sentrum",
+     "lang": "ne"
+    },
+    {
+     "name": "Gorkhapatra",
+     "url": "https://gorkhapatraonline.com/",
+     "lean": "statlig",
+     "lang": "ne"
+    },
+    {
+     "name": "The Rising Nepal",
+     "url": "https://risingnepaldaily.com/",
+     "lean": "statlig"
+    },
+    {
+     "name": "Lokaantar",
+     "url": "https://lokaantar.com/",
+     "lean": "sentrum",
+     "lang": "ne"
+    },
+    {
+     "name": "Baahrakhari",
+     "url": "https://baahrakhari.com/",
+     "lean": "sentrum",
+     "lang": "ne"
+    },
+    {
+     "name": "Nepali Times",
+     "url": "https://nepalitimes.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "The Annapurna Express",
+     "url": "https://theannapurnaexpress.com/",
+     "lean": "sentrum"
+    },
+    {
+     "name": "Himal Khabar",
+     "url": "https://himalkhabar.com/",
+     "lean": "sentrum",
+     "lang": "ne"
+    },
+    {
+     "name": "Desh Sanchar",
+     "url": "https://deshsanchar.com/",
+     "lean": "sentrum",
+     "lang": "ne"
+    },
+    {
+     "name": "Naya Patrika",
+     "url": "https://nayapatrikadaily.com/",
+     "lean": "sentrum",
+     "lang": "ne"
+    },
+    {
+     "name": "Khabarhub",
+     "url": "https://english.khabarhub.com/",
+     "lean": "sentrum"
+    }
+   ]
   },
   {
    "code": "us-ca",
