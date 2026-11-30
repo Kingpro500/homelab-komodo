@@ -21,7 +21,6 @@ nav a.tema{border-style:dashed}
 body:not(.vr):not(.v-tilf) .regonly,body.v-tilf nav .regonly,body.vr section:not(.reg),body.vr nav a:not(.reg),body.vr nav select,
 body.vr-norden .reg:not(.reg-norden),body.vr-usa .reg:not(.reg-usa),body.vr-europa .reg:not(.reg-europa),body.vr-amerika .reg:not(.reg-amerika),
 body.vr-asia .reg:not(.reg-asia),body.vr-afrika .reg:not(.reg-afrika),body.vr-midtosten .reg:not(.reg-midtosten){display:none}
-body.vr nav select.jump,body.v-tema nav select.jump{display:inline-block}
 nav select{font-size:12px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:999px;padding:1px 6px}
 #rnd{cursor:pointer;font:600 12px system-ui;background:#2b3b5a;color:var(--text);border:1px solid var(--accent);border-radius:6px;padding:3px 10px;margin-right:6px}
 #rnd:hover{background:#34507d}
@@ -98,7 +97,6 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
     <h1>📰 Nyheter</h1>
     <button id="rnd" title="Åpner 5 tilfeldige saker fra det som vises nå (tillat sprettoppvinduer for 10.0.0.124 første gang)">🎲 5 tilfeldige</button><button class="zb" id="zm" title="Mindre skrift">A−</button><button class="zb" id="zp" title="Større skrift">A+</button>
     <span class="tabs" id="tabs"><b data-v="alle">Alle</b><b data-v="land">Land</b><b data-v="tema">Tema</b><b data-v="r-norden">🇳🇴 Skandinavia</b><b data-v="r-europa">🇪🇺 Europa</b><b data-v="r-amerika">🌎 Amerika</b><b data-v="r-usa">🇺🇸 USA-stater</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Afrika</b><b data-v="r-midtosten">🕌 Midtøsten</b><b data-v="tilf" title="Alle land, delstater og temaer i helt tilfeldig rekkefølge – klikk igjen for ny stokking">🎲 Tilfeldig</b></span>
-    <nav class="row" id="nav"></nav>
   </div>
   <div class="ctl">
     <span id="meta">Laster …</span> · <a class="meta" href="/">← Nettverkskartet</a>
@@ -247,10 +245,6 @@ async function load(){
   }
   document.getElementById("meta").textContent = "Oppdatert " +
     new Date(d.updated).toLocaleString("no-NO",{dateStyle:"short",timeStyle:"short"}) + " · hvert " + Math.round(d.interval/60) + ". min · utenlandske overskrifter maskinoversatt (hold musen over for original)";
-  // én liten «gå til»-meny i stedet for en knapp per land (landboksene står nedenfor uansett)
-  const opt = c => `<option value="${esc(c.code)}">${esc(c.flag)} ${esc(c.name)}</option>`;
-  const lands = d.countries.filter(c => c.kind !== "tema"), temas = d.countries.filter(c => c.kind === "tema");
-  document.getElementById("nav").innerHTML = `<select class="jump" onchange="if(this.value){goTo(this.value);this.value=''}"><option value="">🌐 Gå til land eller tema …</option><optgroup label="Land og delstater">${lands.map(opt).join("")}</optgroup><optgroup label="Tema">${temas.map(opt).join("")}</optgroup></select>`;
   lastCols = 0;
   document.getElementById("main").innerHTML = d.countries.map(c => {
     const items = c.items.map((it, i) => li(it, i >= SHOW ? "extra" : "", true)).join("");
