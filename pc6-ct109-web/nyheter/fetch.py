@@ -180,6 +180,30 @@ discovered = {}
 FEED_RE = re.compile(r'<link\b[^>]*>', re.I)
 
 
+_A = re.compile(r'<a\s[^>]*?href\s*=\s*["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', re.I | re.S)
+_SKIP = re.compile(r"\.(jpe?g|png|gif|webp|svg|pdf|mp4)(\?|$)|^(mailto|javascript):", re.I)
+
+
+def parse_links(raw, base):
+    """Lenkesider uten RSS (Drudge, Popurls o.l.): overskriftene er bare lenker. Tar lenker med «setningstekst»
+    (minst 25 tegn og 4 ord) i sidens rekkefølge, uten duplikater og uten sidens egne menylenker."""
+    page = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
+    page = re.sub(r"(?is)<(script|style|nav|footer|head)\b.*?</\1>", " ", page)
+    own = urllib.parse.urlparse(base).netloc.lower().removeprefix("www.")
+    items, seen = [], set()
+    for href, inner in _A.findall(page):
+        title = re.sub(r"\s+", " ", html.unescape(re.sub(r"(?s)<[^>]+>", " ", inner))).strip()
+        title = re.sub(r"\s+\d{1,2}[:.]\d{2}$", "", title)  # klokkeslett bak tittelen (Startsiden o.l.)
+        link = urllib.parse.urljoin(base, html.unescape(href.strip()))
+        host = urllib.parse.urlparse(link).netloc.lower().removeprefix("www.")
+        if (len(title) < 25 or len(title.split()) < 4 or not link.startswith("http") or _SKIP.search(link)
+                or link in seen or title.lower() in seen or host == own):
+            continue
+        seen.update((link, title.lower()))
+        items.append({"original": title, "link": link, "source": host, "published": None})
+    return items
+
+
 def find_feed(url):
     """Gi en avisforside -> RSS/Atom-adresse (fra <link rel=alternate>). Huskes i discovered.json."""
     known = discovered.get(url)
@@ -345,6 +369,12 @@ def fetch_paper(pp, c, n=None, engines=("bing", "gnews")):
     n = n or c.get("per_paper", PER_PAPER)
     entry = {"name": pp["name"], "home": pp.get("home", pp["url"]), "lang": plang, "lean": pp.get("lean"), "items": [], "error": None, "via": "rss"}
     try:
+        if pp.get("scrape"):  # lenkeside uten RSS: les overskriftene rett fra siden
+            got = parse_links(get(pp["url"]), pp["url"])
+            if not got:
+                raise ValueError("fant ingen lenker på siden")
+            entry["via"] = "side"
+            return entry, got[:n]
         got = parse_feed(get(find_feed(pp["url"])), "rss")
         if not got:
             raise ValueError("tom feed")

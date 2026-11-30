@@ -201,7 +201,8 @@ function papersHtml(code, list, max){
   return (max ? l.slice(0, max) : l).map(p => `
       <div class="paper l-${cls(p.lean)}"><h3><a href="${esc(p.home)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a>
         <span class="lean l-${cls(p.lean)}">${esc(p.lean || "ukjent")}</span>
-        ${p.via && p.via !== "rss" ? `<span class="via" title="Ingen åpen RSS; saker funnet via nyhetssøk (${p.via === "bing" ? "Bing" : "Google News"}) på kildens domene">via søk</span>` : ""}</h3>
+        ${p.via === "side" ? `<span class="via" title="Lenkeside uten RSS; overskriftene er lest rett fra kildens forside (uten tidspunkt)">fra forsiden</span>` : ""}
+        ${p.via && p.via !== "rss" && p.via !== "side" ? `<span class="via" title="Ingen åpen RSS; saker funnet via nyhetssøk (${p.via === "bing" ? "Bing" : "Google News"}) på kildens domene">via søk</span>` : ""}</h3>
         ${p.items.length ? `<ul>${p.items.map((it, i) => li(it, "", false)).join("")}</ul>` : ""}
         ${p.error ? `<p class="err">⚠ ${esc(p.error)}</p>` : ""}</div>`).join("");
 }

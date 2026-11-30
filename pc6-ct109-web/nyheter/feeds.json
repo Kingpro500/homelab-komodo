@@ -14913,6 +14913,200 @@
  ],
  "topics": [
   {
+   "code": "t-agg",
+   "name": "Lenke- og nyhetsaggregatorer",
+   "flag": "🔗",
+   "lang": "en",
+   "sources": [],
+   "papers": [
+    {
+     "name": "Drudge Report",
+     "url": "https://www.drudgereport.com/",
+     "lean": "høyre",
+     "scrape": true,
+     "home": "https://www.drudgereport.com/"
+    },
+    {
+     "name": "Bongino Report",
+     "url": "https://bonginoreport.com/",
+     "lean": "ytre høyre",
+     "scrape": true,
+     "home": "https://bonginoreport.com/"
+    },
+    {
+     "name": "The Liberty Daily",
+     "url": "https://thelibertydaily.com/",
+     "lean": "ytre høyre",
+     "home": "https://thelibertydaily.com/"
+    },
+    {
+     "name": "Whatfinger News",
+     "url": "https://whatfinger.com/",
+     "lean": "ytre høyre",
+     "home": "https://whatfinger.com/"
+    },
+    {
+     "name": "Revolver News",
+     "url": "https://www.revolver.news/",
+     "lean": "ytre høyre",
+     "home": "https://www.revolver.news/"
+    },
+    {
+     "name": "Crooks and Liars",
+     "url": "https://crooksandliars.com/",
+     "lean": "venstre",
+     "home": "https://crooksandliars.com/"
+    },
+    {
+     "name": "Common Dreams",
+     "url": "https://www.commondreams.org/",
+     "lean": "venstre",
+     "home": "https://www.commondreams.org/"
+    },
+    {
+     "name": "Antiwar.com",
+     "url": "https://www.antiwar.com/",
+     "lean": "høyre",
+     "home": "https://www.antiwar.com/"
+    },
+    {
+     "name": "LewRockwell.com",
+     "url": "https://www.lewrockwell.com/",
+     "lean": "høyre",
+     "home": "https://www.lewrockwell.com/"
+    },
+    {
+     "name": "Memeorandum",
+     "url": "https://www.memeorandum.com/",
+     "lean": "sentrum",
+     "home": "https://www.memeorandum.com/"
+    },
+    {
+     "name": "RealClearWorld",
+     "url": "https://www.realclearworld.com/index.xml",
+     "lean": "sentrum",
+     "home": "https://www.realclearworld.com/"
+    },
+    {
+     "name": "RealClearScience",
+     "url": "https://www.realclearscience.com/",
+     "lean": "sentrum",
+     "home": "https://www.realclearscience.com/"
+    },
+    {
+     "name": "Alltop",
+     "url": "https://alltop.com/",
+     "lean": "sentrum",
+     "scrape": true,
+     "home": "https://alltop.com/"
+    },
+    {
+     "name": "Brutalist Report",
+     "url": "https://brutalist.report/",
+     "lean": "sentrum",
+     "scrape": true,
+     "home": "https://brutalist.report/"
+    },
+    {
+     "name": "Fark",
+     "url": "https://www.fark.com/fark.rss",
+     "lean": "sentrum",
+     "home": "https://www.fark.com/"
+    },
+    {
+     "name": "Startsiden",
+     "url": "https://www.startsiden.no/",
+     "lean": "sentrum",
+     "lang": "no",
+     "scrape": true,
+     "home": "https://www.startsiden.no/"
+    },
+    {
+     "name": "SOL.no",
+     "url": "https://www.sol.no/",
+     "lean": "sentrum",
+     "lang": "no",
+     "home": "https://www.sol.no/"
+    },
+    {
+     "name": "MSN Nyheter",
+     "url": "https://www.msn.com/nb-no/nyheter",
+     "lean": "sentrum",
+     "lang": "no",
+     "home": "https://www.msn.com/nb-no/nyheter"
+    },
+    {
+     "name": "Techmeme",
+     "url": "https://www.techmeme.com/",
+     "lean": "sentrum",
+     "home": "https://www.techmeme.com/"
+    },
+    {
+     "name": "Slashdot",
+     "url": "https://slashdot.org/",
+     "lean": "sentrum",
+     "home": "https://slashdot.org/"
+    },
+    {
+     "name": "Lobsters",
+     "url": "https://lobste.rs/",
+     "lean": "sentrum",
+     "home": "https://lobste.rs/"
+    },
+    {
+     "name": "Tildes",
+     "url": "https://tildes.net/",
+     "lean": "sentrum",
+     "home": "https://tildes.net/"
+    },
+    {
+     "name": "Techurls",
+     "url": "https://techurls.com/",
+     "lean": "sentrum",
+     "scrape": true,
+     "home": "https://techurls.com/"
+    },
+    {
+     "name": "DevURLs",
+     "url": "https://devurls.com/",
+     "lean": "sentrum",
+     "scrape": true,
+     "home": "https://devurls.com/"
+    },
+    {
+     "name": "InfoQ",
+     "url": "https://www.infoq.com/",
+     "lean": "sentrum",
+     "home": "https://www.infoq.com/"
+    },
+    {
+     "name": "Ben's Bites",
+     "url": "https://www.bensbites.com/",
+     "lean": "sentrum",
+     "home": "https://www.bensbites.com/"
+    },
+    {
+     "name": "Finurls",
+     "url": "https://finurls.com/",
+     "lean": "sentrum",
+     "scrape": true,
+     "home": "https://finurls.com/"
+    },
+    {
+     "name": "Abnormal Returns",
+     "url": "https://abnormalreturns.com/",
+     "lean": "sentrum",
+     "home": "https://abnormalreturns.com/"
+    },
+    {
+     "name": "Seeking Alpha",
+     "url": "https://seekingalpha.com/market-news",
+     "lean": "sentrum",
+     "home": "https://seekingalpha.com/market-news"
+    }
+   ]
+  },
+  {
    "code": "t-ki",
    "name": "Kunstig intelligens",
    "flag": "🤖",
@@ -16091,6 +16285,7 @@
   "dk",
   "us",
   "gb",
+  "t-agg",
   "t-x",
   "t-forum",
   "t-pod",
