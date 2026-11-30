@@ -22,8 +22,11 @@ services:
     image: ghcr.io/ferretdb/ferretdb:1
     container_name: n8n-ferretdb
     restart: unless-stopped
+    # Postgres-URL via miljøvariabel, ikke kommandolinje: argumenter er synlige
+    # for alle i `ps` på CT310, miljøet bare for root.
+    environment:
+      FERRETDB_POSTGRESQL_URL: "postgres://n8n:${N8N_POSTGRES_PASSWORD}@postgres:5432/homelab_events"
     command:
-      - "--postgresql-url=postgres://n8n:${N8N_POSTGRES_PASSWORD}@postgres:5432/homelab_events"
       - "--listen-addr=0.0.0.0:27017"
     depends_on:
       postgres:
