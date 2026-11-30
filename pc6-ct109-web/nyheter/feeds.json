@@ -6630,9 +6630,10 @@
      "lean": "sentrum"
     },
     {
-     "name": "Daily Montanan",
-     "url": "https://dailymontanan.com/",
-     "lean": "venstre"
+     "name": "Montana Free Press",
+     "url": "https://montanafreepress.org/feed/",
+     "home": "https://montanafreepress.org/",
+     "lean": "sentrum"
     }
    ]
   },
