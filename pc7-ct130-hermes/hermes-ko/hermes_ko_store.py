@@ -167,7 +167,7 @@ def handle(p):
         t=db.execute("SELECT * FROM tasks WHERE id=?",(p.get("id"),)).fetchone()
         if not t or t["status"] not in {"feilet","parkert"}:
           return {"ok":False,"error":"retry krever feilet eller parkert oppgave"}
-        if t["worker_id"] and (p.get("worker_id") != t["worker_id"] or p.get("lock_id") != t["lock_id"]):
+        if t["status"] == "parkert" and t["worker_id"] and (p.get("worker_id") != t["worker_id"] or p.get("lock_id") != t["lock_id"]):
           return {"ok":False,"error":"retry krever gjeldende lock_id og worker_id"}
         db.execute("UPDATE tasks SET status='ny',phase=NULL,worker_id=NULL,lock_id=NULL,summary=?,updated_at=? WHERE id=?",("eksplisitt retry godkjent",now,t["id"]))
         release(db,t["id"]); event(db,t["id"],"explicit retry approved")
