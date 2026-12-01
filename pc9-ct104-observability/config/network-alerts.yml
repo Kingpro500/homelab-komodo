@@ -97,4 +97,4 @@ groups:
           severity: warning
         annotations:
           summary: "Vedvarende TX-dropped på USW Flex port 2"
-          description: "TX-dropped på USW Flex 2.5G 5 port 2 (edgeswitch 8) overstiger terskelen 3000 per 24 timer. Telleren er kumulativ."
+          description: "TX-dropped på USW Flex 2.5G 5 port 2 (edgeswitch 8) overstiger terskelen 3000 per 24 timer. Telleren er kumulativ og måles med recording rule."
