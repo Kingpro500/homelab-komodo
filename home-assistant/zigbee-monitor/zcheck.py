@@ -1,10 +1,10 @@
-# Summarise latest tick for the 4 re-paired sensors; print DROP if silent > 120 min.
+# Summarise latest tick for ALL LUMI sensors that zmon logs (watch list is everything); print DROP if silent > 120 min.
 import json
 W={'00:15:8d:00:07:e6:88:46','00:15:8d:00:07:e6:73:a9','00:15:8d:00:07:ee:21:32','00:15:8d:00:08:08:8a:9d','00:15:8d:00:05:88:ce:4a','00:15:8d:00:09:45:b9:75','00:15:8d:00:09:1e:71:ce','54:ef:44:10:00:91:b9:c4'}
 rows=[json.loads(l) for l in open('/root/zigbee-monitor/zmon.jsonl')]
 last={};parents={}
 for r in rows:
-  if r['ieee'] in W:
+  if True:  # alle LUMI-sensorer (tidl. fast liste W)
     last[r['ieee']]=r
     if r['hb_parent']: parents.setdefault(r['ieee'],[]).append(r['hb_parent'])
 import datetime as dt
