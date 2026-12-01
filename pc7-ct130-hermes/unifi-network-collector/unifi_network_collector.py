@@ -65,7 +65,8 @@ def main():
       CREATE INDEX IF NOT EXISTS unifi_port_snapshots_seen ON unifi_port_snapshots(observed_at);
       CREATE TABLE IF NOT EXISTS unifi_client_snapshots (
         observed_at TEXT NOT NULL, mac TEXT NOT NULL, ip TEXT, name TEXT, hostname TEXT,
-        radio TEXT, signal_dbm REAL, tx_retries INTEGER, tx_packets INTEGER,
+        radio TEXT, signal_dbm REAL, noise_dbm REAL, channel INTEGER, channel_width_mhz INTEGER,
+        bssid TEXT, tx_retries INTEGER, tx_packets INTEGER,
         retry_ratio REAL, tx_rate_mbps REAL, satisfaction REAL, PRIMARY KEY (mac)
       );
       CREATE TABLE IF NOT EXISTS unifi_radio_snapshots (
@@ -77,6 +78,11 @@ def main():
     for column in ("rx_errors", "tx_errors", "rx_dropped", "tx_dropped"):
         if column not in columns:
             db.execute("ALTER TABLE unifi_port_snapshots ADD COLUMN %s INTEGER" % column)
+    client_columns = {row[1] for row in db.execute("PRAGMA table_info(unifi_client_snapshots)")}
+    for column, sql_type in (("noise_dbm", "REAL"), ("channel", "INTEGER"),
+                             ("channel_width_mhz", "INTEGER"), ("bssid", "TEXT")):
+        if column not in client_columns:
+            db.execute("ALTER TABLE unifi_client_snapshots ADD COLUMN %s %s" % (column, sql_type))
     try:
         devices, clients = api(envfile())
         for device in devices:
@@ -114,10 +120,11 @@ def main():
                 if dr >= 0 and dp > 0:
                     ratio = dr / dp
             db.execute("""INSERT OR REPLACE INTO unifi_client_snapshots
-                (observed_at,mac,ip,name,hostname,radio,signal_dbm,tx_retries,tx_packets,
-                 retry_ratio,tx_rate_mbps,satisfaction) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (observed_at,mac,ip,name,hostname,radio,signal_dbm,noise_dbm,channel,channel_width_mhz,bssid,
+                 tx_retries,tx_packets,retry_ratio,tx_rate_mbps,satisfaction) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (observed, mac, client.get("ip"), client.get("name"), client.get("hostname"),
-                 client.get("radio"), client.get("signal"), retries, packets, ratio,
+                 client.get("radio"), client.get("signal"), client.get("noise"), client.get("channel"),
+                 client.get("channel_width"), client.get("bssid"), retries, packets, ratio,
                  (float(client["tx_rate"]) / 1000 if client.get("tx_rate") is not None else None),
                  client.get("satisfaction")))
         for device in devices:

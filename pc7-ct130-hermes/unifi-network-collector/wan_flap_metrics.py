@@ -52,7 +52,8 @@ def metrics():
     radio_rows = []
     try:
         cutoff = (datetime.now() - timedelta(minutes=5)).isoformat()
-        client_rows = db.execute("""SELECT mac,ip,name,hostname,radio,signal_dbm,retry_ratio,tx_rate_mbps,satisfaction
+        client_rows = db.execute("""SELECT mac,ip,name,hostname,radio,signal_dbm,noise_dbm,channel,channel_width_mhz,bssid,
+                retry_ratio,tx_rate_mbps,satisfaction
             FROM unifi_client_snapshots WHERE observed_at >= ?""", (cutoff,)).fetchall()
         radio_rows = db.execute("""SELECT ap,radio,channel_utilization FROM unifi_radio_snapshots
             WHERE observed_at >= ?""", (cutoff,)).fetchall()
@@ -274,11 +275,16 @@ def metrics():
         lines.append("unifi_network_switch_port_tx_errors_total{%s} %s" % (labels, tx_errors or 0))
         lines.append("unifi_network_switch_port_rx_dropped_total{%s} %s" % (labels, rx_dropped or 0))
         lines.append("unifi_network_switch_port_tx_dropped_total{%s} %s" % (labels, tx_dropped or 0))
-    for mac, ip, name, hostname, radio, signal, retry, tx_rate, satisfaction in client_rows:
+    for mac, ip, name, hostname, radio, signal, noise, channel, channel_width, bssid, retry, tx_rate, satisfaction in client_rows:
         labels = 'mac="%s",ip="%s",name="%s",radio="%s"' % (label(mac), label(ip or ""), label(name or hostname or ""), label(radio or ""))
-        for metric, value in (("unifi_client_signal_dbm", signal), ("unifi_client_retry_ratio", retry), ("unifi_client_tx_rate_mbps", tx_rate), ("unifi_client_satisfaction", satisfaction)):
+        for metric, value in (("unifi_client_signal_dbm", signal), ("unifi_client_noise_dbm", noise),
+                              ("unifi_client_channel", channel), ("unifi_client_channel_width_mhz", channel_width),
+                              ("unifi_client_retry_ratio", retry), ("unifi_client_tx_rate_mbps", tx_rate),
+                              ("unifi_client_satisfaction", satisfaction)):
             if value is not None:
                 lines.append("%s{%s} %s" % (metric, labels, value))
+        if bssid:
+            lines.append('unifi_client_bssid_info{%s,bssid="%s"} 1' % (labels, label(bssid)))
     for ap, radio, utilization in radio_rows:
         if utilization is not None:
             lines.append('unifi_radio_channel_utilization{ap="%s",radio="%s"} %s' % (label(ap), label(radio), utilization))
