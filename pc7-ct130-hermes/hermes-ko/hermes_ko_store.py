@@ -163,6 +163,15 @@ def handle(p):
         return {"ok":True,"igjen":db.execute("SELECT count(*) FROM tasks WHERE status IN ('ny','godkjent','kjorer')").fetchone()[0]}
       if action=="approve":
         db.execute("UPDATE tasks SET status='godkjent',updated_at=? WHERE id=? AND status='venter_godkjenning'",(now,p.get("id"))); return {"ok":db.total_changes>0}
+      if action=="retry":
+        t=db.execute("SELECT * FROM tasks WHERE id=?",(p.get("id"),)).fetchone()
+        if not t or t["status"] not in {"feilet","parkert"}:
+          return {"ok":False,"error":"retry krever feilet eller parkert oppgave"}
+        if t["worker_id"] and (p.get("worker_id") != t["worker_id"] or p.get("lock_id") != t["lock_id"]):
+          return {"ok":False,"error":"retry krever gjeldende lock_id og worker_id"}
+        db.execute("UPDATE tasks SET status='ny',phase=NULL,worker_id=NULL,lock_id=NULL,summary=?,updated_at=? WHERE id=?",("eksplisitt retry godkjent",now,t["id"]))
+        release(db,t["id"]); event(db,t["id"],"explicit retry approved")
+        return {"ok":True}
       if action=="reject":
         status="parkert" if p.get("parker") else "ny"; db.execute("UPDATE tasks SET status=?,feedback=?,updated_at=? WHERE id=?",(status,str(p.get("tilbakemelding", ""))[:4000],now,p.get("id"))); release(db,p.get("id")); return {"ok":db.total_changes>0}
       return {"ok":False,"error":"ukjent action"}
