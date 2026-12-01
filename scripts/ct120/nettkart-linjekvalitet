@@ -43,6 +43,10 @@ LOAD = "({m} and (timestamp({m}) % 3600 >= 2) and (timestamp({m}) % 3600 < 20))"
 IDLE = "({m} and (timestamp({m}) % 3600 >= 120))".format(m=PING)
 GRADES = [(5, "A+"), (30, "A"), (60, "B"), (200, "C"), (400, "D")]
 PS5_SIGNAL = 'unifi_client_signal_dbm{ip="10.0.0.110"}'
+PS5_NOISE = 'unifi_client_noise_dbm{ip="10.0.0.110"}'
+PS5_CHANNEL = 'unifi_client_channel{ip="10.0.0.110"}'
+PS5_CHANNEL_WIDTH = 'unifi_client_channel_width_mhz{ip="10.0.0.110"}'
+PS5_BSSID = 'unifi_client_bssid_info{ip="10.0.0.110"}'
 PS5_RETRY = 'unifi_client_retry_ratio{ip="10.0.0.110"}'
 PS5_SATISFACTION = 'unifi_client_satisfaction{ip="10.0.0.110"}'
 PS5_TX_RATE = 'unifi_client_tx_rate_mbps{ip="10.0.0.110"}'
@@ -190,6 +194,10 @@ def ps5_for_day(start, end):
     at = end.timestamp()
     sub = "[%ds:5m]" % secs
     signal = prom("quantile_over_time(0.5, %s%s)" % (PS5_SIGNAL, sub), at)
+    noise = prom("quantile_over_time(0.5, %s%s)" % (PS5_NOISE, sub), at)
+    channel = prom("quantile_over_time(0.5, %s%s)" % (PS5_CHANNEL, sub), at)
+    channel_width = prom("quantile_over_time(0.5, %s%s)" % (PS5_CHANNEL_WIDTH, sub), at)
+    bssid = prom_label("topk(1, count_over_time(%s%s))" % (PS5_BSSID, sub), at, "bssid")
     retry = prom("quantile_over_time(0.5, %s%s) * 100" % (PS5_RETRY, sub), at)
     satisfaction = prom("quantile_over_time(0.5, %s%s)" % (PS5_SATISFACTION, sub), at)
     tx_rate = prom("quantile_over_time(0.5, %s%s)" % (PS5_TX_RATE, sub), at)
@@ -208,6 +216,10 @@ def ps5_for_day(start, end):
         return None
     return {
         "signal_median_dbm": rnd(signal),
+        "noise_median_dbm": rnd(noise),
+        "channel_median": rnd(channel),
+        "channel_width_mhz": rnd(channel_width),
+        "bssid": bssid,
         "retry_median_prosent": rnd(retry),
         "satisfaction_median": rnd(satisfaction),
         "link_rate_median_mbps": rnd(tx_rate),
