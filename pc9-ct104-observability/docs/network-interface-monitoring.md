@@ -34,3 +34,19 @@ Metrikkene er kumulative kernel-tellere og skal tolkes med `rate()` i PromQL. Ek
 - `NetworkInterfaceRxDroppedRatioHigh`: over 0,1 prosent RX-dropped i 5 minutter, med minst 1 drop per sekund.
 
 Ingen av disse varslene skal starte recovery eller restarte nettverkstjenester automatisk.
+
+## USW Flex TX-dropped over tid
+
+Prometheus følger den kumulative metrikken `unifi_network_switch_port_tx_dropped_total` for USW Flex 2.5G 5, port 2 (`port_name="edgeswitch 8"`). Relevante labels er `device`, `port_index` og `port_name`.
+
+Recording rules beregner økning siste time og siste 24 timer. Varselterskelen er 3000 droppede pakker per 24 timer. `UswFlexUplinkTxDroppedSustained` har severity `warning` og krever at terskelen er overskredet i 30 minutter. Telleren er kumulativ; `increase()` brukes for å beregne endringen i tidsvinduet.
+
+Prometheus-retention er 90 dager / 12 GB.
+
+Spørring for tidsserien:
+
+```promql
+unifi_network_switch_port_tx_dropped_total{device="USW Flex 2.5G 5",port_index="2"}
+```
+
+Rollback gjøres ved å reverte PR-en med `homelab-pr`; dette fjerner både regelgruppen og dokumentasjonen.

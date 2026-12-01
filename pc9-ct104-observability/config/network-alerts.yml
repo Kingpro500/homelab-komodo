@@ -80,3 +80,21 @@ groups:
         annotations:
           summary: "Both independent Internet ICMP probes fail"
           description: "PC9 cannot reach Cloudflare or Quad9 for at least 30 seconds. Correlate with Hermes gateway and NIC samples for WAN/ISP diagnosis."
+
+  - name: unifi-switch-port-health
+    interval: 1m
+    rules:
+      - record: unifi:switch_port_tx_dropped:increase1h
+        expr: increase(unifi_network_switch_port_tx_dropped_total{device="USW Flex 2.5G 5",port_index="2"}[1h])
+
+      - record: unifi:switch_port_tx_dropped:increase24h
+        expr: increase(unifi_network_switch_port_tx_dropped_total{device="USW Flex 2.5G 5",port_index="2"}[24h])
+
+      - alert: UswFlexUplinkTxDroppedSustained
+        expr: unifi:switch_port_tx_dropped:increase24h > 3000
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Vedvarende TX-dropped på USW Flex port 2"
+          description: "TX-dropped på USW Flex 2.5G 5 port 2 (edgeswitch 8) overstiger terskelen 3000 per 24 timer. Telleren er kumulativ."
