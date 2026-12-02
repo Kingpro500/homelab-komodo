@@ -280,7 +280,7 @@ function arrange(secs){
   const pick = reg || v === "alle" ? secs.filter(s => s.classList.contains("k-tema")).sort((a, b) => rk("nt|" + a.id) - rk("nt|" + b.id))[0] : null;
   if (pick) pick.classList.add("pick");
   // andreplassen: halvparten av gangene et (annet) tilfeldig tema i stedet for landet som ellers står der
-  const pick2 = pick && rk("nt|p2") < 0.5 ? secs.filter(s => s.classList.contains("k-tema") && s !== pick).sort((a, b) => rk("nt|" + a.id) - rk("nt|" + b.id))[0] : null;
+  const pick2 = pick && reg !== "norden" && rk("nt|p2") < 0.5 ? secs.filter(s => s.classList.contains("k-tema") && s !== pick).sort((a, b) => rk("nt|" + a.id) - rk("nt|" + b.id))[0] : null;
   if (pick2) pick2.classList.add("pick");
   const shown = secs.filter(vis), hidden = secs.filter(s => !vis(s));
   // 🎲 Tilfeldig: Norge først (med kildene stokket), så ett av USA/UK/Israel, så et tilfeldig tema,
@@ -311,8 +311,8 @@ function arrange(secs){
   const head = [];
   const no = lands.find(s => s.id === "no"), big = reg && lands.find(s => s.id === BIG[reg]);
   if (no) head.push(no); else if (big) head.push(big);
-  // i Amerika-fanen er andreplassen helt tilfeldig (ingen USA/UK/Israel-rotasjon)
-  const rot = reg !== "amerika" && lands.filter(s => ROT.includes(s.id) && !head.includes(s)).sort((a, b) => rk("rot|" + a.id) - rk("rot|" + b.id))[0];
+  // i Amerika- og Skandinavia-fanen er andreplassen fri: et tilfeldig land som resten (ingen USA/UK/Israel-rotasjon, intet tema)
+  const rot = reg !== "amerika" && reg !== "norden" && lands.filter(s => ROT.includes(s.id) && !head.includes(s)).sort((a, b) => rk("rot|" + a.id) - rk("rot|" + b.id))[0];
   if (rot) head.push(rot);
   const fixed = new Map();  // i Alle/Land: de største landene i hver region beholder sin plass
   if (!reg) lands.forEach((s, i) => { if (Object.values(BIG).includes(s.id) && !head.includes(s) && i >= head.length) fixed.set(i, s); });
