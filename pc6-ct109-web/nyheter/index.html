@@ -277,7 +277,9 @@ function arrange(secs){
   const v = store("view") || "alle", reg = v.startsWith("r-") ? v.slice(2) : null;
   // Alle og regionfanene: ett tilfeldig tema på tredjeplass (nytt ved hvert klikk på fanen); de andre temaene beholder plassene sine
   secs.forEach(s => s.classList.remove("pick"));
-  const pick = reg || v === "alle" ? secs.filter(s => s.classList.contains("k-tema")).sort((a, b) => rk("nt|" + a.id) - rk("nt|" + b.id))[0] : null;
+  // i Skandinavia-fanen er USA, UK og Israel med i trekningen til tredjeplassen sammen med temaene (de som ikke trekkes, står nederst)
+  const pool = s => s.classList.contains("k-tema") || (reg === "norden" && ROT.includes(s.id));
+  const pick = reg || v === "alle" ? secs.filter(pool).sort((a, b) => rk("nt|" + a.id) - rk("nt|" + b.id))[0] : null;
   if (pick) pick.classList.add("pick");
   // andreplassen: halvparten av gangene et (annet) tilfeldig tema i stedet for landet som ellers står der
   const pick2 = pick && reg !== "norden" && rk("nt|p2") < 0.5 ? secs.filter(s => s.classList.contains("k-tema") && s !== pick).sort((a, b) => rk("nt|" + a.id) - rk("nt|" + b.id))[0] : null;
@@ -311,7 +313,7 @@ function arrange(secs){
   const head = [];
   const no = lands.find(s => s.id === "no"), big = reg && lands.find(s => s.id === BIG[reg]);
   if (no) head.push(no); else if (big) head.push(big);
-  // i Amerika- og Skandinavia-fanen er andreplassen fri: et tilfeldig land som resten (ingen USA/UK/Israel-rotasjon, intet tema)
+  // i Amerika- og Skandinavia-fanen er andreplassen fri: et tilfeldig land som resten (ingen USA/UK/Israel-rotasjon, intet tema; i Skandinavia bare nordiske land)
   const rot = reg !== "amerika" && reg !== "norden" && lands.filter(s => ROT.includes(s.id) && !head.includes(s)).sort((a, b) => rk("rot|" + a.id) - rk("rot|" + b.id))[0];
   if (rot) head.push(rot);
   const fixed = new Map();  // i Alle/Land: de største landene i hver region beholder sin plass
@@ -321,7 +323,9 @@ function arrange(secs){
   const order = lands.map((s, i) => i < head.length ? head[i] : fixed.has(i) ? fixed.get(i) : rest.shift());
   let j = 0;
   const res = shown.map(s => isLand(s) ? order[j++] : s);
-  [pick, pick2].forEach(p => p && res.splice(res.indexOf(p), 1));
+  const late = reg === "norden" ? res.filter(s => ROT.includes(s.id) && s !== pick) : [];
+  [pick, pick2, ...late].forEach(p => p && res.splice(res.indexOf(p), 1));
+  res.push(...late);
   if (pick2) res.splice(1, 0, pick2);
   if (pick) res.splice(2, 0, pick);
   return res.concat(hidden);
