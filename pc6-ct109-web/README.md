@@ -61,7 +61,7 @@ enn norsk, svensk, dansk og engelsk maskinoversatt til norsk.
 - **Døde kilder byttet (29. nov 2026):** 31 kilder som ikke ga saker er byttet med andre aviser i samme land/tema, valgt blant kandidater som ble testet med henterens egen kode (ferske saker kreves). Der samme fløy ikke fantes med fungerende strøm er det valgt nærmeste: Belgia mistet ytre venstre (Solidaire/PVDA blokkerer, erstattet med La Libre Belgique), Ecuadors Expreso er erstattet av søsteravisen Extra. Top Channel (Albania) er fjernet uten erstatning. X-kontoene AOC og NRK gir fortsatt lite via søk.
 
 ### 🎲 Tilfeldig-fane
-Fanen «🎲 Tilfeldig» viser alle land, delstater og temaer i helt tilfeldig rekkefølge – ingen faste plasser (heller ikke Norge eller de største landene). Klikk på fanen igjen for ny stokking.
+Fanen «🎲 Tilfeldig» (fra 2. des 2026): Norge først, med avisene i boksen stokket på nytt; deretter tilfeldig ett av USA, UK og Israel; deretter et tilfeldig europeisk land (region europa/norden); så alt annet (land, delstater og temaer) i helt tilfeldig rekkefølge. Klikk på fanen igjen for ny stokking. Knappen «🎲 5 tilfeldige» (åpnet fem tilfeldige saker i nye faner) er fjernet.
 
 ### Mobilvisning
 På skjermer under 760 px ligger topplinjen ikke fast øverst (den er høyere enn skjermen og dekket nyhetene). Fanene og landknappene ligger på én rad som sveipes sidelengs, og standard tekststørrelse er 1,0 i stedet for 1,2.
