@@ -91,7 +91,7 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
   <div class="row">
     <h1>📰 Nyheter</h1>
     <button class="zb" id="zm" title="Mindre skrift">A−</button><button class="zb" id="zp" title="Større skrift">A+</button>
-    <span class="tabs" id="tabs"><b data-v="alle">Alle</b><b data-v="land">Land</b><b data-v="tema">Tema</b><b data-v="r-norden">🇳🇴 Skandinavia</b><b data-v="r-europa">🇪🇺 Europa</b><b data-v="r-amerika">🌎 Amerika</b><b data-v="r-usa">🇺🇸 USA-stater</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Afrika</b><b data-v="r-midtosten">🕌 Midtøsten</b><b data-v="tilf" title="Norge først (kildene stokket), så USA, UK eller Israel, så et tilfeldig tema, deretter alt annet helt tilfeldig – klikk igjen for ny stokking">🎲 Tilfeldig</b></span>
+    <span class="tabs" id="tabs"><b data-v="alle">Alle</b><b data-v="land">Land</b><b data-v="tema">Tema</b><b data-v="r-norden">🇳🇴 Skandinavia</b><b data-v="r-europa">🇪🇺 Europa</b><b data-v="r-amerika">🌎 Amerika</b><b data-v="r-usa">🇺🇸 USA-stater</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Afrika</b><b data-v="r-midtosten">🕌 Midtøsten</b><b data-v="tilf" title="Norge først (kildene stokket), så USA, UK, Israel eller et tema, så et tilfeldig tema, deretter alt annet helt tilfeldig – klikk igjen for ny stokking">🎲 Tilfeldig</b></span>
   </div>
   <div class="ctl">
     <span id="meta">Laster …</span> · <a class="meta" href="/">← Nettverkskartet</a>
@@ -279,6 +279,9 @@ function arrange(secs){
   secs.forEach(s => s.classList.remove("pick"));
   const pick = reg || v === "alle" ? secs.filter(s => s.classList.contains("k-tema")).sort((a, b) => rk("nt|" + a.id) - rk("nt|" + b.id))[0] : null;
   if (pick) pick.classList.add("pick");
+  // andreplassen: halvparten av gangene et (annet) tilfeldig tema i stedet for landet som ellers står der
+  const pick2 = pick && rk("nt|p2") < 0.5 ? secs.filter(s => s.classList.contains("k-tema") && s !== pick).sort((a, b) => rk("nt|" + a.id) - rk("nt|" + b.id))[0] : null;
+  if (pick2) pick2.classList.add("pick");
   const shown = secs.filter(vis), hidden = secs.filter(s => !vis(s));
   // 🎲 Tilfeldig: Norge først (med kildene stokket), så ett av USA/UK/Israel, så et tilfeldig tema,
   // deretter alt annet (land, delstater og temaer) i helt tilfeldig rekkefølge. Ny stokking ved hvert klikk.
@@ -287,7 +290,7 @@ function arrange(secs){
     const r = s => rk("all|" + s.id), mix = shown.slice().sort((a, b) => r(a) - r(b)), head = [];
     const take = f => { const s = mix.find(f); if (s) { head.push(s); mix.splice(mix.indexOf(s), 1); } };
     take(s => s.id === "no");
-    take(s => ROT.includes(s.id));
+    if (rk("all|p2") < 0.5) take(s => s.classList.contains("k-tema")); else take(s => ROT.includes(s.id));  // andreplass: tema eller USA/UK/Israel
     take(s => s.classList.contains("k-tema"));
     // aldri mer enn to av samme slag på rad (samme region, f.eks. USA-delstater, eller to temaer): bland inn et tema, ellers noe annet
     const grp = s => s.classList.contains("k-tema") ? "tema" : (s.dataset.region || "x"), out = head;
@@ -318,7 +321,9 @@ function arrange(secs){
   const order = lands.map((s, i) => i < head.length ? head[i] : fixed.has(i) ? fixed.get(i) : rest.shift());
   let j = 0;
   const res = shown.map(s => isLand(s) ? order[j++] : s);
-  if (pick) { res.splice(res.indexOf(pick), 1); res.splice(2, 0, pick); }
+  [pick, pick2].forEach(p => p && res.splice(res.indexOf(p), 1));
+  if (pick2) res.splice(1, 0, pick2);
+  if (pick) res.splice(2, 0, pick);
   return res.concat(hidden);
 }
 // Murstein: legg landene i rekkefølge, hver i den korteste kolonnen (radvis lesing).
