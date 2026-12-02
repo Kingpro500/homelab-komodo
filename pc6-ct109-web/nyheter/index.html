@@ -91,7 +91,7 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
   <div class="row">
     <h1>📰 Nyheter</h1>
     <button class="zb" id="zm" title="Mindre skrift">A−</button><button class="zb" id="zp" title="Større skrift">A+</button>
-    <span class="tabs" id="tabs"><b data-v="alle">Alle</b><b data-v="land">Land</b><b data-v="tema">Tema</b><b data-v="r-norden">🇳🇴 Skandinavia</b><b data-v="r-europa">🇪🇺 Europa</b><b data-v="r-amerika">🌎 Amerika</b><b data-v="r-usa">🇺🇸 USA-stater</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Afrika</b><b data-v="r-midtosten">🕌 Midtøsten</b><b data-v="tilf" title="Norge først (kildene stokket), så USA, UK eller Israel, så et europeisk land eller et tema, deretter alt annet helt tilfeldig – klikk igjen for ny stokking">🎲 Tilfeldig</b></span>
+    <span class="tabs" id="tabs"><b data-v="alle">Alle</b><b data-v="land">Land</b><b data-v="tema">Tema</b><b data-v="r-norden">🇳🇴 Skandinavia</b><b data-v="r-europa">🇪🇺 Europa</b><b data-v="r-amerika">🌎 Amerika</b><b data-v="r-usa">🇺🇸 USA-stater</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Afrika</b><b data-v="r-midtosten">🕌 Midtøsten</b><b data-v="tilf" title="Norge først (kildene stokket), så USA, UK eller Israel, så et tilfeldig tema, deretter alt annet helt tilfeldig – klikk igjen for ny stokking">🎲 Tilfeldig</b></span>
   </div>
   <div class="ctl">
     <span id="meta">Laster …</span> · <a class="meta" href="/">← Nettverkskartet</a>
@@ -147,7 +147,7 @@ document.getElementById("chips").onclick = e => {
   const l = e.target.dataset?.l; if (!l) return;
   hidden.has(l) ? hidden.delete(l) : hidden.add(l); store("hidden", [...hidden]); applyPrefs(); relayout();
 };
-document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf") [...RND.keys()].forEach(k => (k.startsWith("all|") || k.startsWith("tp|")) && RND.delete(k)); if (v.startsWith("r-")) [...RND.keys()].forEach(k => k.startsWith("nt|") && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
+document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf") [...RND.keys()].forEach(k => (k.startsWith("all|") || k.startsWith("tp|") || k.startsWith("rot|")) && RND.delete(k)); if (v.startsWith("r-") || v === "alle") [...RND.keys()].forEach(k => k.startsWith("nt|") && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
 document.getElementById("optWrap").onchange = e => { store("wrap", e.target.checked); applyPrefs(); relayout(); };
 document.getElementById("optOrig").onchange = e => { store("orig", e.target.checked); applyPrefs(); relayout(); };
 const zoomBy = d => { store("zoom", Math.round(Math.min(2.2, Math.max(0.7, (store("zoom") || (innerWidth < 760 ? 1 : 1.2)) + d)) * 10) / 10); applyPrefs(); relayout(); };
@@ -275,12 +275,12 @@ const ROT = ["us", "gb", "il"];
 function arrange(secs){
   const vis = s => getComputedStyle(s).display !== "none";
   const v = store("view") || "alle", reg = v.startsWith("r-") ? v.slice(2) : null;
-  // regionfanene: ett tilfeldig tema vises på tredjeplass (nytt ved hvert klikk på fanen)
+  // Alle og regionfanene: ett tilfeldig tema på tredjeplass (nytt ved hvert klikk på fanen); de andre temaene beholder plassene sine
   secs.forEach(s => s.classList.remove("pick"));
-  const pick = reg ? secs.filter(s => s.classList.contains("k-tema")).sort((a, b) => rk("nt|" + a.id) - rk("nt|" + b.id))[0] : null;
+  const pick = reg || v === "alle" ? secs.filter(s => s.classList.contains("k-tema")).sort((a, b) => rk("nt|" + a.id) - rk("nt|" + b.id))[0] : null;
   if (pick) pick.classList.add("pick");
   const shown = secs.filter(vis), hidden = secs.filter(s => !vis(s));
-  // 🎲 Tilfeldig: Norge først (med kildene stokket), så ett av USA/UK/Israel, så ett europeisk land eller et tema,
+  // 🎲 Tilfeldig: Norge først (med kildene stokket), så ett av USA/UK/Israel, så et tilfeldig tema,
   // deretter alt annet (land, delstater og temaer) i helt tilfeldig rekkefølge. Ny stokking ved hvert klikk.
   shufflePapers("no", v === "tilf");
   if (v === "tilf") {
@@ -288,8 +288,20 @@ function arrange(secs){
     const take = f => { const s = mix.find(f); if (s) { head.push(s); mix.splice(mix.indexOf(s), 1); } };
     take(s => s.id === "no");
     take(s => ROT.includes(s.id));
-    take(s => (!ROT.includes(s.id) && ["europa", "norden"].includes(s.dataset.region) && s.classList.contains("k-land")) || s.classList.contains("k-tema"));
-    return head.concat(mix, hidden);
+    take(s => s.classList.contains("k-tema"));
+    // aldri mer enn to av samme slag på rad (samme region, f.eks. USA-delstater, eller to temaer): bland inn et tema, ellers noe annet
+    const grp = s => s.classList.contains("k-tema") ? "tema" : (s.dataset.region || "x"), out = head;
+    while (mix.length) {
+      const n = out.length, g = n >= 2 && grp(out[n - 1]) === grp(out[n - 2]) ? grp(out[n - 1]) : null;
+      let i = 0;
+      // den største gruppen (USA-delstatene) spres utover, så det ikke blir en lang rekke av dem til slutt
+      const cnt = {}; mix.forEach(s => cnt[grp(s)] = (cnt[grp(s)] || 0) + 1);
+      const big = Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x])[0];
+      if (big !== g && cnt[big] > 2 * (mix.length - cnt[big])) i = mix.findIndex(s => grp(s) === big);
+      else if (g) { i = g !== "tema" ? mix.findIndex(s => grp(s) === "tema") : -1; if (i < 0) i = mix.findIndex(s => grp(s) !== g); if (i < 0) i = 0; }
+      out.push(mix.splice(i, 1)[0]);
+    }
+    return out.concat(hidden);
   }
   const isLand = s => s.classList.contains("k-land");
   const lands = shown.filter(isLand);
