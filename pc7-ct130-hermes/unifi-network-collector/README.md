@@ -35,6 +35,12 @@ Eksportøren skriver nyere rader enn fem minutter og utelater NULL-verdier:
 
 Labelverdier escapes etter Prometheus-reglene. `name` bruker `name`, deretter `hostname`, ellers tom streng. Nye tabeller leses i egen feilhåndtering slik at eksisterende OPNsense- og UniFi-metrikker fortsatt eksporteres hvis den nye lesingen feiler.
 
+## Byte-tellere
+
+Samleren migrerer additivt `unifi_port_snapshots` med nullable INTEGER-kolonnene `rx_bytes` og `tx_bytes`. Gamle rader og eksisterende eksport beholdes, og eksportøren fungerer også mens den gamle SQLite-schemaen mangler kolonnene. Gyldige kumulative heltall lagres, inkludert ekte `0`. Manglende eller ugyldige verdier utelates; det settes ikke inn syntetiske nuller.
+
+Eksportøren lager `unifi_network_switch_port_tx_bytes_total` og `unifi_network_switch_port_rx_bytes_total` som Prometheus `counter` med samme `device`, `port_index` og `port_name`. Bithastighet kan beregnes som `rate(unifi_network_switch_port_tx_bytes_total[5m]) * 8`, tilsvarende for RX. Samplingen skjer hvert minutt og kan derfor ikke bevise mikrobursts mellom samples. Tellere kan også resettes ved switch-restart.
+
 Eksempel:
 
 ```text

@@ -10,6 +10,21 @@ from datetime import datetime, timezone
 from http.cookiejar import CookieJar
 
 HOME = "/home/hermes"
+
+
+def valid_counter(value):
+    """Return a non-negative integer counter, preserving a real zero."""
+    if isinstance(value, bool):
+        return None
+    try:
+        number = int(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if isinstance(value, float) and value != number:
+        return None
+    if isinstance(value, str) and str(number) != value.strip():
+        return None
+    return number if number >= 0 else None
 ENV_FILE = os.environ.get("UNIFI_ENVFILE", HOME + "/.hermes/unifi.env")
 DB = os.environ.get("WAN_FLAP_DB", HOME + "/.hermes/data/wan_flaps.db")
 
@@ -75,9 +90,10 @@ def main():
       );
     """)
     columns = {row[1] for row in db.execute("PRAGMA table_info(unifi_port_snapshots)")}
-    for column in ("rx_errors", "tx_errors", "rx_dropped", "tx_dropped"):
+    for column in ("rx_errors", "tx_errors", "rx_dropped", "tx_dropped", "rx_bytes", "tx_bytes"):
         if column not in columns:
             db.execute("ALTER TABLE unifi_port_snapshots ADD COLUMN %s INTEGER" % column)
+    columns = {row[1] for row in db.execute("PRAGMA table_info(unifi_port_snapshots)")}
     client_columns = {row[1] for row in db.execute("PRAGMA table_info(unifi_client_snapshots)")}
     for column, sql_type in (("noise_dbm", "REAL"), ("channel", "INTEGER"),
                              ("channel_width_mhz", "INTEGER"), ("bssid", "TEXT")):
@@ -97,14 +113,21 @@ def main():
                     index = port.get("port_idx")
                     if index is None:
                         continue
-                    db.execute("""INSERT OR REPLACE INTO unifi_port_snapshots
-                                  (observed_at,device_name,port_index,port_name,up,speed_mbps,
-                                   rx_errors,tx_errors,rx_dropped,tx_dropped,sample_error)
-                                  VALUES (?,?,?,?,?,?,?,?,?,?,NULL)""",
-                               (observed, name, int(index), str(port.get("name") or ""),
-                                int(bool(port.get("up"))), int(port.get("speed") or 0),
-                                int(port.get("rx_errors") or 0), int(port.get("tx_errors") or 0),
-                                int(port.get("rx_dropped") or 0), int(port.get("tx_dropped") or 0)))
+                    values = {
+                        "observed_at": observed, "device_name": name, "port_index": int(index),
+                        "port_name": str(port.get("name") or ""), "up": int(bool(port.get("up"))),
+                        "speed_mbps": int(port.get("speed") or 0),
+                        "rx_errors": int(port.get("rx_errors") or 0), "tx_errors": int(port.get("tx_errors") or 0),
+                        "rx_dropped": int(port.get("rx_dropped") or 0), "tx_dropped": int(port.get("tx_dropped") or 0),
+                        "sample_error": None,
+                    }
+                    for field in ("rx_bytes", "tx_bytes"):
+                        if field in columns:
+                            values[field] = valid_counter(port.get(field))
+                    fields = [field for field in values if field in columns]
+                    placeholders = ",".join("?" for _ in fields)
+                    db.execute("INSERT OR REPLACE INTO unifi_port_snapshots (%s) VALUES (%s)" %
+                               (",".join(fields), placeholders), tuple(values[field] for field in fields))
         for client in clients:
             if client.get("is_wired") is not False:
                 continue

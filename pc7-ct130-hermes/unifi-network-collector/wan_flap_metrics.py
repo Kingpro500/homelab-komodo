@@ -76,12 +76,14 @@ def metrics():
                 WHERE observed_at=? AND sample_error IS NULL
             """, (unifi_observed,)).fetchall()
             if "unifi_port_snapshots" in tables:
+                port_columns = {row[1] for row in db.execute("PRAGMA table_info(unifi_port_snapshots)")}
+                byte_sql = ",rx_bytes,tx_bytes" if {"rx_bytes", "tx_bytes"}.issubset(port_columns) else ""
                 unifi_ports = db.execute("""
                     SELECT device_name,port_index,port_name,up,speed_mbps,
-                           rx_errors,tx_errors,rx_dropped,tx_dropped
+                           rx_errors,tx_errors,rx_dropped,tx_dropped%s
                     FROM unifi_port_snapshots
                     WHERE observed_at=?
-                """, (unifi_observed,)).fetchall()
+                """ % byte_sql, (unifi_observed,)).fetchall()
     probe_rows = db.execute("""
         SELECT p.target,p.state,p.observed_at,p.latency_ms,
                (SELECT COUNT(*) FROM probe_events f WHERE f.target=p.target AND f.state='down')
@@ -228,6 +230,10 @@ def metrics():
         "# TYPE unifi_network_switch_port_rx_dropped_total counter",
         "# HELP unifi_network_switch_port_tx_dropped_total Cumulative observed UniFi switch-port transmit drops.",
         "# TYPE unifi_network_switch_port_tx_dropped_total counter",
+        "# HELP unifi_network_switch_port_rx_bytes_total Cumulative UniFi switch-port received bytes.",
+        "# TYPE unifi_network_switch_port_rx_bytes_total counter",
+        "# HELP unifi_network_switch_port_tx_bytes_total Cumulative UniFi switch-port transmitted bytes.",
+        "# TYPE unifi_network_switch_port_tx_bytes_total counter",
         "# HELP opnsense_wan_probe_up Latest independent probe state (1 up, 0 down).",
         "# TYPE opnsense_wan_probe_up gauge",
         "# HELP opnsense_wan_probe_last_change_timestamp_seconds Timestamp of latest probe transition or down heartbeat.",
@@ -267,7 +273,8 @@ def metrics():
     for name, kind, state in unifi_devices:
         lines.append('unifi_network_device_state{name="%s",type="%s"} %s' %
                      (label(name), label(kind), state if state is not None else -1))
-    for device, index, name, up, speed, rx_errors, tx_errors, rx_dropped, tx_dropped in unifi_ports:
+    for device, index, name, up, speed, rx_errors, tx_errors, rx_dropped, tx_dropped, *byte_values in unifi_ports:
+        rx_bytes, tx_bytes = byte_values if len(byte_values) == 2 else (None, None)
         labels = 'device="%s",port_index="%s",port_name="%s"' % (label(device), index, label(name or ""))
         lines.append("unifi_network_switch_port_link_up{%s} %s" % (labels, int(bool(up))))
         lines.append("unifi_network_switch_port_speed_mbps{%s} %s" % (labels, speed or 0))
@@ -275,6 +282,10 @@ def metrics():
         lines.append("unifi_network_switch_port_tx_errors_total{%s} %s" % (labels, tx_errors or 0))
         lines.append("unifi_network_switch_port_rx_dropped_total{%s} %s" % (labels, rx_dropped or 0))
         lines.append("unifi_network_switch_port_tx_dropped_total{%s} %s" % (labels, tx_dropped or 0))
+        if rx_bytes is not None:
+            lines.append("unifi_network_switch_port_rx_bytes_total{%s} %s" % (labels, rx_bytes))
+        if tx_bytes is not None:
+            lines.append("unifi_network_switch_port_tx_bytes_total{%s} %s" % (labels, tx_bytes))
     for mac, ip, name, hostname, radio, signal, noise, channel, channel_width, bssid, retry, tx_rate, satisfaction in client_rows:
         labels = 'mac="%s",ip="%s",name="%s",radio="%s"' % (label(mac), label(ip or ""), label(name or hostname or ""), label(radio or ""))
         for metric, value in (("unifi_client_signal_dbm", signal), ("unifi_client_noise_dbm", noise),
