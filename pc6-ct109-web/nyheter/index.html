@@ -17,8 +17,8 @@ h1{font-size:16px;margin:0 8px 0 0;white-space:nowrap}
 nav a{font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 nav a:hover{border-color:var(--accent)}
 nav a.tema{border-style:dashed}
-/* regioner: hver region har sin fane. De store landene vises også under Alle/Land; de mindre (regonly) bare i regionfanen */
-body:not(.vr):not(.v-tilf) .regonly,body.v-tilf nav .regonly,body.vr section:not(.reg),body.vr nav a:not(.reg),body.vr nav select,
+/* regioner: hver region har sin fane. Alle land vises også under Alle/Land; bare USA-delstatene (regonly) står kun i sin fane og i Tilfeldig */
+body:not(.vr):not(.v-tilf) .regonly,body.v-tilf nav .regonly,body.vr section:not(.reg):not(.pick),body.vr nav a:not(.reg),body.vr nav select,
 body.vr-norden .reg:not(.reg-norden),body.vr-usa .reg:not(.reg-usa),body.vr-europa .reg:not(.reg-europa),body.vr-amerika .reg:not(.reg-amerika),
 body.vr-asia .reg:not(.reg-asia),body.vr-afrika .reg:not(.reg-afrika),body.vr-midtosten .reg:not(.reg-midtosten){display:none}
 nav select{font-size:12px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:999px;padding:1px 6px}
@@ -91,7 +91,7 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
   <div class="row">
     <h1>📰 Nyheter</h1>
     <button class="zb" id="zm" title="Mindre skrift">A−</button><button class="zb" id="zp" title="Større skrift">A+</button>
-    <span class="tabs" id="tabs"><b data-v="alle">Alle</b><b data-v="land">Land</b><b data-v="tema">Tema</b><b data-v="r-norden">🇳🇴 Skandinavia</b><b data-v="r-europa">🇪🇺 Europa</b><b data-v="r-amerika">🌎 Amerika</b><b data-v="r-usa">🇺🇸 USA-stater</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Afrika</b><b data-v="r-midtosten">🕌 Midtøsten</b><b data-v="tilf" title="Norge først (kildene stokket), så USA, UK eller Israel, så et europeisk land, deretter alt annet helt tilfeldig – klikk igjen for ny stokking">🎲 Tilfeldig</b></span>
+    <span class="tabs" id="tabs"><b data-v="alle">Alle</b><b data-v="land">Land</b><b data-v="tema">Tema</b><b data-v="r-norden">🇳🇴 Skandinavia</b><b data-v="r-europa">🇪🇺 Europa</b><b data-v="r-amerika">🌎 Amerika</b><b data-v="r-usa">🇺🇸 USA-stater</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Afrika</b><b data-v="r-midtosten">🕌 Midtøsten</b><b data-v="tilf" title="Norge først (kildene stokket), så USA, UK eller Israel, så et europeisk land eller et tema, deretter alt annet helt tilfeldig – klikk igjen for ny stokking">🎲 Tilfeldig</b></span>
   </div>
   <div class="ctl">
     <span id="meta">Laster …</span> · <a class="meta" href="/">← Nettverkskartet</a>
@@ -147,7 +147,7 @@ document.getElementById("chips").onclick = e => {
   const l = e.target.dataset?.l; if (!l) return;
   hidden.has(l) ? hidden.delete(l) : hidden.add(l); store("hidden", [...hidden]); applyPrefs(); relayout();
 };
-document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf") [...RND.keys()].forEach(k => (k.startsWith("all|") || k.startsWith("tp|")) && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
+document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf") [...RND.keys()].forEach(k => (k.startsWith("all|") || k.startsWith("tp|")) && RND.delete(k)); if (v === "r-norden") [...RND.keys()].forEach(k => k.startsWith("nt|") && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
 document.getElementById("optWrap").onchange = e => { store("wrap", e.target.checked); applyPrefs(); relayout(); };
 document.getElementById("optOrig").onchange = e => { store("orig", e.target.checked); applyPrefs(); relayout(); };
 const zoomBy = d => { store("zoom", Math.round(Math.min(2.2, Math.max(0.7, (store("zoom") || (innerWidth < 760 ? 1 : 1.2)) + d)) * 10) / 10); applyPrefs(); relayout(); };
@@ -244,7 +244,7 @@ async function load(){
     const items = c.items.map((it, i) => li(it, i >= SHOW ? "extra" : "", true)).join("");
     const papers = papersHtml(c.code, c.papers);
     const from = TRANSLATED_FROM[c.lang];
-    return `<section data-i="${d.countries.indexOf(c)}" id="${esc(c.code)}" data-tier="${c.tier || 1}" ${c.region ? `data-region="${esc(c.region)}"` : ""} ${c.tier === 2 && !c.region ? "data-defshut=1" : ""} class="${regCls(c)} ${c.tier === 2 && c.region ? "regonly" : ""} k-${c.kind === "tema" ? "tema" : "land"} ${open.has(c.code) ? "open" : ""} ${isShut(c) ? "shut" : ""}">
+    return `<section data-i="${d.countries.indexOf(c)}" id="${esc(c.code)}" data-tier="${c.tier || 1}" ${c.region ? `data-region="${esc(c.region)}"` : ""} ${c.tier === 2 && !c.region ? "data-defshut=1" : ""} class="${regCls(c)} ${c.region === "usa" ? "regonly" : ""} k-${c.kind === "tema" ? "tema" : "land"} ${open.has(c.code) ? "open" : ""} ${isShut(c) ? "shut" : ""}">
       <h2 onclick="toggleShut('${esc(c.code)}')"><span>${esc(c.flag)} ${esc(c.name)}</span><small>${from ? "oversatt fra " + from + " · " : ""}${(c.papers||[]).length} ${c.kind === "tema" ? "kilder" : "aviser"}</small></h2>
       ${c.items.length ? `<ol>${items}</ol>` : ""}
       ${c.error ? `<p class="err">⚠ ${esc(c.error)}</p>` : ""}
@@ -275,8 +275,12 @@ const ROT = ["us", "gb", "il"];
 function arrange(secs){
   const vis = s => getComputedStyle(s).display !== "none";
   const v = store("view") || "alle", reg = v.startsWith("r-") ? v.slice(2) : null;
+  // 🇳🇴 Skandinavia: ett tilfeldig tema vises på tredjeplass (nytt ved hvert klikk på fanen)
+  secs.forEach(s => s.classList.remove("pick"));
+  const pick = reg === "norden" ? secs.filter(s => s.classList.contains("k-tema")).sort((a, b) => rk("nt|" + a.id) - rk("nt|" + b.id))[0] : null;
+  if (pick) pick.classList.add("pick");
   const shown = secs.filter(vis), hidden = secs.filter(s => !vis(s));
-  // 🎲 Tilfeldig: Norge først (med kildene stokket), så ett av USA/UK/Israel, så ett europeisk land,
+  // 🎲 Tilfeldig: Norge først (med kildene stokket), så ett av USA/UK/Israel, så ett europeisk land eller et tema,
   // deretter alt annet (land, delstater og temaer) i helt tilfeldig rekkefølge. Ny stokking ved hvert klikk.
   shufflePapers("no", v === "tilf");
   if (v === "tilf") {
@@ -284,7 +288,7 @@ function arrange(secs){
     const take = f => { const s = mix.find(f); if (s) { head.push(s); mix.splice(mix.indexOf(s), 1); } };
     take(s => s.id === "no");
     take(s => ROT.includes(s.id));
-    take(s => !ROT.includes(s.id) && ["europa", "norden"].includes(s.dataset.region) && s.classList.contains("k-land"));
+    take(s => (!ROT.includes(s.id) && ["europa", "norden"].includes(s.dataset.region) && s.classList.contains("k-land")) || s.classList.contains("k-tema"));
     return head.concat(mix, hidden);
   }
   const isLand = s => s.classList.contains("k-land");
@@ -300,7 +304,9 @@ function arrange(secs){
   const rest = lands.filter(s => !keep.has(s)).sort((a, b) => rk("sec|" + a.id) - rk("sec|" + b.id));
   const order = lands.map((s, i) => i < head.length ? head[i] : fixed.has(i) ? fixed.get(i) : rest.shift());
   let j = 0;
-  return shown.map(s => isLand(s) ? order[j++] : s).concat(hidden);
+  const res = shown.map(s => isLand(s) ? order[j++] : s);
+  if (pick) { res.splice(res.indexOf(pick), 1); res.splice(2, 0, pick); }
+  return res.concat(hidden);
 }
 // Murstein: legg landene i rekkefølge, hver i den korteste kolonnen (radvis lesing).
 let lastCols = 0;
