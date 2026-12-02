@@ -308,7 +308,8 @@ function arrange(secs){
   const head = [];
   const no = lands.find(s => s.id === "no"), big = reg && lands.find(s => s.id === BIG[reg]);
   if (no) head.push(no); else if (big) head.push(big);
-  const rot = lands.filter(s => ROT.includes(s.id) && !head.includes(s)).sort((a, b) => rk("rot|" + a.id) - rk("rot|" + b.id))[0];
+  // i Amerika-fanen er andreplassen helt tilfeldig (ingen USA/UK/Israel-rotasjon)
+  const rot = reg !== "amerika" && lands.filter(s => ROT.includes(s.id) && !head.includes(s)).sort((a, b) => rk("rot|" + a.id) - rk("rot|" + b.id))[0];
   if (rot) head.push(rot);
   const fixed = new Map();  // i Alle/Land: de største landene i hver region beholder sin plass
   if (!reg) lands.forEach((s, i) => { if (Object.values(BIG).includes(s.id) && !head.includes(s) && i >= head.length) fixed.set(i, s); });
