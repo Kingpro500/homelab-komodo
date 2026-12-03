@@ -43,6 +43,10 @@ Fyll en side «luftig» med `3x1`-fliser i stedet.
 
 ## Fliser: hendelsene Tessera lytter på
 
+> Fra Tessera 0.4.109 (2026-12): `screen` må være skjermens visningsnavn (`"Stue"`, `"Sov 2"`, `"Stue 10"`), ikke
+> ESPHome-navnet (`stue10` avvises: «No screen called …»). `sensor.esp_screens_<navn>` kan henge etter; den lagrede
+> fasiten er `/data/screens.json` (nøkkel `text.<prefiks>tile_settings`, rader/kolonner 0-indeksert).
+
 Tessera endrer en skjerm og sender den ut umiddelbart når disse HA-hendelsene fyres
 (`POST /api/events/<hendelse>`):
 
