@@ -59,9 +59,6 @@ button.more{background:none;border:0;color:var(--accent);cursor:pointer;padding:
 .err{color:#e0af68;font-size:11px;margin:2px 0}
 .papers{margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
 .paper{margin-top:4px}
-.xtra{margin-top:6px}
-.xtra .more{display:block}
-.xp:empty{display:none}
 .paper h3{font-size:12px;margin:0;font-weight:600;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .paper h3 a{color:var(--accent)}
 .paper ul{padding-left:16px}
@@ -101,7 +98,7 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
     <label title="Kort sammendrag under overskriften, der kilden har det (ikke for Google News-toppsaker)"><input type="checkbox" id="optIng"> ingress</label>
     <label><input type="checkbox" id="optOrig"> vis originaltekst</label>
     <label>saker per avis <select id="optPP"><option>2</option><option>3</option><option>5</option><option>10</option></select></label>
-    <label title="Hvor mange kilder som vises når du åpner «➕ flere kilder» (tilfeldig utvalg, nytt for hver sidevisning)">ekstrakilder per land <select id="optXN"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="0">alle</option></select></label>
+    <label title="Hvor mange kilder som vises i hver boks (tallet står i boksens overskrift). Landets faste aviser først, så tilfeldige ekstrakilder. Kilder uten saker og kilder med skjult ståsted telles ikke.">kilder per land <select id="optXN"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="0">alle</option></select></label>
     <label><input type="checkbox" id="optShut"> lukk alle land</label>
   </div>
 </header>
@@ -147,7 +144,7 @@ function applyPrefs(){
 document.getElementById("chips").innerHTML = LEANS.map(l => `<span class="chip l-${cls(l)}" data-l="${l}">${l}</span>`).join("");
 document.getElementById("chips").onclick = e => {
   const l = e.target.dataset?.l; if (!l) return;
-  hidden.has(l) ? hidden.delete(l) : hidden.add(l); store("hidden", [...hidden]); applyPrefs(); relayout();
+  hidden.has(l) ? hidden.delete(l) : hidden.add(l); store("hidden", [...hidden]); applyPrefs(); renderAllSources(); relayout();
 };
 document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf" || v === "r-norden") [...RND.keys()].forEach(k => (k.startsWith("all|") || k.startsWith("tp|")) && RND.delete(k)); [...RND.keys()].forEach(k => (k.startsWith("nt|") || k.startsWith("top|")) && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
 document.getElementById("optWrap").onchange = e => { store("wrap", e.target.checked); applyPrefs(); relayout(); };
@@ -156,7 +153,7 @@ const zoomBy = d => { store("zoom", Math.round(Math.min(2.2, Math.max(0.7, (stor
 document.getElementById("zm").onclick = () => zoomBy(-0.1);
 document.getElementById("zp").onclick = () => zoomBy(0.1);
 document.getElementById("optIng").onchange = e => { store("ing", e.target.checked); applyPrefs(); relayout(); };
-document.getElementById("optXN").onchange = e => { store("xn", +e.target.value); xRefresh(); };
+document.getElementById("optXN").onchange = e => { store("xn", +e.target.value); renderAllSources(); relayout(); };
 document.getElementById("optPP").onchange = e => { store("pp", +e.target.value); applyPrefs(); relayout(); };
 document.getElementById("optShut").onchange = e => {
   document.querySelectorAll("section").forEach(s => {
@@ -193,9 +190,8 @@ function goTo(code){
 }
 const li = (it, extraCls, showSource) => `
   <li class="${extraCls}"><span class="t">${esc(ago(it.published))}</span><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" title="${esc(it.title)}${it.ingress ? "\n\n" + esc(it.ingress) : ""}${it.original ? "\n\n" + esc(it.original) : ""}${showSource && it.source ? "\n— " + esc(it.source) : ""}">${esc(it.title)}</a>${showSource && it.source ? `<span class="m"> · ${esc(it.source)}</span>` : ""}${it.original ? `<span class="orig">${esc(it.original)}</span>` : ""}${it.ingress ? `<span class="ing">${esc(it.ingress)}</span>` : ""}</li>`;
-function papersHtml(code, list, max){
-  const l = (list || []).slice().sort((a, b) => rk(code + "|" + a.name) - rk(code + "|" + b.name));
-  return (max ? l.slice(0, max) : l).map(p => `
+function papersHtml(l){
+  return l.map(p => `
       <div class="paper l-${cls(p.lean)}"><h3><a href="${esc(p.home)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a>
         <span class="lean l-${cls(p.lean)}">${esc(p.lean || "ukjent")}</span>
         ${p.via === "side" ? `<span class="via" title="Lenkeside uten RSS; overskriftene er lest rett fra kildens forside (uten tidspunkt)">fra forsiden</span>` : ""}
@@ -203,33 +199,30 @@ function papersHtml(code, list, max){
         ${p.items.length ? `<ul>${p.items.map((it, i) => li(it, "", false)).join("")}</ul>` : ""}
         ${p.error ? `<p class="err">⚠ ${esc(p.error)}</p>` : ""}</div>`).join("");
 }
-// ➕ Flere kilder: ekstrakildene ligger i egen fil (extra.json, hentes én gang i døgnet) og lastes først når en boks åpnes
-let EXTRA = null;
-const xopen = new Set(store("xopen") || []);
-const xMax = () => +(store("xn") || 0);  // 0 = alle
-const xLabel = (open, n) => `${open ? "➖ Skjul" : "➕"} flere kilder (${xMax() && xMax() < n ? xMax() + " av " + n : n})`;
-function xRefresh(){
-  document.querySelectorAll(".xtra .more").forEach(b => b.textContent = xLabel(xopen.has(b.dataset.c), +b.dataset.n));
-  xopen.forEach(code => showExtra(code));
-}
+// Kilder per land: faste aviser (data.json) + ekstrakilder (extra.json, lastes i bakgrunnen).
+// Boksen viser de N første (valget «kilder per land»); overskriften viser hvor mange som faktisk vises.
+let EXTRA = null, XTRA = {};
+const MAIN = {};
+const xMax = () => store("xn") == null ? 10 : +store("xn");  // 0 = alle
 const getExtra = () => EXTRA || (EXTRA = fetch("extra.json?" + Date.now()).then(r => r.ok ? r.json() : {countries: {}}).catch(() => ({countries: {}})));
-async function showExtra(code){
-  const box = document.getElementById("xp-" + code); if (!box) return;
-  const d = await getExtra();
-  const list = (d.countries || {})[code] || [];
-  box.innerHTML = list.length ? papersHtml(code, list, xMax()) : `<p class="err">Ekstrakildene er ikke hentet ennå – de hentes i løpet av det første døgnet.</p>`;
-  box.previousElementSibling.textContent = xLabel(true, +box.previousElementSibling.dataset.n);
-  relayout();
+function sourcesFor(code){
+  const v = store("view") || "alle", mix = code === "no" && (v === "tilf" || v === "r-norden");  // Norge stokkes ved hvert klikk på Skandinavia/Tilfeldig
+  const ok = p => (p.items || []).length && !hidden.has(p.lean);
+  const ord = pre => (a, b) => rk(pre + a.name) - rk(pre + b.name);
+  const main = (MAIN[code] || []).filter(ok).sort(ord(mix ? "tp|" : code + "|"));
+  const names = new Set(main.map(p => p.name));
+  const xtra = (XTRA[code] || []).filter(p => ok(p) && !names.has(p.name)).sort(ord(mix ? "tp|x|" : code + "|x|"));
+  return main.concat(xtra);
 }
-function toggleExtra(code){
-  const box = document.getElementById("xp-" + code); if (!box) return;
-  if (xopen.has(code)) {
-    xopen.delete(code); box.innerHTML = "";
-    box.previousElementSibling.textContent = xLabel(false, +box.previousElementSibling.dataset.n);
-    relayout();
-  } else { xopen.add(code); showExtra(code); }
-  store("xopen", [...xopen]);
+function renderSources(code){
+  const s = document.getElementById(code); if (!s) return;
+  const all = sourcesFor(code), n = xMax(), show = n ? all.slice(0, n) : all;
+  const box = s.querySelector(":scope > .papers");
+  box.innerHTML = papersHtml(show);
+  box.style.display = show.length ? "" : "none";
+  s.querySelector("h2 .cnt").textContent = show.length < all.length ? `${show.length} av ${all.length} kilder` : `${all.length} kilder`;
 }
+const renderAllSources = () => Object.keys(MAIN).forEach(renderSources);
 async function load(){
   let d;
   try {
@@ -245,31 +238,25 @@ async function load(){
   lastCols = 0;
   document.getElementById("main").innerHTML = d.countries.map(c => {
     const items = c.items.map((it, i) => li(it, i >= SHOW ? "extra" : "", true)).join("");
-    const papers = papersHtml(c.code, c.papers);
+    MAIN[c.code] = c.papers || [];
     const from = TRANSLATED_FROM[c.lang];
     return `<section data-i="${d.countries.indexOf(c)}" id="${esc(c.code)}" data-tier="${c.tier || 1}" ${c.region ? `data-region="${esc(c.region)}"` : ""} ${c.tier === 2 && !c.region ? "data-defshut=1" : ""} class="${regCls(c)} ${WONLY.includes(c.code) ? "wonly" : ""} ${c.region === "usa" ? "regonly" : ""} k-${c.kind === "tema" ? "tema" : "land"} ${open.has(c.code) ? "open" : ""} ${isShut(c) ? "shut" : ""}">
-      <h2 onclick="toggleShut('${esc(c.code)}')"><span>${esc(c.flag)} ${esc(c.name)}</span><small>${from ? "oversatt fra " + from + (c.region === "norden" ? "" : " til engelsk") + " · " : ""}${(c.papers||[]).length} ${c.kind === "tema" ? "kilder" : "aviser"}</small></h2>
+      <h2 onclick="toggleShut('${esc(c.code)}')"><span>${esc(c.flag)} ${esc(c.name)}</span><small>${from ? "oversatt fra " + from + (c.region === "norden" ? "" : " til engelsk") + " · " : ""}<span class="cnt"></span></small></h2>
       ${c.items.length ? `<ol>${items}</ol>` : ""}
       ${c.error ? `<p class="err">⚠ ${esc(c.error)}</p>` : ""}
       ${c.items.length > SHOW ? `<button class="more" onclick="toggleMore('${esc(c.code)}', this)">${open.has(c.code) ? "færre" : "flere toppsaker"}</button>` : ""}
-      ${papers ? `<div class="papers">${papers}</div>` : ""}
-      ${c.extra_n ? `<div class="xtra"><button class="more" data-c="${esc(c.code)}" data-n="${c.extra_n}" onclick="toggleExtra('${esc(c.code)}')">${xLabel(xopen.has(c.code), c.extra_n)}</button><div class="papers xp" id="xp-${esc(c.code)}"></div></div>` : ""}
+      <div class="papers"></div>
     </section>`;
   }).join("");
   applyPrefs();
+  renderAllSources();
   layout();
   EXTRA = null;
-  xopen.forEach(code => showExtra(code));
+  getExtra().then(d => { XTRA = d.countries || {}; renderAllSources(); relayout(); });
   // hopp til #kode i adressen én gang, og fjern den etterpå – ellers åpnes den boksen igjen ved hver innlasting
   if (location.hash) { goTo(decodeURIComponent(location.hash.slice(1))); history.replaceState(null, "", location.pathname + location.search); }
 }
 // kildene i én boks i ny tilfeldig rekkefølge (på = stokk, av = tilbake til vanlig rekkefølge)
-function shufflePapers(code, on){
-  const box = document.querySelector("#" + code + " > .papers"); if (!box) return;
-  const ps = [...box.children]; ps.forEach((p, i) => p.dataset.o ??= i);
-  ps.sort((a, b) => on ? rk("tp|" + a.dataset.o) - rk("tp|" + b.dataset.o) : a.dataset.o - b.dataset.o);
-  box.append(...ps);
-}
 // BNP i milliarder USD (omtrentlig, IMF/BEA 2024). «gb» er Storbritannia + Irland, «de» Tyskland + Østerrike.
 // «me» (Midtøsten-oversikten) er ikke et land og regnes som et lite land.
 const GDP = {us:29200, cn:18700, de:5180, gb:4150, jp:4100, in:3900, fr:3160, it:2370, ca:2240, br:2170, ru:2160, kr:1870, mx:1850, au:1800,
@@ -295,14 +282,14 @@ function arrange(secs){
   const isLand = s => s.classList.contains("k-land"), isTema = s => s.classList.contains("k-tema");
   const r = pre => (a, b) => rk(pre + a.id) - rk(pre + b.id);
   secs.forEach(s => s.classList.remove("pick", "tsel"));
-  shufflePapers("no", v === "tilf" || reg === "norden");
+  renderSources("no");
   // 🎲 Tilfeldig: 8 tilfeldige land (ikke delstater), nye ved hvert klikk, sortert som de andre fanene
   if (v === "tilf") secs.filter(s => isLand(s) && !s.id.startsWith("us-") && !s.classList.contains("wonly")).sort(r("all|")).slice(0, 8).forEach(s => s.classList.add("tsel"));
   const shown = secs.filter(vis), hidden = secs.filter(s => !vis(s));
   if (v === "tema") return shown.sort(r("sec|")).concat(hidden);
   const g = s => GDP[s.id] ?? 0;
   const lands = shown.filter(isLand).sort((a, b) => g(b) - g(a));
-  const no = reg === "norden" ? null : lands.find(s => s.id === "no");  // Skandinavia: samme regel som ellers (Norge er blant de største og blandes i øverste halvdel)
+  const no = lands.find(s => s.id === "no");
   const temaPool = (v === "land" ? [] : reg || v === "tilf" ? secs.filter(isTema) : shown.filter(isTema))
     .concat(secs.filter(s => s.classList.contains("wonly") && (!reg || (s.classList.contains("reg-" + reg) && s.dataset.region !== reg))));
   const total = shown.length + (reg || v === "tilf" ? 2 : 0);              // i regionfanene kan wildcard-temaene komme i tillegg
