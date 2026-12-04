@@ -12,7 +12,7 @@ OPEN = {"ny", "godkjent", "kjorer"}
 # Antall samtidige workers per lane (standard 1). Ressurslåsene (f.eks. ct:130) hindrer at
 # to oppgaver rører samme CT samtidig. Må stemme med SLOTS i hermes_ko.py og med antall
 # hermes-ko-<lane>[-N].timer på CT130.
-SLOTS = {"infra": 3}
+SLOTS = {"infra": 3, "diagnostics": 3}
 COLS = ("id,title,task,check_cmd,approval,lane,resources,status,phase,worker_id,lock_id,"
         "summary,feedback,created_at,updated_at,started_at")
 
@@ -179,6 +179,18 @@ def handle(p):
       db.execute("COMMIT"); db.close()
 
 class API(BaseHTTPRequestHandler):
+  def do_GET(self):
+    if self.path != "/queue-status": self.send_error(404); return
+    db=connect(); db.row_factory=sqlite3.Row
+    rows=db.execute("SELECT id,lane,status,created_at,started_at,updated_at FROM tasks ORDER BY CAST(SUBSTR(id,2) AS INT)").fetchall()
+    now=time.time(); out={"ok":True,"updated_at":now,"lanes":{},"tasks":[]}
+    for lane in LANES:
+      cap=SLOTS.get(lane,1); active=sum(1 for r in rows if r["lane"]==lane and r["status"]=="kjorer")
+      out["lanes"][lane]={"capacity":cap,"available":max(0,cap-active)}
+    for r in rows:
+      started=r["started_at"]
+      out["tasks"].append({"id":r["id"],"lane":r["lane"],"status":r["status"],"wait_seconds":max(0,(started or now)-r["created_at"]) if r["status"]!="ny" else max(0,now-r["created_at"]),"run_seconds":max(0,(r["updated_at"] or now)-(started or r["updated_at"] or now)) if started else None,"updated_at":r["updated_at"]})
+    db.close(); raw=json.dumps(out,separators=(",",":"),ensure_ascii=False).encode(); self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Cache-Control","no-store"); self.send_header("Access-Control-Allow-Origin","*"); self.send_header("Content-Length",str(len(raw))); self.end_headers(); self.wfile.write(raw)
   def do_POST(self):
     if self.path!="/queue" or self.headers.get("X-Ko-Token")!=token(): self.send_error(403); return
     try:

@@ -1,7 +1,7 @@
 # Hermes-kø (`hermes-ko`)
 
-Hermes-kø har seks lanes (se under). `infra` har **tre samtidige plasser** fra 17. nov 2026,
-de andre én. Maksimalt én worker per delt ressurs: to oppgaver med samme `ct:<id>` kjører
+Hermes-kø har seks lanes (se under). `infra` og `diagnostics` har **tre samtidige plasser**,
+de andre én. Diagnostics er fortsatt skrivebeskyttet. Maksimalt én worker per delt ressurs: to oppgaver med samme `ct:<id>` kjører
 aldri samtidig, mens oppgaver på ulike CT-er går parallelt. Køstatus ligger i SQLite på
 CT130 (`hermes-ko-store.service`), ikke i n8n.
 

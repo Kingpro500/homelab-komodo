@@ -57,7 +57,7 @@ ACTIVE = {"worker_id": "", "lock_id": ""}
 LANES = ("infra", "general", "diagnostics", "file-read", "network-map-read", "inventory")
 READ_ONLY_LANES = ("diagnostics", "file-read", "network-map-read", "inventory")
 # Samtidige workers per lane. Må stemme med SLOTS i hermes_ko_store.py og antall timere.
-SLOTS = {"infra": 3}
+SLOTS = {"infra": 3, "diagnostics": 3}
 
 REGLER = """FASTE REGLER (gjelder alltid):
 - Les AGENTS.md øverst i ~/homelab-komodo før du gjør noe. Start med `git switch main && git pull --ff-only`.
