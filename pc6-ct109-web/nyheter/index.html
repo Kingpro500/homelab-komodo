@@ -19,9 +19,20 @@ nav a{font-size:12px;background:var(--card);border:1px solid var(--line);border-
 nav a:hover{border-color:var(--accent)}
 nav a.tema{border-style:dashed}
 /* regioner: hver region har sin fane. Alle land vises også under Alle/Land; bare USA-delstatene (regonly) står kun i sin fane og i Tilfeldig */
-body:not(.vr-amerika) #us:not(.pick),body:not(.vr-europa) #gb:not(.pick),body:not(.vr-midtosten) #il:not(.pick),body:not(.vr):not(.v-tilf) .regonly,body.v-tilf nav .regonly,body.vr section:not(.reg):not(.pick),body.v-tilf section:not(.tsel):not(.pick),body.vr nav a:not(.reg),body.vr nav select,
-body.vr-norden .reg:not(.reg-norden),body.vr-usa .reg:not(.reg-usa),body.vr-europa .reg:not(.reg-europa),body.vr-amerika .reg:not(.reg-amerika),
-body.vr-asia .reg:not(.reg-asia),body.vr-afrika .reg:not(.reg-afrika),body.vr-midtosten .reg:not(.reg-midtosten){display:none}
+body:not(.vr-amerika) #us:not(.pick):not(.fsel),body:not(.vr-europa) #gb:not(.pick):not(.fsel),body:not(.vr-midtosten) #il:not(.pick):not(.fsel),body:not(.vr):not(.v-tilf):not(.v-fav) .regonly:not(.pick),body.v-fav section:not(.fsel):not(.pick),body.v-tilf nav .regonly,body.vr section:not(.reg):not(.pick),body.v-tilf section:not(.tsel):not(.pick),body.vr nav a:not(.reg),body.vr nav select,
+body.vr-norden .reg:not(.reg-norden):not(.pick),body.vr-usa .reg:not(.reg-usa):not(.pick),body.vr-europa .reg:not(.reg-europa):not(.pick),body.vr-amerika .reg:not(.reg-amerika):not(.pick),
+body.vr-asia .reg:not(.reg-asia):not(.pick),body.vr-afrika .reg:not(.reg-afrika):not(.pick),body.vr-midtosten .reg:not(.reg-midtosten):not(.pick){display:none}
+/* ★ favoritter og 🎲 wildcard-grupper (lagres i nettleseren) */
+.fv{display:inline-flex;gap:4px;align-items:center;margin-left:6px;vertical-align:middle}
+.star{background:none;border:0;padding:0 2px;cursor:pointer;font-size:14px;line-height:1;color:var(--dim)}
+.star.on{color:#e0af68}
+.grp{font-size:10.5px;background:var(--bg);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:0 4px;cursor:pointer}
+.grp.on{color:var(--accent);border-color:var(--accent)}
+#favbar{display:none;margin-top:5px;font-size:12px;color:var(--dim)}
+body.v-fav #favbar{display:block}
+#favbar input{width:90px;font-size:11px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:1px 4px;margin-left:3px}
+#favbar select,#optWS{font-size:12px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:4px}
+#favempty{color:#e0af68;margin-left:10px}
 nav select{font-size:12px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:999px;padding:1px 6px}
 .zb{cursor:pointer;font:600 12px system-ui;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 8px;margin-right:4px}
 .zb:hover{border-color:var(--accent)}
@@ -87,9 +98,9 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
 <body>
 <header>
   <div class="row">
-    <h1>📰 News</h1><a class="ver" href="endringer.html" title="Changelog for the news page">version <b>1.006</b></a>
+    <h1>📰 News</h1><a class="ver" href="endringer.html" title="Changelog for the news page">version <b>1.007</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><button class="zb" id="zp" title="Larger text">A+</button>
-    <span class="tabs" id="tabs"><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b><b data-v="r-norden">🇳🇴 Scandinavia</b><b data-v="r-europa">🇪🇺 Europe</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="tilf" title="8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲 Random</b></span>
+    <span class="tabs" id="tabs"><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b><b data-v="r-norden">🇳🇴 Scandinavia</b><b data-v="r-europa">🇪🇺 Europe</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="tilf" title="8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲 Random</b><b data-v="fav" title="Your favourites or one of your wildcard groups – choose below">★ Favourites</b></span>
   </div>
   <div class="ctl">
     <span id="meta">Loading …</span> · <a class="meta" href="/">← Network map</a>
@@ -99,8 +110,12 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
     <label><input type="checkbox" id="optOrig"> show original text</label>
     <label>stories per source <select id="optPP"><option>2</option><option>3</option><option>5</option><option>10</option></select></label>
     <label title="How many sources each box shows (the number is in the box heading). The country's main newspapers first, then random additional sources. Sources without stories and sources with a hidden leaning are not counted.">sources per country <select id="optXN"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="0">all</option></select></label>
+    <label title="Where the wildcards in every tab are drawn from: all topics and smaller countries, or one of your groups (🎲 in each box heading)">wildcards from <select id="optWS"></select></label>
     <label><input type="checkbox" id="optShut"> collapse all</label>
   </div>
+  <div id="favbar">Show <select id="optFS"></select>
+    <span style="margin-left:10px">Group names:</span><span id="gnames"></span>
+    <span id="favempty"></span></div>
 </header>
 <main id="main"></main>
 <script>
@@ -124,6 +139,39 @@ function ago(iso){
 const open = new Set(store("open") || []);
 const shut = new Set(store("shut") || []);
 const unshut = new Set(store("unshut") || []);  // mindre land er lukket som standard; disse har du åpnet
+// ★ favoritter og 🎲 wildcard-grupper 1–5: alt lagres i nettleseren (localStorage)
+const favSet = () => new Set(store("fav") || []);
+const grpMap = () => store("grp") || {};
+const gName = n => (store("gname") || {})[n] || "Group " + n;
+const members = src => src === "fav" ? favSet() : new Set(Object.entries(grpMap()).filter(([, g]) => "g" + g === src).map(([c]) => c));
+function grpOptions(code){
+  const g = grpMap()[code] || "";
+  return `<option value="">🎲 –</option>` + [1, 2, 3, 4, 5].map(n => `<option value="${n}"${+g === n ? " selected" : ""}>🎲 ${esc(gName(n))}</option>`).join("");
+}
+function favControls(code){
+  const on = favSet().has(code), g = grpMap()[code];
+  return `<span class="fv" onclick="event.stopPropagation()"><button class="star${on ? " on" : ""}" title="${on ? "Remove from" : "Add to"} favourites" onclick="toggleFav('${esc(code)}', this)">${on ? "★" : "☆"}</button><select class="grp${g ? " on" : ""}" title="Wildcard group" onchange="setGroup('${esc(code)}', this)">${grpOptions(code)}</select></span>`;
+}
+function refreshGroupUI(){
+  const fav = favSet(), gm = grpMap(), cnt = n => Object.values(gm).filter(g => +g === n).length;
+  const ws = store("wsrc") || "all", fs = store("favsrc") || "fav";
+  document.getElementById("optWS").innerHTML = `<option value="all">all topics and smaller countries</option>` + [1, 2, 3, 4, 5].map(n => `<option value="${n}"${ws == n ? " selected" : ""}>🎲 ${esc(gName(n))} (${cnt(n)})</option>`).join("");
+  document.getElementById("optFS").innerHTML = `<option value="fav"${fs === "fav" ? " selected" : ""}>★ favourites (${fav.size})</option>` + [1, 2, 3, 4, 5].map(n => `<option value="g${n}"${fs === "g" + n ? " selected" : ""}>🎲 ${esc(gName(n))} (${cnt(n)})</option>`).join("");
+  document.querySelectorAll("select.grp").forEach(sel => { const c = sel.closest("section").id; sel.innerHTML = grpOptions(c); sel.classList.toggle("on", !!gm[c]); });
+  const m = members(fs);
+  document.getElementById("favempty").textContent = m.size ? "" : fs === "fav" ? "No favourites yet – click ☆ in a box heading." : "This group is empty – pick 🎲 " + gName(+fs.slice(1)) + " in a box heading.";
+}
+function toggleFav(code, btn){
+  const f = favSet(); f.has(code) ? f.delete(code) : f.add(code); store("fav", [...f]);
+  const on = f.has(code); btn.classList.toggle("on", on); btn.textContent = on ? "★" : "☆"; btn.title = (on ? "Remove from" : "Add to") + " favourites";
+  refreshGroupUI();
+  if ((store("view") || "alle") === "fav") relayout();
+}
+function setGroup(code, sel){
+  const gm = grpMap(); sel.value ? gm[code] = +sel.value : delete gm[code]; store("grp", gm);
+  [...RND.keys()].forEach(k => k.startsWith("nt|") && RND.delete(k));
+  refreshGroupUI(); relayout();
+}
 const WONLY = ["us", "gb", "il"];  // USA, Storbritannia og Israel vises bare som wildcard, unntatt i egen region (Amerika, Europa, Midtøsten)
 const regCls = c => c.region ? " reg " + [c.region, ...(c.also || [])].map(r => "reg-" + r).join(" ") : "";  // USA, UK og Israel står i flere faner
 // avisene i hver boks i tilfeldig rekkefølge, ny for hver sidevisning (fast mens siden er åpen)
@@ -156,6 +204,10 @@ const zoomBy = d => { store("zoom", Math.round(Math.min(2.2, Math.max(0.7, (stor
 document.getElementById("zm").onclick = () => zoomBy(-0.1);
 document.getElementById("zp").onclick = () => zoomBy(0.1);
 document.getElementById("optIng").onchange = e => { store("ing", e.target.checked); applyPrefs(); relayout(); };
+document.getElementById("optWS").onchange = e => { store("wsrc", e.target.value); [...RND.keys()].forEach(k => k.startsWith("nt|") && RND.delete(k)); relayout(); };
+document.getElementById("optFS").onchange = e => { store("favsrc", e.target.value); [...RND.keys()].forEach(k => (k.startsWith("nt|") || k.startsWith("top|")) && RND.delete(k)); refreshGroupUI(); relayout(); };
+document.getElementById("gnames").innerHTML = [1, 2, 3, 4, 5].map(n => `<input data-n="${n}" placeholder="Group ${n}" maxlength="24">`).join("");
+document.querySelectorAll("#gnames input").forEach(i => { i.value = (store("gname") || {})[i.dataset.n] || ""; i.onchange = () => { const g = store("gname") || {}; i.value.trim() ? g[i.dataset.n] = i.value.trim() : delete g[i.dataset.n]; store("gname", g); refreshGroupUI(); }; });
 document.getElementById("optXN").onchange = e => { store("xn", +e.target.value); renderAllSources(); relayout(); };
 document.getElementById("optPP").onchange = e => { store("pp", +e.target.value); applyPrefs(); relayout(); };
 document.getElementById("optShut").onchange = e => {
@@ -185,7 +237,7 @@ function goTo(code){
   const s = document.getElementById(code); if (!s) return;
   const v = store("view") || "alle", r = s.dataset.region, only = s.classList.contains("regonly");
   const tema = s.classList.contains("k-tema");
-  const visible = v === "tilf" || (v.startsWith("r-") ? s.classList.contains("reg-" + v.slice(2)) : !only && !(v === "land" && tema) && !(v === "tema" && !tema));
+  const visible = v === "tilf" || (v === "fav" ? s.classList.contains("fsel") || s.classList.contains("pick") : v.startsWith("r-") ? s.classList.contains("reg-" + v.slice(2)) : !only && !(v === "land" && tema) && !(v === "tema" && !tema));
   if (!visible) { store("view", r && (only || v.startsWith("r-")) ? "r-" + r : "alle"); applyPrefs(); relayout(); }
   if (s.classList.contains("wonly")) s.classList.add("pick");
   if (s.classList.contains("shut")) toggleShut(code);
@@ -244,7 +296,7 @@ async function load(){
     MAIN[c.code] = c.papers || [];
     const from = TRANSLATED_FROM[c.lang];
     return `<section data-i="${d.countries.indexOf(c)}" id="${esc(c.code)}" data-tier="${c.tier || 1}" ${c.region ? `data-region="${esc(c.region)}"` : ""} ${c.tier === 2 && !c.region ? "data-defshut=1" : ""} class="${regCls(c)} ${WONLY.includes(c.code) ? "wonly" : ""} ${c.region === "usa" ? "regonly" : ""} k-${c.kind === "tema" ? "tema" : "land"} ${open.has(c.code) ? "open" : ""} ${isShut(c) ? "shut" : ""}">
-      <h2 onclick="toggleShut('${esc(c.code)}')"><span>${esc(c.flag)} ${esc(c.name)}</span><small>${from ? "translated from " + from + (c.region === "norden" ? " to Norwegian" : "") + " · " : ""}<span class="cnt"></span></small></h2>
+      <h2 onclick="toggleShut('${esc(c.code)}')"><span>${esc(c.flag)} ${esc(c.name)}${favControls(c.code)}</span><small>${from ? "translated from " + from + (c.region === "norden" ? " to Norwegian" : "") + " · " : ""}<span class="cnt"></span></small></h2>
       ${c.items.length ? `<ol>${items}</ol>` : ""}
       ${c.error ? `<p class="err">⚠ ${esc(c.error)}</p>` : ""}
       ${c.items.length > SHOW ? `<button class="more" onclick="toggleMore('${esc(c.code)}', this)">${open.has(c.code) ? "fewer" : "more top stories"}</button>` : ""}
@@ -252,6 +304,7 @@ async function load(){
     </section>`;
   }).join("");
   applyPrefs();
+  refreshGroupUI();
   renderAllSources();
   layout();
   EXTRA = null;
@@ -284,7 +337,8 @@ function arrange(secs){
   const v = store("view") || "alle", reg = v.startsWith("r-") ? v.slice(2) : null;
   const isLand = s => s.classList.contains("k-land"), isTema = s => s.classList.contains("k-tema");
   const r = pre => (a, b) => rk(pre + a.id) - rk(pre + b.id);
-  secs.forEach(s => s.classList.remove("pick", "tsel"));
+  secs.forEach(s => s.classList.remove("pick", "tsel", "fsel"));
+  if (v === "fav") { const m = members(store("favsrc") || "fav"); secs.filter(s => m.has(s.id)).forEach(s => s.classList.add("fsel")); }
   renderSources("no");
   // 🎲 Tilfeldig: 8 tilfeldige land (ikke delstater), nye ved hvert klikk, sortert som de andre fanene
   if (v === "tilf") secs.filter(s => isLand(s) && !s.id.startsWith("us-") && !s.classList.contains("wonly")).sort(r("all|")).slice(0, 8).forEach(s => s.classList.add("tsel"));
@@ -294,13 +348,22 @@ function arrange(secs){
   const lands = shown.filter(isLand).sort((a, b) => g(b) - g(a));
   const no = lands.find(s => s.id === "no");
   const temaPool = (v === "land" ? [] : reg || v === "tilf" ? secs.filter(isTema) : shown.filter(isTema))
-    .concat(secs.filter(s => s.classList.contains("wonly") && (!reg || (s.classList.contains("reg-" + reg) && s.dataset.region !== reg))));
+    .concat(v === "fav" ? [] : secs.filter(s => s.classList.contains("wonly") && (!reg || (s.classList.contains("reg-" + reg) && s.dataset.region !== reg))));
   const nWild = reg === "norden" ? 1 : 2;  // Skandinavia: ett wildcard, ellers to
   const total = shown.length + (reg || v === "tilf" ? nWild : 0);              // i regionfanene kan wildcard-temaene komme i tillegg
   const nBig = Math.max(0, Math.ceil(total / 2) - nWild - (no ? 1 : 0));
   let bigs = lands.filter(s => s !== no).slice(0, nBig);
   const small = lands.filter(s => s !== no && !bigs.includes(s));
-  const wild = temaPool.concat(reg === "norden" ? [] : small).sort(r("nt|")).slice(0, nWild);  // Skandinavia: wildcard bare tema eller USA/Storbritannia/Israel
+  // wildcards: fra alle temaer/mindre land, eller fra gruppen som er valgt under «wildcards from» (tom gruppe = alle)
+  const ws = store("wsrc") || "all";
+  let pool = temaPool.concat(reg === "norden" ? [] : small);
+  if (ws !== "all") {
+    const g = members("g" + ws);
+    const gp = secs.filter(s => g.has(s.id) && s !== no && !bigs.includes(s) && !(v === "land" && isTema(s)));
+    if (gp.length) pool = gp;
+  }
+  pool = [...new Set(pool)].filter(s => s !== no && !bigs.includes(s));
+  const wild = v === "fav" && !shown.length ? [] : pool.sort(r("nt|")).slice(0, nWild);  // Skandinavia: wildcard bare tema eller USA/Storbritannia/Israel
   wild.forEach(s => s.classList.add("pick"));
   // er en wildcard et land som allerede vises, blir siden ikke lengre – da trengs ett stort land mindre i toppen
   const extra = wild.filter(s => !shown.includes(s)).length;
