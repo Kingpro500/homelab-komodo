@@ -49,6 +49,9 @@ body.v-land section.k-tema,body.v-tema section.k-land,body.v-land nav a.tema,bod
 .ctl label{cursor:pointer;margin-left:10px}
 main{display:flex;gap:10px;align-items:flex-start;padding:10px 12px 30px}
 .col{flex:1 1 0;min-width:0}
+#jump{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:8px}
+#jump button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(36,50,74,.92);color:var(--text);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45);padding:0}
+body.attop #jtop{visibility:hidden}
 section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px 8px;margin:0 0 10px;scroll-margin-top:90px}
 h2{font-size:14px;margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline;cursor:pointer}
 h2 small{color:var(--dim);font-weight:400;font-size:11px}
@@ -90,6 +93,7 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
    Den scroller bort, og fanene og landknappene ligger på én rad som sveipes sidelengs. */
 @media (max-width:760px){
   header{position:static}
+  #jump{bottom:calc(84px + env(safe-area-inset-bottom))}
   .tabs,#nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;max-width:100%;scrollbar-width:none}
   .tabs::-webkit-scrollbar,#nav::-webkit-scrollbar{display:none}
   #nav a,#nav select{flex:0 0 auto}
@@ -149,6 +153,7 @@ body.cfg #cfg{border-color:var(--accent)}
     <span id="favempty"></span></div>
 </header>
 <div id="qnone">No country or topic matches.</div><main id="main"></main>
+<nav id="jump"><button id="jtop" title="Back to the top">⬆</button><button id="jnext" title="Next country or topic">⬇</button></nav>
 <script>
 const SHOW = 5;
 const LEANS = ["ytre venstre","venstre","sentrum","høyre","ytre høyre","allmenn","statlig","opposisjon"];
@@ -253,7 +258,7 @@ function applyQuery(){
 function applyPrefs(){
   document.body.style.zoom = store("zoom") || (innerWidth < 760 ? 1 : 1.2);
   const view = store("view") || "alle";
-  document.body.className = [document.body.classList.contains("cfg") ? "cfg" : "", document.body.classList.contains("q") ? "q" : "", document.body.classList.contains("qopen") ? "qopen" : "",  "v-" + view, view.startsWith("r-") ? "vr vr-" + view.slice(2) : "", store("orig") ? "showorig" : "", store("ing") ? "ingress" : "", store("wrap") ? "wrap" : "", "pp" + (store("pp") || (store("three") ? 3 : 2)), ...[...hidden].map(l => "hide-" + cls(l))].join(" ");
+  document.body.className = [document.body.classList.contains("cfg") ? "cfg" : "", document.body.classList.contains("q") ? "q" : "", document.body.classList.contains("qopen") ? "qopen" : "", scrollY < 200 ? "attop" : "",  "v-" + view, view.startsWith("r-") ? "vr vr-" + view.slice(2) : "", store("orig") ? "showorig" : "", store("ing") ? "ingress" : "", store("wrap") ? "wrap" : "", "pp" + (store("pp") || (store("three") ? 3 : 2)), ...[...hidden].map(l => "hide-" + cls(l))].join(" ");
   document.getElementById("optOrig").checked = !!store("orig");
   document.getElementById("optIng").checked = !!store("ing");
   document.getElementById("optWrap").checked = !!store("wrap");
@@ -489,6 +494,17 @@ function layout(force){
 }
 window.addEventListener("resize", () => layout());
 const relayout = () => layout(true);
+// ⬇ neste land/tema (boksen som starter nærmest under toppen av skjermen), ⬆ til toppen
+document.getElementById("jnext").onclick = () => {
+  const h = document.querySelector("header"), hdr = getComputedStyle(h).position === "sticky" ? h.offsetHeight : 0;
+  const all = [...document.querySelectorAll("main section")].filter(s => s.offsetParent).map(s => s.getBoundingClientRect().top - hdr).sort((a, b) => a - b);
+  const min = scrollY < 200 ? all[0] + 30 : 30;  // øverst på siden: hopp forbi første rad
+  const t = all.find(t => t > min);
+  if (t !== undefined) window.scrollBy({top: t - 4, behavior: "smooth"});
+};
+document.getElementById("jtop").onclick = () => window.scrollTo({top: 0, behavior: "smooth"});
+const atTop = () => document.body.classList.toggle("attop", scrollY < 200);
+window.addEventListener("scroll", atTop, {passive: true});
 applyPrefs();
 // Ny versjon av siden? Last den inn automatisk (ved retur til fanen og hvert 10. min), så gamle kopier i mobilen ikke blir hengende.
 const MY_VER = (document.querySelector(".ver b") || {}).textContent;
