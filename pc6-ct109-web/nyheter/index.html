@@ -416,8 +416,18 @@ function layout(force){
 window.addEventListener("resize", () => layout());
 const relayout = () => layout(true);
 applyPrefs();
+// Ny versjon av siden? Last den inn automatisk (ved retur til fanen og hvert 10. min), så gamle kopier i mobilen ikke blir hengende.
+const MY_VER = (document.querySelector(".ver b") || {}).textContent;
+async function checkVersion(){
+  try {
+    const t = await (await fetch("./?v=" + Date.now(), {cache: "no-store"})).text();
+    const v = (t.match(/class="ver"[^>]*>(?:versjon |version |v)<b>([\d.]+)<\/b>/) || [])[1];
+    if (v && MY_VER && v !== MY_VER) location.reload();
+  } catch(e) {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion(); });
 load();
-setInterval(load, 10 * 60 * 1000);
+setInterval(() => { checkVersion(); load(); }, 10 * 60 * 1000);
 </script>
 </body>
 </html>
