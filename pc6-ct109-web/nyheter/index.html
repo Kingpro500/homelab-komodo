@@ -26,6 +26,9 @@ body.vr-asia .reg:not(.reg-asia):not(.pick),body.vr-afrika .reg:not(.reg-afrika)
 .fv{display:inline-flex;gap:4px;align-items:center;margin-left:6px;vertical-align:middle}
 .star{background:none;border:0;padding:0 2px;cursor:pointer;font-size:14px;line-height:1;color:var(--dim)}
 .star.on{color:#e0af68}
+.swap{display:none;background:none;border:0;padding:0 2px;cursor:pointer;font-size:13px;line-height:1}
+body.v-fav .swap{display:inline-block}
+body.v-fav section.wild .swap{filter:drop-shadow(0 0 3px var(--accent))}
 .grp{font-size:10.5px;background:var(--bg);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:0 4px;cursor:pointer}
 .grp.on{color:var(--accent);border-color:var(--accent)}
 #favbar{display:none;margin-top:5px;font-size:12px;color:var(--dim)}
@@ -126,9 +129,9 @@ body.cfg #cfg{border-color:var(--accent)}
 <body>
 <header>
   <div class="row">
-    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.019</b></a>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.020</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
-    <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: your favourites or one of your wildcard groups – choose below">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
+    <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: only your favourites (or one of your groups – choose below). 🔀 in a box swaps that place for a random wildcard">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
   <div class="ctl">
     <span id="meta"></span><a class="meta" href="/">← Network map</a>
@@ -178,7 +181,7 @@ function grpOptions(code){
 }
 function favControls(code){
   const on = favSet().has(code), g = grpMap()[code];
-  return `<span class="fv" onclick="event.stopPropagation()"><button class="star${on ? " on" : ""}" title="${on ? "Remove from" : "Add to"} favourites" onclick="toggleFav('${esc(code)}', this)">${on ? "★" : "☆"}</button><select class="grp${g ? " on" : ""}" title="Wildcard group" onchange="setGroup('${esc(code)}', this)">${grpOptions(code)}</select></span>`;
+  return `<span class="fv" onclick="event.stopPropagation()"><button class="star${on ? " on" : ""}" title="${on ? "Remove from" : "Add to"} favourites" onclick="toggleFav('${esc(code)}', this)">${on ? "★" : "☆"}</button><button class="swap" title="Swap this place: a random wildcard, or back to the favourite" onclick="swapSlot('${esc(code)}')">🔀</button><select class="grp${g ? " on" : ""}" title="Wildcard group" onchange="setGroup('${esc(code)}', this)">${grpOptions(code)}</select></span>`;
 }
 function refreshGroupUI(){
   const fav = favSet(), gm = grpMap(), cnt = n => Object.values(gm).filter(g => +g === n).length;
@@ -194,6 +197,20 @@ function toggleFav(code, btn){
   const on = f.has(code); btn.classList.toggle("on", on); btn.textContent = on ? "★" : "☆"; btn.title = (on ? "Remove from" : "Add to") + " favourites";
   refreshGroupUI();
   if ((store("view") || "alle") === "fav") relayout();
+}
+// 🔀 Favoritter: hver plass kan byttes til et tilfeldig wildcard; neste klikk gir favoritten tilbake eller et nytt wildcard (50/50). Lagres i nyh-swap.
+const swaps = () => store("swap") || {};
+function swapSlot(code){
+  const m = members(store("favsrc") || "fav"), sw = swaps();
+  const k = Object.keys(sw).find(x => sw[x] === code && m.has(x)) || code;
+  if (code !== k && Math.random() < 0.5) { delete sw[k]; store("swap", sw); return relayout(); }
+  const used = new Set([...m, ...Object.entries(sw).filter(([x]) => m.has(x)).map(([, w]) => w)]);
+  const secs = [...document.querySelectorAll("main section")], ok = c => !used.has(c) && document.getElementById(c);
+  const ws = store("wsrc") || "all";
+  let cand = ws !== "all" ? [...members("g" + ws)].filter(ok) : [];
+  if (!cand.length) cand = secs.filter(s => s.classList.contains("k-tema") || (s.classList.contains("k-land") && !s.id.startsWith("us-") && !s.classList.contains("wonly") && (GDP[s.id] ?? 0) < 600)).map(s => s.id).filter(ok);
+  if (!cand.length) return;
+  sw[k] = cand[Math.floor(Math.random() * cand.length)]; store("swap", sw); relayout();
 }
 function setGroup(code, sel){
   const gm = grpMap(); sel.value ? gm[code] = +sel.value : delete gm[code]; store("grp", gm);
@@ -248,7 +265,7 @@ document.getElementById("chips").onclick = e => {
   const l = e.target.dataset?.l; if (!l) return;
   hidden.has(l) ? hidden.delete(l) : hidden.add(l); store("hidden", [...hidden]); applyPrefs(); renderAllSources(); relayout();
 };
-document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf") [...RND.keys()].forEach(k => k.startsWith("all|") && RND.delete(k)); [...RND.keys()].forEach(k => k.startsWith("tp|") && RND.delete(k)); [...RND.keys()].forEach(k => (k.startsWith("nt|") || k.startsWith("top|")) && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
+document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf") [...RND.keys()].forEach(k => k.startsWith("all|") && RND.delete(k)); [...RND.keys()].forEach(k => (k.startsWith("tp|") || k.startsWith("fv|")) && RND.delete(k)); [...RND.keys()].forEach(k => (k.startsWith("nt|") || k.startsWith("top|")) && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
 document.getElementById("optWrap").onchange = e => { store("wrap", e.target.checked); applyPrefs(); relayout(); };
 document.getElementById("optOrig").onchange = e => { store("orig", e.target.checked); applyPrefs(); relayout(); };
 const zoomBy = d => { store("zoom", Math.round(Math.min(2.2, Math.max(0.7, (store("zoom") || (innerWidth < 760 ? 1 : 1.2)) + d)) * 10) / 10); applyPrefs(); relayout(); };
@@ -396,13 +413,21 @@ function arrange(secs){
   const v = store("view") || "alle", reg = v.startsWith("r-") ? v.slice(2) : null;
   const isLand = s => s.classList.contains("k-land"), isTema = s => s.classList.contains("k-tema");
   const r = pre => (a, b) => rk(pre + a.id) - rk(pre + b.id);
-  secs.forEach(s => s.classList.remove("pick", "tsel", "fsel"));
-  if (v === "fav") { const m = members(store("favsrc") || "fav"); secs.filter(s => m.has(s.id)).forEach(s => s.classList.add("fsel")); }
+  secs.forEach(s => s.classList.remove("pick", "tsel", "fsel", "wild"));
+  const fm = v === "fav" ? members(store("favsrc") || "fav") : null, inv = {};
+  if (fm) {
+    const sw = swaps();
+    secs.filter(s => fm.has(s.id)).forEach(s => {
+      const w = sw[s.id] && !fm.has(sw[s.id]) && document.getElementById(sw[s.id]);
+      if (w && !inv[w.id]) { inv[w.id] = s.id; w.classList.add("fsel", "wild"); } else s.classList.add("fsel");
+    });
+  }
   renderSources("no");
   // 🎲 Tilfeldig: 8 tilfeldige land (ikke delstater), nye ved hvert klikk, sortert som de andre fanene
   if (v === "tilf") secs.filter(s => isLand(s) && !s.id.startsWith("us-") && !s.classList.contains("wonly")).sort(r("all|")).slice(0, 8).forEach(s => s.classList.add("tsel"));
   const shown = secs.filter(vis), hidden = secs.filter(s => !vis(s));
   if (v === "tema") return shown.sort(r("sec|")).concat(hidden);
+  if (fm) { const key = s => inv[s.id] || s.id; return shown.sort((a, b) => (key(b) === "no") - (key(a) === "no") || rk("fv|" + key(a)) - rk("fv|" + key(b))).concat(hidden); }
   const g = s => GDP[s.id] ?? 0;
   const lands = shown.filter(isLand).sort((a, b) => g(b) - g(a));
   const no = lands.find(s => s.id === "no");
