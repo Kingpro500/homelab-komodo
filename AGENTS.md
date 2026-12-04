@@ -14,6 +14,7 @@ Dette er den ene kilden. `CLAUDE.md`, `CONTRIBUTING.md` og `docs/agent-collabora
 
 1. **To steder, aldri bland dem.** Nettverkskartet og advarselsiden → **Gitea** `Kingpro500/nettverkskart`. Alt annet (kode, stacker, drift-vakt, n8n, skript, dokumentasjon) → **GitHub** `Kingpro500/homelab-komodo`. Navnet `homelab-komodo` betyr alltid GitHub.
 2. **GitHub: bare `homelab-pr "tittel"`.** Gjør endringen i klonen (CT130 `~/homelab-komodo`, pc6 `/root/claude-work/homelab-komodo`) og kjør kommandoen. Den lager gren og PR, squash-merger, sletter grenen, setter klonen på `main` og deployer berørte Komodo-stacker. Aldri rå `git push`, `gh pr`, egne grener eller worktrees. Aldri be Roger merge.
+   Endres nyhetssiden (`pc6-ct109-web/nyheter/`), setter `homelab-pr` selv neste versjon og linje i `nyheter/endringer.html` (som kartet). Gi `--av=<agent>`; ikke rør versjonen for hånd.
 3. **Kartet: bare `nettkart-publish`.** Rediger kartet i `CT120:/opt/moved-services/nettkart-repo` og kjør `nettkart-publish "hva er endret" --av <agent>`. Den setter versjonsnummer, endringsnotat og logglinje og committer selv; ikke før dem for hånd. Ingen grener og ingen PR; Gitea avviser dem. Regler: `docs/network-map/PUBLISHING.md` i Gitea.
 4. **Berører oppgaven begge steder,** er det to leveranser: én med `homelab-pr` og én med `nettkart-publish`.
 5. **Ferdig er det først når verktøyet sier det** (`✅ FERDIG` / `Published`). Skriver `homelab-pr` «IKKE deployet», eller feiler noe: begynn svaret til Roger med `⛔ KAN IKKE PUBLISERE:` og meld det med `homelab-blokkert` (se under).
