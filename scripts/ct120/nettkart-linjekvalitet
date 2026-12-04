@@ -100,10 +100,26 @@ def prom_results(expr, at):
 
 
 def prom_range(expr, start, end):
-    q = urllib.parse.urlencode({"query": expr, "start": start.timestamp(),
-                                "end": end.timestamp(), "step": 5})
+    # Prometheus rejects more than 11,000 points per series.  A full day at
+    # the required five-second resolution is 17,281 points, so split long
+    # ranges and merge each returned series before calculating jitter.
+    chunks = []
+    cursor = start
+    chunk = dt.timedelta(hours=12)
+    while cursor < end:
+        chunks.append((cursor, min(cursor + chunk, end)))
+        cursor = chunks[-1][1]
+    merged = {}
     try:
-        return get("%s/api/v1/query_range?%s" % (PROM, q))["data"]["result"]
+        for chunk_start, chunk_end in chunks:
+            q = urllib.parse.urlencode({"query": expr, "start": chunk_start.timestamp(),
+                                        "end": chunk_end.timestamp(), "step": 5})
+            result = get("%s/api/v1/query_range?%s" % (PROM, q))["data"]["result"]
+            for series in result:
+                key = json.dumps(series.get("metric", {}), sort_keys=True)
+                merged.setdefault(key, {"metric": series.get("metric", {}), "values": []})
+                merged[key]["values"].extend(series.get("values", []))
+        return list(merged.values())
     except Exception:
         return []
 
