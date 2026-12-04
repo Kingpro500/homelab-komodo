@@ -141,8 +141,18 @@ def jitter_for_day(start, end):
     success = prom_range(OK, start, end)
     if not rtt or not success:
         return None
-    rtt_values = {float(ts): float(value) for ts, value in rtt[0].get("values", [])}
-    ok_values = {float(ts): float(value) for ts, value in success[0].get("values", [])}
+    # A selector may return more than one series after a target/exporter
+    # change. Merge all matching series instead of silently using the first.
+    rtt_values = {
+        float(ts): float(value)
+        for series in rtt
+        for ts, value in series.get("values", [])
+    }
+    ok_values = {
+        float(ts): float(value)
+        for series in success
+        for ts, value in series.get("values", [])
+    }
     samples = [(ts, rtt_values.get(ts), ok_values.get(ts) == 1.0)
                for ts in sorted(ok_values) if ts in rtt_values]
     return adjacent_jitter_p95(samples)
