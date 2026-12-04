@@ -136,26 +136,24 @@ def adjacent_jitter_p95(samples):
     return round(diffs[max(0, int(len(diffs) * 0.95 + 0.999999) - 1)], 1)
 
 
-def jitter_for_day(start, end):
-    rtt = prom_range(PING, start, end)
-    success = prom_range(OK, start, end)
-    if not rtt or not success:
+def jitter_for_target(start, end, ip):
+    rtt_expr = 'probe_icmp_duration_seconds{job="blackbox-wan-icmp-pc9",phase="rtt",instance="%s"}' % ip
+    ok_expr = 'probe_success{job="blackbox-wan-icmp-pc9",instance="%s"}' % ip
+    rtt = prom_range(rtt_expr, start, end)
+    success = prom_range(ok_expr, start, end)
+    # Exactly one series per exact target selector is required. Never merge
+    # ambiguous series or values from another target.
+    if len(rtt) != 1 or len(success) != 1:
         return None
-    # A selector may return more than one series after a target/exporter
-    # change. Merge all matching series instead of silently using the first.
-    rtt_values = {
-        float(ts): float(value)
-        for series in rtt
-        for ts, value in series.get("values", [])
-    }
-    ok_values = {
-        float(ts): float(value)
-        for series in success
-        for ts, value in series.get("values", [])
-    }
-    samples = [(ts, rtt_values.get(ts), ok_values.get(ts) == 1.0)
+    rtt_values = {float(ts): float(value) for ts, value in rtt[0].get("values", [])}
+    ok_values = {float(ts): float(value) for ts, value in success[0].get("values", [])}
+    samples = [(ts, rtt_values.get(ts), ok_values[ts] == 1.0)
                for ts in sorted(ok_values) if ts in rtt_values]
     return adjacent_jitter_p95(samples)
+
+
+def jitter_for_day(start, end):
+    return jitter_for_target(start, end, "1.1.1.1")
 
 
 def prom_label(expr, at, label):
@@ -233,8 +231,7 @@ def latency_for_day(start, end, coverage):
             "dns_median_ms": rnd(q("quantile_over_time(0.5, (%s)%s) * 1000" % (dns, sub))),
             "dns_p95_ms": rnd(q("quantile_over_time(0.95, (%s)%s) * 1000" % (dns, sub))),
         }
-        if name == "cloudflare":
-            out[name]["jitter_p95_ms"] = jitter_for_day(start, end)
+        out[name]["jitter_p95_ms"] = jitter_for_target(start, end, ip)
     return out
 
 

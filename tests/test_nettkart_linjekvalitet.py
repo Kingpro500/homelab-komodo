@@ -28,10 +28,26 @@ class JitterTests(unittest.TestCase):
         samples = [(0.0, 0.010, True), (5.0, 0.100, False), (10.0, 0.011, True)]
         self.assertIsNone(MOD.adjacent_jitter_p95(samples))
 
-    def test_prometheus_failure_returns_null(self):
-        with patch.object(MOD, "prom_range", return_value=[]):
+    def test_separate_targets_keep_values_separate(self):
+        def fake_range(expr, start, end):
+            ip = "9.9.9.9" if 'instance="9.9.9.9"' in expr else "1.1.1.1"
+            base = 0.020 if ip == "9.9.9.9" else 0.010
+            if "probe_success" in expr:
+                values = [[0, "1"], [5, "1"]]
+            else:
+                values = [[0, str(base)], [5, str(base + 0.001)]]
+            return [{"metric": {"instance": ip}, "values": values}]
+        with patch.object(MOD, "prom_range", side_effect=fake_range):
             start = dt.datetime(2026, 12, 1, tzinfo=TZ)
-            self.assertIsNone(MOD.jitter_for_day(start, start + dt.timedelta(days=1)))
+            end = start + dt.timedelta(minutes=5)
+            self.assertEqual(MOD.jitter_for_target(start, end, "1.1.1.1"), 1.0)
+            self.assertEqual(MOD.jitter_for_target(start, end, "9.9.9.9"), 1.0)
+
+    def test_ambiguous_series_returns_null(self):
+        with patch.object(MOD, "prom_range", return_value=[{"values": []}, {"values": []}]):
+            start = dt.datetime(2026, 12, 1, tzinfo=TZ)
+            self.assertIsNone(MOD.jitter_for_target(start, start + dt.timedelta(days=1), "9.9.9.9"))
+
 
     def test_full_day_range_is_split_below_prometheus_limit(self):
         calls = []
