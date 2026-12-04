@@ -100,6 +100,8 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
   h2 small{white-space:nowrap}
 }
 #cfg{display:none}
+#meta:not(.err){display:none}  /* oppdateringstid vises ikke; bare feilmelding */
+#meta.err{margin-right:8px}
 body.cfg #cfg{border-color:var(--accent)}
 </style>
 </head>
@@ -111,7 +113,7 @@ body.cfg #cfg{border-color:var(--accent)}
     <span class="tabs" id="tabs"><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b><b data-v="r-norden">🇳🇴 Scandinavia</b><b data-v="r-europa">🇪🇺 Europe</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="tilf" title="8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲 Random</b><b data-v="fav" title="Your favourites or one of your wildcard groups – choose below">★ Favourites</b></span>
   </div>
   <div class="ctl">
-    <span id="meta">Loading …</span> · <a class="meta" href="/">← Network map</a>
+    <span id="meta"></span><a class="meta" href="/">← Network map</a>
     <span style="margin-left:10px">Leaning (click to hide):</span> <span id="chips"></span>
     <label><input type="checkbox" id="optWrap"> full titles</label>
     <label title="Short summary under the headline, where the source provides one (not for Google News top stories)"><input type="checkbox" id="optIng"> summary</label>
@@ -293,10 +295,10 @@ async function load(){
     if (!r.ok) throw new Error(r.status);
     d = await r.json();
   } catch(e) {
-    document.getElementById("meta").textContent = "No data yet (the first fetch takes a few minutes).";
+    document.getElementById("meta").textContent = "No data yet (the first fetch takes a few minutes)."; document.getElementById("meta").classList.add("err");
     return;
   }
-  const up = new Date(d.updated), meta = document.getElementById("meta");
+  const up = new Date(d.updated), meta = document.getElementById("meta"); meta.classList.remove("err");
   meta.textContent = "Updated " + (up.toDateString() === new Date().toDateString() ? up.toLocaleTimeString("en-GB", {timeStyle: "short"}) : up.toLocaleString("en-GB", {dateStyle: "short", timeStyle: "short"})) + " · every " + Math.round(d.interval/60) + " min";
   meta.title = "Foreign headlines are machine-translated – to Norwegian in Scandinavia, otherwise to English. Hover over a headline to see the original.";
   lastCols = 0;
