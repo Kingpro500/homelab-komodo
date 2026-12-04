@@ -1,0 +1,9 @@
+[Unit]
+Description=Hermes diagnostics queue worker 6
+After=hermes-ko-store.service
+
+[Service]
+Type=oneshot
+User=hermes
+ExecStart=/usr/bin/python3 /home/hermes/.hermes/scripts/hermes_ko.py run --lane diagnostics
+TimeoutStartSec=3h

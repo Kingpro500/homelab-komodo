@@ -12,7 +12,7 @@ OPEN = {"ny", "godkjent", "kjorer"}
 # Antall samtidige workers per lane (standard 1). Ressurslåsene (f.eks. ct:130) hindrer at
 # to oppgaver rører samme CT samtidig. Må stemme med SLOTS i hermes_ko.py og med antall
 # hermes-ko-<lane>[-N].timer på CT130.
-SLOTS = {"infra": 3, "diagnostics": 3}
+SLOTS = {"infra": 3, "diagnostics": 6}
 COLS = ("id,title,task,check_cmd,approval,lane,resources,status,phase,worker_id,lock_id,"
         "summary,feedback,created_at,updated_at,started_at")
 
