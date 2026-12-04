@@ -94,6 +94,10 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
   .tabs b{flex:0 0 auto}
   /* mobil: innstillingene ligger bak ⚙, så nyhetene kommer rett under fanene */
   body #cfg{display:inline-block}
+  #qb{display:inline-block}
+  #q{display:none}
+  body.qopen #q{display:block;flex-basis:100%;width:auto;margin:2px 0;font-size:14px}
+  body.qopen #qb{border-color:var(--accent)}
   .zb{padding:3px 7px;margin-right:2px}
   .tabs{flex-basis:100%}
   body.compact h1 .nm,body.compact2 .ver{display:none}  /* får ikke toppen plass på én linje, skjules ordet «News» */
@@ -105,6 +109,15 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
   h2 small{white-space:nowrap}
 }
 #cfg{display:none}
+#qb{display:none}
+#q{width:7.5em;font-size:12px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin-right:4px}
+#q:focus{outline:none;border-color:var(--accent)}
+/* søk: bare treffene vises, uansett fane, og de er åpne */
+body.q main section:not(.qhit){display:none!important}
+body.q main section.qhit{display:block!important}
+body.q section.qhit.shut > :not(h2):not([style*="none"]){display:revert}
+#qnone{display:none;color:#e0af68;font-size:12px;padding:10px 12px}
+body.q.qnone #qnone{display:block}
 #meta:not(.err){display:none}  /* oppdateringstid vises ikke; bare feilmelding */
 #meta.err{margin-right:8px}
 body.cfg #cfg{border-color:var(--accent)}
@@ -113,8 +126,8 @@ body.cfg #cfg{border-color:var(--accent)}
 <body>
 <header>
   <div class="row">
-    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.016</b></a>
-    <button class="zb" id="zm" title="Smaller text">A−</button><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.017</b></a>
+    <button class="zb" id="zm" title="Smaller text">A−</button><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
     <span class="tabs" id="tabs"><b data-v="fav" title="Your favourites or one of your wildcard groups – choose below">★ Favourites</b><b data-v="tilf" title="8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲 Random</b><b data-v="r-norden">🇳🇴 Scandinavia</b><b data-v="r-europa">🇪🇺 Europe</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
   <div class="ctl">
@@ -132,7 +145,7 @@ body.cfg #cfg{border-color:var(--accent)}
     <span id="gnames-l" style="margin-left:10px">Group names:</span><span id="gnames"></span>
     <span id="favempty"></span></div>
 </header>
-<main id="main"></main>
+<div id="qnone">No country or topic matches.</div><main id="main"></main>
 <script>
 const SHOW = 5;
 const LEANS = ["ytre venstre","venstre","sentrum","høyre","ytre høyre","allmenn","statlig","opposisjon"];
@@ -204,10 +217,22 @@ function fitTop(){
   if (wraps()) b.classList.add("compact2");  // fortsatt for bredt: skjul også versjonsnummeret
 }
 addEventListener("resize", fitTop);
+// 🔍 søk på land-/temanavn (og landkode), på tvers av fanene
+function applyQuery(){
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  let hits = 0;
+  document.querySelectorAll("main section").forEach(s => {
+    const name = (s.querySelector("h2 > span")?.firstChild?.textContent || "").toLowerCase();
+    const hit = !!q && (name.includes(q) || s.id === q);
+    s.classList.toggle("qhit", hit); hits += hit;
+  });
+  document.body.classList.toggle("q", !!q);
+  document.body.classList.toggle("qnone", !!q && !hits);
+}
 function applyPrefs(){
   document.body.style.zoom = store("zoom") || (innerWidth < 760 ? 1 : 1.2);
   const view = store("view") || "alle";
-  document.body.className = [document.body.classList.contains("cfg") ? "cfg" : "",  "v-" + view, view.startsWith("r-") ? "vr vr-" + view.slice(2) : "", store("orig") ? "showorig" : "", store("ing") ? "ingress" : "", store("wrap") ? "wrap" : "", "pp" + (store("pp") || (store("three") ? 3 : 2)), ...[...hidden].map(l => "hide-" + cls(l))].join(" ");
+  document.body.className = [document.body.classList.contains("cfg") ? "cfg" : "", document.body.classList.contains("q") ? "q" : "", document.body.classList.contains("qopen") ? "qopen" : "",  "v-" + view, view.startsWith("r-") ? "vr vr-" + view.slice(2) : "", store("orig") ? "showorig" : "", store("ing") ? "ingress" : "", store("wrap") ? "wrap" : "", "pp" + (store("pp") || (store("three") ? 3 : 2)), ...[...hidden].map(l => "hide-" + cls(l))].join(" ");
   document.getElementById("optOrig").checked = !!store("orig");
   document.getElementById("optIng").checked = !!store("ing");
   document.getElementById("optWrap").checked = !!store("wrap");
@@ -215,6 +240,7 @@ function applyPrefs(){
   document.getElementById("optXN").value = String(xMax());
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("off", hidden.has(c.dataset.l)));
   document.querySelectorAll(".tabs b").forEach(b => b.classList.toggle("on", b.dataset.v === (store("view") || "alle")));
+  applyQuery();
   fitTop();
 }
 document.getElementById("chips").innerHTML = LEANS.map(l => `<span class="chip l-${cls(l)}" data-l="${l}">${leanEn(l)}</span>`).join("");
@@ -233,6 +259,13 @@ document.getElementById("optWS").onchange = e => { store("wsrc", e.target.value)
 document.getElementById("optFS").onchange = e => { store("favsrc", e.target.value); [...RND.keys()].forEach(k => (k.startsWith("nt|") || k.startsWith("top|")) && RND.delete(k)); refreshGroupUI(); relayout(); };
 document.getElementById("gnames").innerHTML = [1, 2, 3, 4, 5].map(n => `<input data-n="${n}" placeholder="Group ${n}" maxlength="24">`).join("");
 document.querySelectorAll("#gnames input").forEach(i => { i.value = (store("gname") || {})[i.dataset.n] || ""; i.onchange = () => { const g = store("gname") || {}; i.value.trim() ? g[i.dataset.n] = i.value.trim() : delete g[i.dataset.n]; store("gname", g); refreshGroupUI(); }; });
+document.getElementById("qb").onclick = () => {
+  const q = document.getElementById("q"), open = !document.body.classList.contains("qopen");
+  document.body.classList.toggle("qopen", open);
+  if (open) q.focus(); else { q.value = ""; applyQuery(); relayout(); }
+};
+document.getElementById("q").oninput = () => { applyQuery(); relayout(); scrollTo(0, 0); };
+document.getElementById("q").onkeydown = e => { if (e.key === "Enter") e.target.blur(); if (e.key === "Escape") { e.target.value = ""; applyQuery(); relayout(); } };
 document.getElementById("optXN").onchange = e => { store("xn", +e.target.value); renderAllSources(); relayout(); };
 document.getElementById("optPP").onchange = e => { store("pp", +e.target.value); applyPrefs(); relayout(); };
 document.getElementById("optShut").onchange = e => {

@@ -67,6 +67,8 @@ enn norsk, svensk, dansk og engelsk maskinoversatt – **til norsk i Skandinavia
 ### Versjonsnummer og endringslogg (fra 4. des 2026)
 Nyhetssiden har eget versjonsnummer etter samme regler som kartet: «versjon <b>X.YYY</b>» (tre desimaler, som kartets 2.822) ved tittelen øverst på siden, lenket til `nyheter/endringer.html` – én linje per versjon, nyeste øverst, bare tillegg. **Ikke sett versjon eller logglinje for hånd:** `homelab-pr "tittel" --av=<agent>` gjør det selv når noe i `nyheter/` er endret (neste ledige YYY: 1.001, 1.002 …, tittelen som endringsnotat, norsk tid). Større omlegging: sett X høyere for hånd i `index.html`, så beholdes den. Første versjon: 1.0 (skrives nå 1.000); fra 1.002 med tre desimaler. Siden sjekker selv om det finnes en nyere versjon (når fanen blir synlig igjen og hvert 10. min, `checkVersion()`) og laster seg da på nytt, så gamle kopier på mobilen ikke blir hengende (fra v1.012).
 
+**Søk (fra v1.017):** feltet «🔍 find» i topplinjen filtrerer boksene på land- eller temanavn (f.eks. «indo» → Indonesia) i fanen du står i; lukkede bokser som treffer åpnes. På mobil ligger feltet bak 🔍-knappen (trykk igjen for å lukke og tømme), så topplinjen holder seg på én linje. Esc tømmer, Enter lukker tastaturet.
+
 ### 🎲 Tilfeldig-fane
 Fanen «🎲 Tilfeldig» (fra 4. des 2026): 8 tilfeldige land (ikke USA-delstater), nye ved hvert klikk på fanen, sortert som de andre fanene – de største av dem etter BNP i øverste halvdel sammen med 2 wildcards (tilfeldige temaer eller mindre land), resten under; Norge først hvis Norge er trukket (med avisene stokket). Knappen «🎲 5 tilfeldige» er fjernet.
 
