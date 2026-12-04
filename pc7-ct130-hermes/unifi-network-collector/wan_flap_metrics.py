@@ -48,6 +48,29 @@ def metrics():
         row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
     } else None
     tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    edgeswitch_rows = []
+    if "edgeswitch_port_snapshots" in tables:
+        try:
+            cutoff = (datetime.now() - timedelta(minutes=15)).isoformat()
+            candidates = db.execute("""
+                SELECT observed_at,port,link_up,dropped,rx_errors,tx_errors,poe_w,sample_error
+                FROM edgeswitch_port_snapshots
+                WHERE observed_at >= ?
+                ORDER BY observed_at DESC
+            """, (cutoff,)).fetchall()
+            newest = {}
+            for row in candidates:
+                observed, port = row[0], str(row[1] or "")
+                # Only physical EdgeSwitch ports are exported; collector and LAG
+                # rows are metadata, not switch-port observations.
+                if port == "collector" or "lag" in port.lower() or not __import__("re").fullmatch(r"\d+/\d+", port):
+                    continue
+                if row[7] is not None or port in newest:
+                    continue
+                newest[port] = row
+            edgeswitch_rows = list(newest.values())
+        except Exception:
+            edgeswitch_rows = []
     client_rows = []
     radio_rows = []
     try:
@@ -218,6 +241,16 @@ def metrics():
         "unifi_network_snapshot_timestamp_seconds %s" % unifi_ts,
         "# HELP unifi_network_device_state Numeric UniFi controller state, retained verbatim for diagnosis.",
         "# TYPE unifi_network_device_state gauge",
+        "# HELP edgeswitch_port_link_up Whether the observed EdgeSwitch physical port has carrier.",
+        "# TYPE edgeswitch_port_link_up gauge",
+        "# HELP edgeswitch_port_dropped_total Cumulative dropped packets reported by the EdgeSwitch port.",
+        "# TYPE edgeswitch_port_dropped_total counter",
+        "# HELP edgeswitch_port_rx_errors_total Cumulative receive errors reported by the EdgeSwitch port.",
+        "# TYPE edgeswitch_port_rx_errors_total counter",
+        "# HELP edgeswitch_port_tx_errors_total Cumulative transmit errors reported by the EdgeSwitch port.",
+        "# TYPE edgeswitch_port_tx_errors_total counter",
+        "# HELP edgeswitch_port_poe_watts Observed EdgeSwitch port PoE power in watts.",
+        "# TYPE edgeswitch_port_poe_watts gauge",
         "# HELP unifi_network_switch_port_link_up Whether the observed UniFi switch port has carrier.",
         "# TYPE unifi_network_switch_port_link_up gauge",
         "# HELP unifi_network_switch_port_speed_mbps Observed UniFi switch port link speed.",
@@ -286,6 +319,14 @@ def metrics():
             lines.append("unifi_network_switch_port_rx_bytes_total{%s} %s" % (labels, rx_bytes))
         if tx_bytes is not None:
             lines.append("unifi_network_switch_port_tx_bytes_total{%s} %s" % (labels, tx_bytes))
+    for observed, port, link_up, dropped, rx_errors, tx_errors, poe_w, sample_error in edgeswitch_rows:
+        labels = 'port="%s"' % label(port)
+        lines.append("edgeswitch_port_link_up{%s} %s" % (labels, int(bool(link_up))))
+        lines.append("edgeswitch_port_dropped_total{%s} %s" % (labels, dropped))
+        lines.append("edgeswitch_port_rx_errors_total{%s} %s" % (labels, rx_errors))
+        lines.append("edgeswitch_port_tx_errors_total{%s} %s" % (labels, tx_errors))
+        if poe_w is not None:
+            lines.append("edgeswitch_port_poe_watts{%s} %s" % (labels, poe_w))
     for mac, ip, name, hostname, radio, signal, noise, channel, channel_width, bssid, retry, tx_rate, satisfaction in client_rows:
         labels = 'mac="%s",ip="%s",name="%s",radio="%s"' % (label(mac), label(ip or ""), label(name or hostname or ""), label(radio or ""))
         for metric, value in (("unifi_client_signal_dbm", signal), ("unifi_client_noise_dbm", noise),

@@ -51,6 +51,11 @@ unifi_client_satisfaction{mac="aa:bb:cc:dd:ee:ff",ip="192.0.2.25",name="Stue Lap
 unifi_radio_channel_utilization{ap="AP Stue",radio="na"} 18
 ```
 
+## EdgeSwitch-porthistorikk
+
+`edgeswitch_port_snapshots` leses defensivt når tabellen finnes. Eksportøren bruker siste feilfrie snapshot per fysisk port innen 15 minutter (minst tre ganger collectorens ett-minuttsintervall), med SQLite-tid uten tidssone. `collector`, LAG-porter og foreldede rader utelates. `sample_error` gjør raden ugyldig; feil eller manglende data blir ikke erstattet av nuller.
+
+Følgende serier bruker kun labelen `port` (for eksempel `port="0/7"`): `edgeswitch_port_link_up`, `edgeswitch_port_dropped_total`, `edgeswitch_port_rx_errors_total`, `edgeswitch_port_tx_errors_total` og `edgeswitch_port_poe_watts`. `dropped` beholdes som én egen teller og tolkes ikke som RX- eller TX-feil. Manglende tabell eller lesefeil påvirker ikke UniFi-, OPNsense- eller PS5-relaterte metrikker.
 ## Validering og drift
 
 - Kjør `python3 -m py_compile` på begge Python-filene.
