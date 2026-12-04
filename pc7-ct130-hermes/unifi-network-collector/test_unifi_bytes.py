@@ -3,6 +3,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 ROOT = os.path.dirname(__file__)
@@ -68,12 +69,47 @@ class UniFiBytesTests(unittest.TestCase):
             """)
             c.execute("INSERT INTO unifi_device_snapshots VALUES ('2026-01-01T00:00:00','USW Flex 2.5G 5','usw',1,NULL)")
             c.execute("INSERT INTO unifi_port_snapshots VALUES ('2026-01-01T00:00:00','USW Flex 2.5G 5',2,'Port 2',1,2500,0,0,0,0,0,NULL)")
-            c.commit(); c.close()
+            c.commit()
             with patch.object(exporter, "DB", db):
                 text = exporter.metrics()
             self.assertIn('unifi_network_switch_port_rx_bytes_total{device="USW Flex 2.5G 5",port_index="2",port_name="Port 2"} 0', text)
-            self.assertNotIn("unifi_network_switch_port_tx_bytes_total", text.split("# HELP")[0])
+            c.execute("INSERT INTO unifi_port_snapshots VALUES ('2026-01-01T00:00:00','USW Flex 2.5G 5',2,'Port 2',1,2500,0,0,0,0,0,NULL)")
+            now = datetime.now()
+            c.execute("CREATE TABLE edgeswitch_port_snapshots (observed_at TEXT,port TEXT,link_up INTEGER,speed TEXT,rx_errors INTEGER,tx_errors INTEGER,dropped INTEGER,poe_w REAL,sample_error TEXT)")
+            c.executemany("INSERT INTO edgeswitch_port_snapshots VALUES (?,?,?,?,?,?,?,?,?)", [
+                ((now - timedelta(minutes=1)).isoformat(), "0/7", 1, "1000-full", 0, 0, 10949, 0.0, None),
+                ((now - timedelta(minutes=1)).isoformat(), "collector", 1, None, 0, 0, 0, None, None),
+                ((now - timedelta(minutes=1)).isoformat(), "lag1", 1, None, 0, 0, 0, None, None),
+                ((now - timedelta(minutes=1)).isoformat(), "0/8", 1, "1000-full", 0, 0, 1, 0.0, "read failed"),
+                ((now - timedelta(hours=1)).isoformat(), "0/9", 1, "1000-full", 0, 0, 2, 0.0, None),
+            ])
+            c.commit(); c.close()
+            with patch.object(exporter, "DB", db):
+                text = exporter.metrics()
+            self.assertIn('edgeswitch_port_link_up{port="0/7"} 1', text)
+            self.assertIn('edgeswitch_port_dropped_total{port="0/7"} 10949', text)
+            self.assertIn('edgeswitch_port_rx_errors_total{port="0/7"} 0', text)
+            self.assertIn('edgeswitch_port_tx_errors_total{port="0/7"} 0', text)
+            self.assertIn('edgeswitch_port_poe_watts{port="0/7"} 0.0', text)
+            self.assertNotIn('port="collector"', text)
+            self.assertNotIn('port="lag1"', text)
+            self.assertNotIn('port="0/8"', text)
+            self.assertNotIn('port="0/9"', text)
 
+    def test_missing_edgeswitch_table_keeps_existing_metrics(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db = os.path.join(directory, "test.db")
+            c = sqlite3.connect(db)
+            c.executescript("""
+                CREATE TABLE outages (duration_s INTEGER, ended_at TEXT, started_at TEXT, gateway_status TEXT, gateway_loss_pct REAL, gateway_delay_ms REAL);
+                CREATE TABLE interface_snapshots (observed_at TEXT,received_packets INTEGER,sent_packets INTEGER,received_bytes INTEGER,sent_bytes INTEGER,received_errors INTEGER,dropped_packets INTEGER,send_errors INTEGER,collisions INTEGER);
+                CREATE TABLE probe_events (id INTEGER,target TEXT,state TEXT,observed_at TEXT,latency_ms REAL);
+            """)
+            c.commit(); c.close()
+            with patch.object(exporter, "DB", db):
+                text = exporter.metrics()
+            self.assertIn("opnsense_wan_flaps_total", text)
+            self.assertNotIn("edgeswitch_port_link_up{", text)
 
 if __name__ == "__main__":
     unittest.main()
