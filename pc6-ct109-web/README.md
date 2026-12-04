@@ -71,7 +71,7 @@ Nyhetssiden har eget versjonsnummer etter samme regler som kartet: «versjon <b>
 Fanen «🎲 Tilfeldig» (fra 4. des 2026): 8 tilfeldige land (ikke USA-delstater), nye ved hvert klikk på fanen, sortert som de andre fanene – de største av dem etter BNP i øverste halvdel sammen med 2 wildcards (tilfeldige temaer eller mindre land), resten under; Norge først hvis Norge er trukket (med avisene stokket). Knappen «🎲 5 tilfeldige» er fjernet.
 
 ### Mobilvisning
-Fra 4. des 2026 (v1.008): på mobil (under 760 px) ligger alle innstillingene (statuslinje, ståsted, valg) bak **⚙**-knappen øverst, så nyhetene starter rett under fanene. 🎲-valget i boksoverskriftene er smalt. Oppdateringstiden vises ikke (fra v1.009, også på PC); bare feilmeldingen «No data yet» vises hvis data mangler.
+Toppen på mobil er alltid én linje (fra v1.011): 📰 News · v-nummer · A− A+ ⚙; får det ikke plass ved stor skrift, skjules først ordet «News», så versjonsnummeret (`fitTop()`). Fra 4. des 2026 (v1.008): på mobil (under 760 px) ligger alle innstillingene (statuslinje, ståsted, valg) bak **⚙**-knappen øverst, så nyhetene starter rett under fanene. 🎲-valget i boksoverskriftene er smalt. Oppdateringstiden vises ikke (fra v1.009, også på PC); bare feilmeldingen «No data yet» vises hvis data mangler.
 På skjermer under 760 px ligger topplinjen ikke fast øverst (den er høyere enn skjermen og dekket nyhetene). Fanene og landknappene ligger på én rad som sveipes sidelengs, og standard tekststørrelse er 1,0 i stedet for 1,2.
 
 ### Skånsom mot Google
