@@ -147,7 +147,7 @@ document.getElementById("chips").onclick = e => {
   const l = e.target.dataset?.l; if (!l) return;
   hidden.has(l) ? hidden.delete(l) : hidden.add(l); store("hidden", [...hidden]); applyPrefs(); relayout();
 };
-document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf") [...RND.keys()].forEach(k => (k.startsWith("all|") || k.startsWith("tp|") || k.startsWith("rot|")) && RND.delete(k)); if (v.startsWith("r-") || v === "alle") [...RND.keys()].forEach(k => k.startsWith("nt|") && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
+document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf") [...RND.keys()].forEach(k => (k.startsWith("all|") || k.startsWith("tp|") || k.startsWith("rot|")) && RND.delete(k)); if (v !== "tilf") [...RND.keys()].forEach(k => k.startsWith("nt|") && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
 document.getElementById("optWrap").onchange = e => { store("wrap", e.target.checked); applyPrefs(); relayout(); };
 document.getElementById("optOrig").onchange = e => { store("orig", e.target.checked); applyPrefs(); relayout(); };
 const zoomBy = d => { store("zoom", Math.round(Math.min(2.2, Math.max(0.7, (store("zoom") || (innerWidth < 760 ? 1 : 1.2)) + d)) * 10) / 10); applyPrefs(); relayout(); };
@@ -260,9 +260,6 @@ async function load(){
   // hopp til #kode i adressen én gang, og fjern den etterpå – ellers åpnes den boksen igjen ved hver innlasting
   if (location.hash) { goTo(decodeURIComponent(location.hash.slice(1))); history.replaceState(null, "", location.pathname + location.search); }
 }
-// Landrekkefølge, ny for hver sidevisning (fast mens siden er åpen):
-// Norge først; andreplassen går på omgang mellom USA, UK og Israel; regionens største land ligger fast
-// (i regionfanene først); resten av landene i tilfeldig rekkefølge. Temaene beholder plassene sine.
 // kildene i én boks i ny tilfeldig rekkefølge (på = stokk, av = tilbake til vanlig rekkefølge)
 function shufflePapers(code, on){
   const box = document.querySelector("#" + code + " > .papers"); if (!box) return;
@@ -270,24 +267,35 @@ function shufflePapers(code, on){
   ps.sort((a, b) => on ? rk("tp|" + a.dataset.o) - rk("tp|" + b.dataset.o) : a.dataset.o - b.dataset.o);
   box.append(...ps);
 }
-const BIG = {norden: "no", europa: "de", amerika: "us", usa: "us-ca", asia: "cn", afrika: "za", midtosten: "tr"};
+// BNP i milliarder USD (omtrentlig, IMF/BEA 2024). «gb» er Storbritannia + Irland, «de» Tyskland + Østerrike.
+// «me» (Midtøsten-oversikten) er ikke et land og regnes som et lite land.
+const GDP = {us:29200, cn:18700, de:5180, gb:4150, jp:4100, in:3900, fr:3160, it:2370, ca:2240, br:2170, ru:2160, kr:1870, mx:1850, au:1800,
+  es:1730, id:1400, tr:1320, nl:1230, sa:1100, ch:940, pl:910, be:660, ar:630, se:600, sg:550, il:540, ae:540, th:530, no:485, vn:470,
+  ph:460, bd:450, my:420, co:420, dk:400, ir:400, za:400, eg:380, ro:380, pk:370, cz:345, cl:330, pt:310, fi:300, pe:290, kz:290,
+  iq:270, nz:260, dz:260, gr:255, ng:250, qa:220, hu:220, ua:190, kw:160, ma:155, et:145, sk:140, ec:125, do:125, uz:115, gt:115,
+  cu:110, ke:110, bg:110, om:105, lk:100, ve:100, cr:95, lu:95, hr:90, ao:90, pa:87, rs:85, ci:85, uy:82, tz:80, lt:80, tm:80,
+  az:75, gh:75, by:75, si:72, cd:70, mm:65, ug:55, jo:53, cm:52, tn:50, kh:47, bo:47, bh:47, ly:45, py:43, np:43, lv:43, ee:43,
+  zw:35, is:33, ba:28, al:26, mt:24, md:18, mk:16, me:0,
+  "us-ca":4100, "us-tx":2700, "us-ny":2300, "us-fl":1700, "us-il":1140, "us-pa":1020, "us-oh":930, "us-ga":880, "us-wa":870,
+  "us-nj":830, "us-nc":830, "us-ma":770, "us-va":760, "us-mi":680, "us-co":550, "us-az":540, "us-tn":540, "us-md":540, "us-in":510,
+  "us-mn":490, "us-mo":450, "us-wi":430, "us-ct":350, "us-or":330, "us-sc":320, "us-la":310, "us-al":310, "us-ut":290, "us-ky":280,
+  "us-ok":250, "us-ia":250, "us-nv":250, "us-ks":220, "us-ar":180, "us-ne":180, "us-ms":150, "us-nm":130, "us-id":120, "us-nh":110,
+  "us-hi":110, "us-wv":100, "us-de":100, "us-me":95, "us-ri":75, "us-nd":75, "us-sd":75, "us-mt":70, "us-ak":70, "us-wy":50, "us-vt":45};
 const ROT = ["us", "gb", "il"];
+// Rekkefølge (fra 4. des 2026), alle faner unntatt Tilfeldig og Tema:
+// øverste halvdel = de største landene i fanen etter BNP + 2 wildcards (tilfeldige temaer eller mindre land),
+// stokket innbyrdes; Norge står alltid først der Norge er med. Nederste halvdel = resten i tilfeldig rekkefølge.
+// Wildcards trekkes på nytt ved hvert klikk på fanen; stokkingen er ny for hver sidevisning.
+// Temaene vises i regionfanene bare når de er trukket som wildcard.
 function arrange(secs){
   const vis = s => getComputedStyle(s).display !== "none";
   const v = store("view") || "alle", reg = v.startsWith("r-") ? v.slice(2) : null;
-  // Alle og regionfanene: ett tilfeldig tema på tredjeplass (nytt ved hvert klikk på fanen); de andre temaene beholder plassene sine
+  const isLand = s => s.classList.contains("k-land"), isTema = s => s.classList.contains("k-tema");
   secs.forEach(s => s.classList.remove("pick"));
-  // i Skandinavia-fanen er USA, UK og Israel med i trekningen til tredjeplassen sammen med temaene (de som ikke trekkes, står nederst)
-  const pool = s => s.classList.contains("k-tema") || (reg === "norden" && ROT.includes(s.id));
-  const pick = reg || v === "alle" ? secs.filter(pool).sort((a, b) => rk("nt|" + a.id) - rk("nt|" + b.id))[0] : null;
-  if (pick) pick.classList.add("pick");
-  // andreplassen: halvparten av gangene et (annet) tilfeldig tema i stedet for landet som ellers står der
-  const pick2 = pick && reg !== "norden" && rk("nt|p2") < 0.5 ? secs.filter(s => s.classList.contains("k-tema") && s !== pick).sort((a, b) => rk("nt|" + a.id) - rk("nt|" + b.id))[0] : null;
-  if (pick2) pick2.classList.add("pick");
-  const shown = secs.filter(vis), hidden = secs.filter(s => !vis(s));
-  // 🎲 Tilfeldig: Norge først (med kildene stokket), så ett av USA/UK/Israel, så et tilfeldig tema,
-  // deretter alt annet (land, delstater og temaer) i helt tilfeldig rekkefølge. Ny stokking ved hvert klikk.
   shufflePapers("no", v === "tilf");
+  const shown = secs.filter(vis), hidden = secs.filter(s => !vis(s));
+  // 🎲 Tilfeldig: Norge først (med kildene stokket), så USA/UK/Israel eller et tema, så et tilfeldig tema,
+  // deretter alt annet (land, delstater og temaer) i helt tilfeldig rekkefølge. Ny stokking ved hvert klikk.
   if (v === "tilf") {
     const r = s => rk("all|" + s.id), mix = shown.slice().sort((a, b) => r(a) - r(b)), head = [];
     const take = f => { const s = mix.find(f); if (s) { head.push(s); mix.splice(mix.indexOf(s), 1); } };
@@ -308,27 +316,25 @@ function arrange(secs){
     }
     return out.concat(hidden);
   }
-  const isLand = s => s.classList.contains("k-land");
-  const lands = shown.filter(isLand);
-  const head = [];
-  const no = lands.find(s => s.id === "no"), big = reg && lands.find(s => s.id === BIG[reg]);
-  if (no) head.push(no); else if (big) head.push(big);
-  // i Amerika- og Skandinavia-fanen er andreplassen fri: et tilfeldig land som resten (ingen USA/UK/Israel-rotasjon, intet tema; i Skandinavia bare nordiske land)
-  const rot = reg !== "amerika" && reg !== "norden" && lands.filter(s => ROT.includes(s.id) && !head.includes(s)).sort((a, b) => rk("rot|" + a.id) - rk("rot|" + b.id))[0];
-  if (rot) head.push(rot);
-  const fixed = new Map();  // i Alle/Land: de største landene i hver region beholder sin plass
-  if (!reg) lands.forEach((s, i) => { if (Object.values(BIG).includes(s.id) && !head.includes(s) && i >= head.length) fixed.set(i, s); });
-  const keep = new Set([...head, ...fixed.values()]);
-  const rest = lands.filter(s => !keep.has(s)).sort((a, b) => rk("sec|" + a.id) - rk("sec|" + b.id));
-  const order = lands.map((s, i) => i < head.length ? head[i] : fixed.has(i) ? fixed.get(i) : rest.shift());
-  let j = 0;
-  const res = shown.map(s => isLand(s) ? order[j++] : s);
-  const late = reg === "norden" ? res.filter(s => ROT.includes(s.id) && s !== pick) : [];
-  [pick, pick2, ...late].forEach(p => p && res.splice(res.indexOf(p), 1));
-  res.push(...late);
-  if (pick2) res.splice(1, 0, pick2);
-  if (pick) res.splice(2, 0, pick);
-  return res.concat(hidden);
+  const r = pre => (a, b) => rk(pre + a.id) - rk(pre + b.id);
+  if (v === "tema") return shown.sort(r("sec|")).concat(hidden);
+  const g = s => GDP[s.id] ?? 0;
+  const lands = shown.filter(isLand).sort((a, b) => g(b) - g(a));
+  const no = lands.find(s => s.id === "no");
+  const temaPool = v === "land" ? [] : reg ? secs.filter(isTema) : shown.filter(isTema);
+  const total = shown.length + (reg ? 2 : 0);              // i regionfanene kan wildcard-temaene komme i tillegg
+  const nBig = Math.max(0, Math.ceil(total / 2) - 2 - (no ? 1 : 0));
+  let bigs = lands.filter(s => s !== no).slice(0, nBig);
+  const small = lands.filter(s => s !== no && !bigs.includes(s));
+  const wild = temaPool.concat(small).sort(r("nt|")).slice(0, 2);
+  wild.forEach(s => s.classList.add("pick"));
+  // er en wildcard et land som allerede vises, blir siden ikke lengre – da trengs ett stort land mindre i toppen
+  const extra = wild.filter(s => !shown.includes(s)).length;
+  bigs = bigs.slice(0, Math.max(0, Math.ceil((shown.length + extra) / 2) - wild.length - (no ? 1 : 0)));
+  const top = bigs.concat(wild).sort(r("top|"));
+  if (no) top.unshift(no);
+  const bottom = shown.filter(s => !top.includes(s)).sort(r("sec|"));
+  return top.concat(bottom, hidden.filter(s => !wild.includes(s)));
 }
 // Murstein: legg landene i rekkefølge, hver i den korteste kolonnen (radvis lesing).
 let lastCols = 0;
