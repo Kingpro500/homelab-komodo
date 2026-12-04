@@ -16,8 +16,12 @@ SLOTS = {"infra": 3, "diagnostics": 3}
 COLS = ("id,title,task,check_cmd,approval,lane,resources,status,phase,worker_id,lock_id,"
         "summary,feedback,created_at,updated_at,started_at")
 
+def epoch(value):
+  if value is None: return None
+  try: return float(value)
+  except (TypeError, ValueError): return datetime.datetime.strptime(str(value), "%Y-%m-%d %H:%M:%S").replace(tzinfo=datetime.timezone.utc).timestamp()
 def lane_keys(lane):
-    return ["lane:" + lane] + ["lane:%s#%d" % (lane, i) for i in range(2, SLOTS.get(lane, 1) + 1)]
+  return ["lane:" + lane] + ["lane:%s#%d" % (lane, i) for i in range(2, SLOTS.get(lane, 1) + 1)]
 
 def token():
     with open(ENV, encoding="utf-8") as f:
@@ -188,7 +192,7 @@ class API(BaseHTTPRequestHandler):
       cap=SLOTS.get(lane,1); active=sum(1 for r in rows if r["lane"]==lane and r["status"]=="kjorer")
       out["lanes"][lane]={"capacity":cap,"available":max(0,cap-active)}
     for r in rows:
-      created=float(r["created_at"]); updated=float(r["updated_at"]) if r["updated_at"] is not None else now; started=float(r["started_at"]) if r["started_at"] is not None else None
+      created=epoch(r["created_at"]); updated=epoch(r["updated_at"]) if r["updated_at"] is not None else now; started=epoch(r["started_at"]) if r["started_at"] is not None else None
       out["tasks"].append({"id":r["id"],"lane":r["lane"],"status":r["status"],"wait_seconds":max(0,(started or now)-created) if r["status"]!="ny" else max(0,now-created),"run_seconds":max(0,updated-(started or updated)) if started else None,"updated_at":updated})
     db.close(); raw=json.dumps(out,separators=(",",":"),ensure_ascii=False).encode(); self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Cache-Control","no-store"); self.send_header("Access-Control-Allow-Origin","*"); self.send_header("Content-Length",str(len(raw))); self.end_headers(); self.wfile.write(raw)
   def do_POST(self):
