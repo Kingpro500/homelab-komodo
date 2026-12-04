@@ -133,7 +133,7 @@ body.cfg #cfg{border-color:var(--accent)}
 <body>
 <header>
   <div class="row">
-    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.022</b></a>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.023</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
     <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: only your favourites (or one of your groups – choose below). 🔀 in a box reserves that place for a random wildcard; the favourite moves down">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
@@ -315,7 +315,9 @@ function toggleShut(code){
   const closed = s.classList.contains("shut");
   if (s.dataset.defshut) { closed ? unshut.delete(code) : unshut.add(code); store("unshut", [...unshut]); }
   else { closed ? shut.add(code) : shut.delete(code); store("shut", [...shut]); }
+  const before = s.getBoundingClientRect().top;
   relayout();
+  window.scrollBy(0, s.getBoundingClientRect().top - before);  // boksen du trykket på blir stående der den var
 }
 function goTo(code){
   const s = document.getElementById(code); if (!s) return;
@@ -488,9 +490,11 @@ function layout(force){
   if (!secs.length || (n === lastCols && !force)) return;
   lastCols = n;
   const cols = Array.from({length: n}, () => { const c = document.createElement("div"); c.className = "col"; return c; });
+  main.style.minHeight = main.offsetHeight + "px";  // hindrer at nettleseren ruller til toppen mens kolonnene bygges på nytt
   main.replaceChildren(...cols);
   const h = new Array(n).fill(0);
   for (const s of all) { const i = h.indexOf(Math.min(...h)); cols[i].appendChild(s); h[i] += s.offsetHeight ? s.offsetHeight + 10 : 0; }
+  main.style.minHeight = "";
 }
 window.addEventListener("resize", () => layout());
 const relayout = () => layout(true);
