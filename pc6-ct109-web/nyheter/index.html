@@ -7,15 +7,15 @@
 <style>
 :root{--bg:#0f1115;--card:#161920;--line:#252a35;--text:#e6e8ef;--dim:#878fa3;--accent:#7dcfff}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--text);font:calc(13.5px*var(--z,1))/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:inherit;text-decoration:none}
 header{position:sticky;top:0;z-index:2;background:rgba(15,17,21,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:6px 12px}
 .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-h1{font-size:16px;margin:0 8px 0 0;white-space:nowrap}
-.ver{color:var(--dim);font-size:11px;margin:0 10px 0 -2px;white-space:nowrap;align-self:center}.ver b{color:var(--accent);font-weight:600}.ver:hover{color:var(--text)}
-.meta{color:var(--dim);font-size:12px}
+h1{font-size:calc(16px*var(--z,1));margin:0 8px 0 0;white-space:nowrap}
+.ver{color:var(--dim);font-size:calc(11px*var(--z,1));margin:0 10px 0 -2px;white-space:nowrap;align-self:center}.ver b{color:var(--accent);font-weight:600}.ver:hover{color:var(--text)}
+.meta{color:var(--dim);font-size:calc(12px*var(--z,1))}
 .meta a,a.meta{color:var(--accent)}
-nav a{font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+nav a{font-size:calc(12px*var(--z,1));background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 nav a:hover{border-color:var(--accent)}
 nav a.tema{border-style:dashed}
 /* regioner: hver region har sin fane. Alle land vises også under Alle/Land; bare USA-delstatene (regonly) står kun i sin fane og i Tilfeldig */
@@ -24,27 +24,28 @@ body.vr-norden .reg:not(.reg-norden):not(.pick),body.vr-usa .reg:not(.reg-usa):n
 body.vr-asia .reg:not(.reg-asia):not(.pick),body.vr-afrika .reg:not(.reg-afrika):not(.pick),body.vr-midtosten .reg:not(.reg-midtosten):not(.pick){display:none}
 /* ★ favoritter og 🎲 wildcard-grupper (lagres i nettleseren) */
 .fv{display:inline-flex;gap:4px;align-items:center;margin-left:6px;vertical-align:middle}
-.star{background:none;border:0;padding:0 2px;cursor:pointer;font-size:14px;line-height:1;color:var(--dim)}
+.star{background:none;border:0;padding:0 2px;cursor:pointer;font-size:calc(14px*var(--z,1));line-height:1;color:var(--dim)}
 .star.on{color:#e0af68}
-.swap{display:none;background:none;border:0;padding:0 2px;cursor:pointer;font-size:13px;line-height:1;color:var(--dim)}
+.swap{display:none;background:none;border:0;padding:0 2px;cursor:pointer;font-size:calc(13px*var(--z,1));line-height:1;color:var(--dim)}
 body.v-fav section:not(.wild) .swap.res,body.v-fav section.wild .swap.redraw,body.v-fav section.wild .swap.free{display:inline-block}
-body.v-fav section.wild .fv::after{content:"wildcard";font-size:11px;color:var(--accent)}
-.grp{font-size:10.5px;background:var(--bg);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:0 4px;cursor:pointer}
+body.v-fav section.wild .fv::after{content:"wildcard";font-size:calc(11px*var(--z,1));color:var(--accent)}
+.grp{font-size:calc(10.5px*var(--z,1));background:var(--bg);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:0 4px;cursor:pointer}
 .grp.on{color:var(--accent);border-color:var(--accent)}
-#favbar{display:none;margin-top:5px;font-size:12px;color:var(--dim)}
+#favbar{display:none;margin-top:5px;font-size:calc(12px*var(--z,1));color:var(--dim)}
 body.v-fav #favbar{display:block}
-#favbar input{width:90px;font-size:11px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:1px 4px;margin-left:3px}
-#favbar select,#optWS{font-size:12px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:4px}
+#favbar input{width:90px;font-size:calc(11px*var(--z,1));background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:1px 4px;margin-left:3px}
+#favbar select,#optWS{font-size:calc(12px*var(--z,1));background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:4px}
 #favempty{color:#e0af68;margin-left:10px}
-nav select{font-size:12px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:999px;padding:1px 6px}
-.zb{cursor:pointer;font:600 12px system-ui;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 8px;margin-right:4px}
+nav select{font-size:calc(12px*var(--z,1));background:var(--card);color:inherit;border:1px solid var(--line);border-radius:999px;padding:1px 6px}
+.zv{font:600 calc(11px*var(--z,1)) system-ui;color:var(--dim);margin-right:4px;min-width:2.8em;display:inline-block;text-align:center}
+.zb{cursor:pointer;font:600 calc(12px*var(--z,1)) system-ui;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 8px;margin-right:4px}
 .zb:hover{border-color:var(--accent)}
 .tabs{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-right:6px}
-.tabs b{cursor:pointer;font-weight:500;font-size:12px;padding:2px 10px;color:var(--dim)}
+.tabs b{cursor:pointer;font-weight:500;font-size:calc(12px*var(--z,1));padding:2px 10px;color:var(--dim)}
 .tabs b.on{background:#24324a;color:var(--text)}
 body.v-land section.k-tema,body.v-tema section.k-land,body.v-land nav a.tema,body.v-tema nav a.land,body.v-tema nav select.land{display:none}
-.ctl{margin-top:4px;font-size:12px;color:var(--dim)}
-.chip{cursor:pointer;user-select:none;display:inline-block;font-size:11px;border-radius:999px;padding:0 7px;border:1px solid currentColor;margin-right:3px}
+.ctl{margin-top:4px;font-size:calc(12px*var(--z,1));color:var(--dim)}
+.chip{cursor:pointer;user-select:none;display:inline-block;font-size:calc(11px*var(--z,1));border-radius:999px;padding:0 7px;border:1px solid currentColor;margin-right:3px}
 .chip.off{opacity:.3;text-decoration:line-through}
 .ctl label{cursor:pointer;margin-left:10px}
 main{display:flex;gap:10px;align-items:flex-start;padding:10px 12px 30px}
@@ -54,38 +55,38 @@ main{display:flex;gap:10px;align-items:flex-start;padding:10px 12px 30px}
 #jump button:active{opacity:1}
 body.attop #jtop{visibility:hidden}
 section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px 8px;margin:0 0 10px;scroll-margin-top:90px}
-h2{font-size:14px;margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline;cursor:pointer}
-h2 small{color:var(--dim);font-weight:400;font-size:11px}
+h2{font-size:calc(14px*var(--z,1));margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline;cursor:pointer}
+h2 small{color:var(--dim);font-weight:400;font-size:calc(11px*var(--z,1))}
 section.shut > :not(h2){display:none}
 section.shut h2{margin:0}
 ol,ul{margin:0;padding-left:18px}
 li{margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.wrap li{white-space:normal}
-.t{display:inline-block;min-width:26px;color:var(--text);font-size:11px;margin-right:4px;text-align:right}
+.t{display:inline-block;min-width:26px;color:var(--text);font-size:calc(11px*var(--z,1));margin-right:4px;text-align:right}
 ol,ul{list-style:none;padding-left:0!important}
 li.extra{display:none}
 section.open li.extra{display:list-item}
 li a{font-weight:550}
 li a:visited{color:#a8a2c2}
 li a:hover{color:var(--accent);text-decoration:underline}
-.m{color:var(--dim);font-size:11px;font-weight:400;white-space:nowrap}
-.orig{display:none;color:var(--dim);font-size:11px;font-style:italic}
+.m{color:var(--dim);font-size:calc(11px*var(--z,1));font-weight:400;white-space:nowrap}
+.orig{display:none;color:var(--dim);font-size:calc(11px*var(--z,1));font-style:italic}
 body.showorig .orig{display:block}
-.ing{display:none;white-space:normal;color:var(--text);font-size:11.5px;line-height:1.35;margin:1px 0 4px 0}
+.ing{display:none;white-space:normal;color:var(--text);font-size:calc(11.5px*var(--z,1));line-height:1.35;margin:1px 0 4px 0}
 body.ingress .ing{display:block}
-button.more{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;font-size:12px}
-.err{color:#e0af68;font-size:11px;margin:2px 0}
+button.more{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;font-size:calc(12px*var(--z,1))}
+.err{color:#e0af68;font-size:calc(11px*var(--z,1));margin:2px 0}
 .papers{margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
 .paper{margin-top:4px}
-.paper h3{font-size:12px;margin:0;font-weight:600;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.paper h3{font-size:calc(12px*var(--z,1));margin:0;font-weight:600;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .paper h3 a{color:inherit}  /* avisnavnet i ståstedsfargen */
 .paper ul{padding-left:16px}
 .paper li{margin:1px 0 2px}
 .paper li a{font-weight:450;color:var(--text)}  /* overskriftene hvite */
 body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .paper li:nth-child(n+6){display:none}
-.ctl select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:4px;font-size:12px}
-.via{color:var(--dim);font-size:10px;font-weight:400}
-.lean{display:inline-block;font-size:10px;font-weight:500;border-radius:999px;padding:0 6px;border:1px solid currentColor;line-height:1.5}
+.ctl select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:4px;font-size:calc(12px*var(--z,1))}
+.via{color:var(--dim);font-size:calc(10px*var(--z,1));font-weight:400}
+.lean{display:inline-block;font-size:calc(10px*var(--z,1));font-weight:500;border-radius:999px;padding:0 6px;border:1px solid currentColor;line-height:1.5}
 .l-ytre-venstre{color:#ff5c7a}.l-venstre{color:#ff9e9e}.l-sentrum{color:#c0caf5}.l-høyre{color:#7aa2f7}.l-ytre-høyre{color:#2f7bff}
 .l-allmenn{color:#9ece6a}.l-statlig{color:#e0af68}.l-opposisjon{color:#bb9af7}.l-ukjent{color:#6b7280}
 .hide-ytre-venstre .paper.l-ytre-venstre,.hide-venstre .paper.l-venstre,.hide-sentrum .paper.l-sentrum,.hide-høyre .paper.l-høyre,
@@ -104,7 +105,7 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
   body #cfg{display:inline-block}
   body #qb{display:inline-block}
   body #q{display:none}
-  body.qopen #q{display:block;flex-basis:100%;width:auto;margin:2px 0;font-size:14px}
+  body.qopen #q{display:block;flex-basis:100%;width:auto;margin:2px 0;font-size:calc(14px*var(--z,1))}
   body.qopen #qb{border-color:var(--accent)}
   .zb{padding:3px 7px;margin-right:2px}
   .tabs{flex-basis:100%}
@@ -114,17 +115,19 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
   body:not(.cfg) .ctl,body:not(.cfg) #gnames,body:not(.cfg) #gnames-l{display:none}
   .grp{max-width:2.6em}
   .grp.on{max-width:6.5em}
-  h2 small{white-space:nowrap}
+  h2{flex-wrap:wrap;column-gap:6px}
+  h2 small{white-space:normal;margin-left:auto;text-align:right}  /* bryt heller enn å gjøre siden bredere enn skjermen */
+  html,body{overflow-x:clip}  /* sikkerhetsnett: ingenting skal kunne gjøre siden bredere, ellers krymper iPhone hele siden */
 }
 #cfg{display:none}
 #qb{display:none}
-#q{width:7.5em;font-size:12px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin-right:4px}
+#q{width:7.5em;font-size:calc(12px*var(--z,1));background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin-right:4px}
 #q:focus{outline:none;border-color:var(--accent)}
 /* søk: bare treffene vises, uansett fane, og de er åpne */
 body.q main section:not(.qhit){display:none!important}
 body.q main section.qhit{display:block!important}
 body.q section.qhit.shut > :not(h2):not([style*="none"]){display:revert}
-#qnone{display:none;color:#e0af68;font-size:12px;padding:10px 12px}
+#qnone{display:none;color:#e0af68;font-size:calc(12px*var(--z,1));padding:10px 12px}
 body.q.qnone #qnone{display:block}
 #meta:not(.err){display:none}  /* oppdateringstid vises ikke; bare feilmelding */
 #meta.err{margin-right:8px}
@@ -135,7 +138,7 @@ body.cfg #cfg{border-color:var(--accent)}
 <header>
   <div class="row">
     <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.024</b></a>
-    <button class="zb" id="zm" title="Smaller text">A−</button><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
+    <button class="zb" id="zm" title="Smaller text">A−</button><span class="zv" id="zv" title="Text size"></span><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
     <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: only your favourites (or one of your groups – choose below). 🔀 in a box reserves that place for a random wildcard; the favourite moves down">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
   <div class="ctl">
@@ -257,7 +260,11 @@ function applyQuery(){
   document.body.classList.toggle("qnone", !!q && !hits);
 }
 function applyPrefs(){
-  document.body.style.zoom = store("zoom") || (innerWidth < 760 ? 1 : 1.2);
+  // Tekststørrelse: skalerer skriftene (--z), ikke hele siden – CSS zoom gjorde siden for bred i Safari på iPhone
+  const z = store("zoom") || (innerWidth < 760 ? 1 : 1.2);
+  document.body.style.zoom = "";
+  document.documentElement.style.setProperty("--z", z);
+  document.getElementById("zv").textContent = Math.round(z * 100) + "%";
   const view = store("view") || "alle";
   document.body.className = [document.body.classList.contains("cfg") ? "cfg" : "", document.body.classList.contains("q") ? "q" : "", document.body.classList.contains("qopen") ? "qopen" : "", scrollY < 200 ? "attop" : "",  "v-" + view, view.startsWith("r-") ? "vr vr-" + view.slice(2) : "", store("orig") ? "showorig" : "", store("ing") ? "ingress" : "", store("wrap") ? "wrap" : "", "pp" + (store("pp") || (store("three") ? 3 : 2)), ...[...hidden].map(l => "hide-" + cls(l))].join(" ");
   document.getElementById("optOrig").checked = !!store("orig");
@@ -487,7 +494,7 @@ function layout(force){
   const main = document.getElementById("main");
   const secs = [...main.querySelectorAll("section")].sort((a, b) => +a.dataset.i - +b.dataset.i);
   const all = arrange(secs);
-  const n = Math.max(1, Math.floor((main.clientWidth + 10) / 340));
+  const n = Math.max(1, Math.floor((main.clientWidth + 10) / (340 * (store("zoom") || (innerWidth < 760 ? 1 : 1.2)))));
   if (!secs.length || (n === lastCols && !force)) return;
   lastCols = n;
   const cols = Array.from({length: n}, () => { const c = document.createElement("div"); c.className = "col"; return c; });

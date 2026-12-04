@@ -71,6 +71,8 @@ Nyhetssiden har eget versjonsnummer etter samme regler som kartet: «versjon <b>
 
 **Hopp (fra v1.022, gjennomsiktige fra v1.024):** to små, halvgjennomsiktige runde knapper som flyter over teksten helt ute ved høyre kant: ⬇ ruller til neste land/tema (boksen som starter nærmest under toppen av skjermen; øverst på siden hoppes første rad over), ⬆ til toppen (skjult når du er øverst). På mobil står de 84 px opp så Safaris verktøylinje ikke dekker dem.
 
+**Tekststørrelse (fra v1.025):** A−/A+ skalerer skriftene via CSS-variabelen `--z` (lagret i `nyh-zoom`, 70–220 %), ikke `zoom` på hele siden; prosenten står mellom knappene. På mobil brytes infolinjen i boksoverskriften i stedet for å gjøre siden bredere enn skjermen (det fikk iPhone til å krympe hele siden), og `overflow-x:clip` på html/body er sikkerhetsnett. Kolonnebredden på PC er 340 px × størrelsen.
+
 **Favoritter (fra v1.021):** ★-fanen viser favorittene (eller valgt gruppe) og ingen automatiske wildcards. Favorittene fjernes aldri: 🔀 i en favorittboks reserverer den plassen til et wildcard, og favoritten flyttes én plass ned. Wildcard-boksen er merket «wildcard»; 🔀 der trekker et nytt, ✕ gir plassen tilbake til favorittene. Wildcards trekkes fra «wildcards from» (ellers temaer og land med BNP < 600 mrd USD) og trekkes på nytt ved hvert klikk på ★-fanen. Plassnumrene lagres i `nyh-wpos`.
 
 ### 🎲 Tilfeldig-fane
