@@ -95,6 +95,8 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
   /* mobil: innstillingene ligger bak ⚙, så nyhetene kommer rett under fanene */
   body #cfg{display:inline-block}
   .zb{padding:3px 7px;margin-right:2px}
+  .tabs{flex-basis:100%}
+  body.compact h1 .nm,body.compact2 .ver{display:none}  /* får ikke toppen plass på én linje, skjules ordet «News» */
   h1{margin-right:4px}
   .ver{margin:0 4px 0 0}
   body:not(.cfg) .ctl,body:not(.cfg) #gnames,body:not(.cfg) #gnames-l{display:none}
@@ -111,7 +113,7 @@ body.cfg #cfg{border-color:var(--accent)}
 <body>
 <header>
   <div class="row">
-    <h1>📰 News</h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.010</b></a>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.010</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button>
     <span class="tabs" id="tabs"><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b><b data-v="r-norden">🇳🇴 Scandinavia</b><b data-v="r-europa">🇪🇺 Europe</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="tilf" title="8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲 Random</b><b data-v="fav" title="Your favourites or one of your wildcard groups – choose below">★ Favourites</b></span>
   </div>
@@ -193,10 +195,19 @@ const rk = k => { if (!RND.has(k)) RND.set(k, Math.random()); return RND.get(k);
 const isShut = c => c.tier === 2 && !c.region ? !unshut.has(c.code) : shut.has(c.code);  // regionland er åpne i sin egen fane
 let DATA = null;
 const hidden = new Set(store("hidden") || []);
+// toppen på mobil: ⚙ skal stå på samme linje som 📰 – ellers skjules ordet «News»
+function fitTop(){
+  const b = document.body, cfg = document.getElementById("cfg"), h1 = document.querySelector("h1");
+  const wraps = () => cfg.offsetParent && cfg.getBoundingClientRect().top >= h1.getBoundingClientRect().bottom - 2;
+  b.classList.remove("compact", "compact2");
+  if (wraps()) b.classList.add("compact");
+  if (wraps()) b.classList.add("compact2");  // fortsatt for bredt: skjul også versjonsnummeret
+}
+addEventListener("resize", fitTop);
 function applyPrefs(){
   document.body.style.zoom = store("zoom") || (innerWidth < 760 ? 1 : 1.2);
   const view = store("view") || "alle";
-  document.body.className = [document.body.classList.contains("cfg") ? "cfg" : "", "v-" + view, view.startsWith("r-") ? "vr vr-" + view.slice(2) : "", store("orig") ? "showorig" : "", store("ing") ? "ingress" : "", store("wrap") ? "wrap" : "", "pp" + (store("pp") || (store("three") ? 3 : 2)), ...[...hidden].map(l => "hide-" + cls(l))].join(" ");
+  document.body.className = [document.body.classList.contains("cfg") ? "cfg" : "",  "v-" + view, view.startsWith("r-") ? "vr vr-" + view.slice(2) : "", store("orig") ? "showorig" : "", store("ing") ? "ingress" : "", store("wrap") ? "wrap" : "", "pp" + (store("pp") || (store("three") ? 3 : 2)), ...[...hidden].map(l => "hide-" + cls(l))].join(" ");
   document.getElementById("optOrig").checked = !!store("orig");
   document.getElementById("optIng").checked = !!store("ing");
   document.getElementById("optWrap").checked = !!store("wrap");
@@ -204,6 +215,7 @@ function applyPrefs(){
   document.getElementById("optXN").value = String(xMax());
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("off", hidden.has(c.dataset.l)));
   document.querySelectorAll(".tabs b").forEach(b => b.classList.toggle("on", b.dataset.v === (store("view") || "alle")));
+  fitTop();
 }
 document.getElementById("chips").innerHTML = LEANS.map(l => `<span class="chip l-${cls(l)}" data-l="${l}">${leanEn(l)}</span>`).join("");
 document.getElementById("chips").onclick = e => {
