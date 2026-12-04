@@ -18,11 +18,19 @@ Nettverkskartet hører IKKE hjemme her: det ligger i Gitea (Kingpro500/nettverks
 og publiseres med `nettkart-publish` på CT120.
 
 Valg:  --no-deploy   merge, men ikke deploy (rapporteres som ikke deployet)
+       --av=NAVN     hvem som leverer (står i nyhetssidens endringslogg; standard: brukernavnet)
+
+Nyhetssiden (pc6-ct109-web/nyheter/) har eget versjonsnummer, etter samme regler som kartet:
+endres noe der, setter homelab-pr selv neste versjon («versjon <b>X.Y</b>» i index.html) og legger
+en linje øverst i nyheter/endringer.html med tittelen. Ikke rør versjonen eller loggen for hånd.
 
 Tilgang: GITHUB_TOKEN og KOMODO_* leses fra /home/hermes/.hermes/.env (på CT130),
 eller hentes derfra over SSH via pc7 (fra pc6). Verdier skrives aldri ut.
 Kilde: GitHub homelab-komodo, scripts/homelab-pr.
 """
+import datetime
+import getpass
+import html
 import json
 import os
 import re
@@ -31,6 +39,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import zoneinfo
 
 REPO = "Kingpro500/homelab-komodo"
 HERMES_ENV = "/home/hermes/.hermes/.env"
@@ -47,6 +56,43 @@ INSTALL_HINTS = {
 }
 # Installeres automatisk når skriptet kjører som hermes på CT130.
 LOCAL_INSTALL = {DRIFT_SRC: "~/.hermes/scripts/homelab_drift_check.py"}
+
+
+NYH = "pc6-ct109-web/nyheter/"
+NYH_PAGE, NYH_LOG = NYH + "index.html", NYH + "endringer.html"
+NYH_VER = re.compile(r"versjon <b>(\d+)\.(\d+)</b>")
+NYH_MARK = "<!-- NYE LINJER HER -->"
+
+
+def bump_nyheter(title, av):
+    """Nyhetssidens versjon (som kartets): neste versjon + logglinje når nyheter/ er endret."""
+    changed = git("diff", "--name-only", "origin/main...HEAD").splitlines()
+    if not any(f.startswith(NYH) and f != NYH_LOG for f in changed):
+        return None
+    page, log = open(NYH_PAGE, encoding="utf-8").read(), open(NYH_LOG, encoding="utf-8").read()
+    cur = NYH_VER.search(page)
+    if not cur or NYH_MARK not in log:
+        die("nyhetssiden mangler «versjon <b>X.Y</b>» i %s eller «%s» i %s." % (NYH_PAGE, NYH_MARK, NYH_LOG))
+    base = git("show", "origin/main:" + NYH_PAGE, check=False)
+    old = NYH_VER.search(base.stdout) if base.returncode == 0 else None
+    cur_t = (int(cur.group(1)), int(cur.group(2)))
+    if old:
+        old_t = (int(old.group(1)), int(old.group(2)))
+        new_t = cur_t if cur_t > old_t else (old_t[0], old_t[1] + 1)
+    else:
+        new_t = cur_t
+    ver = "%d.%d" % new_t
+    page = NYH_VER.sub("versjon <b>%s</b>" % ver, page, count=1)
+    if ">v%s<" % ver not in log:
+        row = "<tr><td>v%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+            ver, datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Oslo")).strftime("%Y-%m-%d %H:%M"), html.escape(av), html.escape(title))
+        log = log.replace(NYH_MARK, NYH_MARK + "\n" + row, 1)
+    open(NYH_PAGE, "w", encoding="utf-8").write(page)
+    open(NYH_LOG, "w", encoding="utf-8").write(log)
+    git("add", NYH_PAGE, NYH_LOG)
+    if git("diff", "--cached", "--name-only"):
+        git("commit", "-q", "-m", "nyhetssiden versjon %s: %s" % (ver, title))
+    return ver
 
 
 def die(msg):
@@ -106,6 +152,8 @@ def http(method, url, headers, data=None, ok=()):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     flags = {a for a in sys.argv[1:] if a.startswith("--")}
+    av = next((f[5:] for f in flags if f.startswith("--av=")), "") or getpass.getuser()
+    flags = {f for f in flags if not f.startswith("--av=")}
     if len(args) != 1 or not args[0].strip() or flags - {"--no-deploy"}:
         print(__doc__)
         return 2
@@ -147,6 +195,7 @@ def main():
         git("rebase", "--abort", check=False)
         die("grenen %s kolliderer med nyere endringer i main (rebase-konflikt). Løs konflikten i klonen "
             "og kjør homelab-pr på nytt. Ingenting er pushet." % branch)
+    nyh_ver = bump_nyheter(title, av)
     tip = git("rev-parse", "HEAD")
     changed = git("diff", "--name-only", "origin/main...HEAD").splitlines()
     # Finnes grenen på GitHub fra før, må alt som ligger der allerede være med i det vi leverer.
@@ -197,6 +246,8 @@ def main():
     git("branch", "-D", branch, check=False)
 
     print("✅ MERGET: PR #%d «%s» -> main %s. Grenen %s er slettet." % (num, title, merged[:7], branch))
+    if nyh_ver:
+        print("📰 Nyhetssiden: versjon %s (linje i %s)." % (nyh_ver, NYH_LOG))
 
     # Deploy
     pending = []

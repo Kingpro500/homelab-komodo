@@ -61,6 +61,9 @@ enn norsk, svensk, dansk og engelsk maskinoversatt til norsk.
 - **USA, Storbritannia og Israel bare som wildcard (4. des 2026):** de tre (`WONLY` i `index.html`) vises som vanlige land bare i egen region (USA i Amerika, Storbritannia i Europa, Israel i Midtøsten). I alle andre faner – Alle, Land, Skandinavia, USA-stater, Tilfeldig osv. – er de bare med i trekningen av de 2 wildcardene, og skjules ellers. Klikk på dem i menyen viser dem likevel.
 - **Døde kilder byttet (29. nov 2026):** 31 kilder som ikke ga saker er byttet med andre aviser i samme land/tema, valgt blant kandidater som ble testet med henterens egen kode (ferske saker kreves). Der samme fløy ikke fantes med fungerende strøm er det valgt nærmeste: Belgia mistet ytre venstre (Solidaire/PVDA blokkerer, erstattet med La Libre Belgique), Ecuadors Expreso er erstattet av søsteravisen Extra. Top Channel (Albania) er fjernet uten erstatning. X-kontoene AOC og NRK gir fortsatt lite via søk.
 
+### Versjonsnummer og endringslogg (fra 4. des 2026)
+Nyhetssiden har eget versjonsnummer etter samme regler som kartet: «versjon <b>X.Y</b>» øverst på siden (ved «← Nettverkskartet»), lenket til `nyheter/endringer.html` – én linje per versjon, nyeste øverst, bare tillegg. **Ikke sett versjon eller logglinje for hånd:** `homelab-pr "tittel" --av=<agent>` gjør det selv når noe i `nyheter/` er endret (neste ledige Y, tittelen som endringsnotat, norsk tid). Større omlegging: sett X høyere for hånd i `index.html`, så beholdes den. Første versjon: 1.0.
+
 ### 🎲 Tilfeldig-fane
 Fanen «🎲 Tilfeldig» (fra 4. des 2026): 8 tilfeldige land (ikke USA-delstater), nye ved hvert klikk på fanen, sortert som de andre fanene – de største av dem etter BNP i øverste halvdel sammen med 2 wildcards (tilfeldige temaer eller mindre land), resten under; Norge først hvis Norge er trukket (med avisene stokket). Knappen «🎲 5 tilfeldige» er fjernet.
 

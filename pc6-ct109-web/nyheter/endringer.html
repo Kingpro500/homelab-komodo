@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nyheter – endringslogg</title>
+<style>
+:root{--bg:#0f1115;--card:#161920;--line:#252a35;--text:#e6e8ef;--dim:#878fa3;--accent:#7dcfff}
+html,body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:0 0 4px}
+p{color:var(--dim);margin:0 0 14px}
+a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600}
+td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--accent)}
+td:nth-child(2){white-space:nowrap;color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+<h1>📰 Nyheter – endringslogg</h1>
+<p>Én linje per versjon, nyeste øverst. Versjonen og linjen settes automatisk av <code>homelab-pr</code> når nyhetssiden endres; loggen er bare tillegg. <a href="./">← Til nyhetssiden</a></p>
+<table>
+<thead><tr><th>Versjon</th><th>Tid</th><th>Av</th><th>Endring</th></tr></thead>
+<tbody>
+<!-- NYE LINJER HER -->
+<tr><td>v1.0</td><td>2026-12-04 10:00</td><td>claude</td><td>nyheter: eget versjonsnummer og endringslogg, satt automatisk av homelab-pr</td></tr>
+</tbody>
+</table>
+<p style="margin-top:14px">Endringer før versjon 1.0 (til og med 4. des 2026) finnes i git-historikken til <code>pc6-ct109-web/nyheter/</code> i homelab-komodo.</p>
+</main>
+</body>
+</html>
