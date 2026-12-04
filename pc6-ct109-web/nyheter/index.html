@@ -26,6 +26,8 @@ body.vr-asia .reg:not(.reg-asia):not(.pick),body.vr-afrika .reg:not(.reg-afrika)
 .fv{display:inline-flex;gap:4px;align-items:center;margin-left:6px;vertical-align:middle}
 .star{background:none;border:0;padding:0 2px;cursor:pointer;font-size:calc(14px*var(--z,1));line-height:1;color:var(--dim)}
 .star.on{color:#e0af68}
+.paper h3 .pst{font-size:calc(12px*var(--z,1));padding:0 1px}
+body.v-fav section.ponly > ol,body.v-fav section.ponly > .more{display:none}
 .swap{display:none;background:none;border:0;padding:0 2px;cursor:pointer;font-size:calc(13px*var(--z,1));line-height:1;color:var(--dim)}
 body.v-fav section:not(.wild) .swap.res,body.v-fav section.wild .swap.redraw,body.v-fav section.wild .swap.free{display:inline-block}
 body.v-fav section.wild .fv::after{content:"wildcard";font-size:calc(11px*var(--z,1));color:var(--accent)}
@@ -181,6 +183,15 @@ const shut = new Set(store("shut") || []);
 const unshut = new Set(store("unshut") || []);  // mindre land er lukket som standard; disse har du åpnet
 // ★ favoritter og 🎲 wildcard-grupper 1–5: alt lagres i nettleseren (localStorage)
 const favSet = () => new Set(store("fav") || []);
+// ★ ved en avis: nøkkel "landkode|avisnavn" i nyh-fpap. Favorittaviser står først i boksen; i ★-fanen vises også land der du bare har favorittaviser (da bare de avisene).
+const fpap = () => new Set(store("fpap") || []);
+const fpapCodes = () => new Set([...fpap()].map(k => k.split("|")[0]));
+const favPlus = fm => (store("favsrc") || "fav") === "fav" ? new Set([...fm, ...fpapCodes()]) : fm;
+function togglePaper(btn){
+  const k = btn.dataset.k, f = fpap(); f.has(k) ? f.delete(k) : f.add(k); store("fpap", [...f]);
+  renderSources(k.split("|")[0]); refreshGroupUI();
+  if ((store("view") || "alle") === "fav") relayout();
+}
 const grpMap = () => store("grp") || {};
 const gName = n => (store("gname") || {})[n] || "Group " + n;
 const members = src => src === "fav" ? favSet() : new Set(Object.entries(grpMap()).filter(([, g]) => "g" + g === src).map(([c]) => c));
@@ -196,10 +207,10 @@ function refreshGroupUI(){
   const fav = favSet(), gm = grpMap(), cnt = n => Object.values(gm).filter(g => +g === n).length;
   const ws = store("wsrc") || "all", fs = store("favsrc") || "fav";
   document.getElementById("optWS").innerHTML = `<option value="all">all topics and smaller countries</option>` + [1, 2, 3, 4, 5].map(n => `<option value="${n}"${ws == n ? " selected" : ""}>🎲 ${esc(gName(n))} (${cnt(n)})</option>`).join("");
-  document.getElementById("optFS").innerHTML = `<option value="fav"${fs === "fav" ? " selected" : ""}>★ favourites (${fav.size})</option>` + [1, 2, 3, 4, 5].map(n => `<option value="g${n}"${fs === "g" + n ? " selected" : ""}>🎲 ${esc(gName(n))} (${cnt(n)})</option>`).join("");
+  document.getElementById("optFS").innerHTML = `<option value="fav"${fs === "fav" ? " selected" : ""}>★ favourites (${fav.size}${fpap().size ? " + " + fpap().size + " papers" : ""})</option>` + [1, 2, 3, 4, 5].map(n => `<option value="g${n}"${fs === "g" + n ? " selected" : ""}>🎲 ${esc(gName(n))} (${cnt(n)})</option>`).join("");
   document.querySelectorAll("select.grp").forEach(sel => { const c = sel.closest("section").id; sel.innerHTML = grpOptions(c); sel.classList.toggle("on", !!gm[c]); });
   const m = members(fs);
-  document.getElementById("favempty").textContent = m.size ? "" : fs === "fav" ? "No favourites yet – click ☆ in a box heading." : "This group is empty – pick 🎲 " + gName(+fs.slice(1)) + " in a box heading.";
+  document.getElementById("favempty").textContent = m.size || (fs === "fav" && fpap().size) ? "" : fs === "fav" ? "No favourites yet – click ☆ in a box heading or next to a newspaper." : "This group is empty – pick 🎲 " + gName(+fs.slice(1)) + " in a box heading.";
 }
 function toggleFav(code, btn){
   const f = favSet(); f.has(code) ? f.delete(code) : f.add(code); store("fav", [...f]);
@@ -222,7 +233,7 @@ function reserveSlot(code){ const i = FAVORDER.indexOf(code); if (i < 0) return;
 function freeSlot(code){ const p = document.getElementById(code)?.dataset.slot; if (p == null) return; store("wpos", wpos().filter(x => x !== +p)); delete WSEL[p]; relayout(); }
 function redrawSlot(code){
   const p = document.getElementById(code)?.dataset.slot; if (p == null) return;
-  const used = new Set(Object.values(WSEL)), c = wildPool(members(store("favsrc") || "fav")).filter(s => !used.has(s.id));
+  const used = new Set(Object.values(WSEL)), c = wildPool(favPlus(members(store("favsrc") || "fav"))).filter(s => !used.has(s.id));
   if (c.length) { WSEL[p] = c[Math.floor(Math.random() * c.length)].id; relayout(); }
 }
 function setGroup(code, sel){
@@ -339,14 +350,15 @@ function goTo(code){
 }
 const li = (it, extraCls, showSource) => `
   <li class="${extraCls}"><span class="t">${esc(ago(it.published))}</span><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" title="${esc(it.title)}${it.ingress ? "\n\n" + esc(it.ingress) : ""}${it.original ? "\n\n" + esc(it.original) : ""}${showSource && it.source ? "\n— " + esc(it.source) : ""}">${esc(it.title)}</a>${showSource && it.source ? `<span class="m"> · ${esc(it.source)}</span>` : ""}${it.original ? `<span class="orig">${esc(it.original)}</span>` : ""}${it.ingress ? `<span class="ing">${esc(it.ingress)}</span>` : ""}</li>`;
-function papersHtml(l){
-  return l.map(p => `
-      <div class="paper l-${cls(p.lean)}"><h3><a href="${esc(p.home)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a>
+function papersHtml(l, code){
+  const fp = fpap();
+  return l.map(p => { const k = code + "|" + p.name, on = fp.has(k); return `
+      <div class="paper l-${cls(p.lean)}"><h3><button class="star pst${on ? " on" : ""}" data-k="${esc(k)}" title="${on ? "Remove this paper from" : "Add this paper to"} favourites" onclick="togglePaper(this)">${on ? "★" : "☆"}</button><a href="${esc(p.home)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a>
         <span class="lean l-${cls(p.lean)}">${esc(leanEn(p.lean))}</span>
         ${p.via === "side" ? `<span class="via" title="Link page without RSS; headlines are read directly from the source's front page (no timestamps)">from front page</span>` : ""}
         ${p.via && p.via !== "rss" && p.via !== "side" ? `<span class="via" title="No public RSS; stories found via news search (${p.via === "bing" ? "Bing" : "Google News"}) on the source's domain">via search</span>` : ""}</h3>
         ${p.items.length ? `<ul>${p.items.map((it, i) => li(it, "", false)).join("")}</ul>` : ""}
-        ${p.error ? `<p class="err">⚠ ${esc(p.error)}</p>` : ""}</div>`).join("");
+        ${p.error ? `<p class="err">⚠ ${esc(p.error)}</p>` : ""}</div>`; }).join("");
 }
 // Kilder per land: faste aviser (data.json) + ekstrakilder (extra.json, lastes i bakgrunnen).
 // Boksen viser de N første (valget «kilder per land»); overskriften viser hvor mange som faktisk vises.
@@ -361,15 +373,17 @@ function sourcesFor(code){
   const main = (MAIN[code] || []).filter(ok).sort(ord(mix ? "tp|" : code + "|"));
   const names = new Set(main.map(p => p.name));
   const xtra = (XTRA[code] || []).filter(p => ok(p) && !names.has(p.name)).sort(ord(mix ? "tp|x|" : code + "|x|"));
-  return main.concat(xtra);
+  const fp = fpap(), isF = p => fp.has(code + "|" + p.name), all = main.concat(xtra);
+  if (v === "fav" && document.getElementById(code)?.classList.contains("ponly")) return all.filter(isF);
+  return all.filter(isF).concat(all.filter(p => !isF(p)));
 }
 function renderSources(code){
   const s = document.getElementById(code); if (!s) return;
-  const all = sourcesFor(code), n = xMax(), show = n ? all.slice(0, n) : all;
+  const all = sourcesFor(code), nf = all.filter(p => fpap().has(code + "|" + p.name)).length, n = xMax() && Math.max(xMax(), nf), show = n ? all.slice(0, n) : all;
   const box = s.querySelector(":scope > .papers");
-  box.innerHTML = papersHtml(show);
+  box.innerHTML = papersHtml(show, code);
   box.style.display = show.length ? "" : "none";
-  s.querySelector("h2 .cnt").textContent = show.length < all.length ? `${show.length} of ${all.length} sources` : `${all.length} sources`;
+  s.querySelector("h2 .cnt").textContent = show.length < all.length ? `${show.length} of ${all.length} sources` : `${all.length} source${all.length === 1 ? "" : "s"}`;
 }
 const renderAllSources = () => Object.keys(MAIN).forEach(renderSources);
 async function load(){
@@ -432,17 +446,20 @@ function arrange(secs){
   const v = store("view") || "alle", reg = v.startsWith("r-") ? v.slice(2) : null;
   const isLand = s => s.classList.contains("k-land"), isTema = s => s.classList.contains("k-tema");
   const r = pre => (a, b) => rk(pre + a.id) - rk(pre + b.id);
-  secs.forEach(s => s.classList.remove("pick", "tsel", "fsel", "wild"));
+  const wasP = new Set(secs.filter(s => s.classList.contains("ponly")).map(s => s.id));
+  secs.forEach(s => s.classList.remove("pick", "tsel", "fsel", "wild", "ponly"));
   secs.forEach(s => delete s.dataset.slot);
   const fm = v === "fav" ? members(store("favsrc") || "fav") : null;
   if (fm) {
     secs.filter(s => fm.has(s.id)).forEach(s => s.classList.add("fsel"));
-    const pool = wildPool(fm).sort((a, b) => rk("fw|" + a.id) - rk("fw|" + b.id)), ps = wpos(), used = new Set();
-    ps.forEach(p => { const id = WSEL[p]; if (id && !used.has(id) && !fm.has(id) && document.getElementById(id)) used.add(id); else delete WSEL[p]; });
+    const fpl = favPlus(fm); secs.filter(s => fpl.has(s.id) && !fm.has(s.id)).forEach(s => s.classList.add("fsel", "ponly"));
+    const pool = wildPool(fpl).sort((a, b) => rk("fw|" + a.id) - rk("fw|" + b.id)), ps = wpos(), used = new Set();
+    ps.forEach(p => { const id = WSEL[p]; if (id && !used.has(id) && !fpl.has(id) && document.getElementById(id)) used.add(id); else delete WSEL[p]; });
     ps.forEach(p => { if (!WSEL[p]) { const c = pool.find(s => !used.has(s.id)); if (!c) return; WSEL[p] = c.id; used.add(c.id); } });
     Object.keys(WSEL).forEach(p => { if (!ps.includes(+p)) return delete WSEL[p]; const w = document.getElementById(WSEL[p]); w.classList.add("fsel", "wild"); w.dataset.slot = p; });
   }
   renderSources("no");
+  secs.forEach(s => { if (wasP.has(s.id) !== s.classList.contains("ponly")) renderSources(s.id); });
   // 🎲 Tilfeldig: 8 tilfeldige land (ikke delstater), nye ved hvert klikk, sortert som de andre fanene
   if (v === "tilf") secs.filter(s => isLand(s) && !s.id.startsWith("us-") && !s.classList.contains("wonly")).sort(r("all|")).slice(0, 8).forEach(s => s.classList.add("tsel"));
   const shown = secs.filter(vis), hidden = secs.filter(s => !vis(s));
