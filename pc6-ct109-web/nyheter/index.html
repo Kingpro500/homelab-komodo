@@ -94,8 +94,8 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
   .tabs b{flex:0 0 auto}
   /* mobil: innstillingene ligger bak ⚙, så nyhetene kommer rett under fanene */
   body #cfg{display:inline-block}
-  #qb{display:inline-block}
-  #q{display:none}
+  body #qb{display:inline-block}
+  body #q{display:none}
   body.qopen #q{display:block;flex-basis:100%;width:auto;margin:2px 0;font-size:14px}
   body.qopen #qb{border-color:var(--accent)}
   .zb{padding:3px 7px;margin-right:2px}
@@ -126,7 +126,7 @@ body.cfg #cfg{border-color:var(--accent)}
 <body>
 <header>
   <div class="row">
-    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.018</b></a>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.019</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
     <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: your favourites or one of your wildcard groups – choose below">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
