@@ -21,7 +21,7 @@ Valg:  --no-deploy   merge, men ikke deploy (rapporteres som ikke deployet)
        --av=NAVN     hvem som leverer (står i nyhetssidens endringslogg; standard: brukernavnet)
 
 Nyhetssiden (pc6-ct109-web/nyheter/) har eget versjonsnummer, etter samme regler som kartet:
-endres noe der, setter homelab-pr selv neste versjon («versjon <b>X.Y</b>» i index.html) og legger
+endres noe der, setter homelab-pr selv neste versjon («versjon <b>X.YYY</b>» i index.html, tre desimaler) og legger
 en linje øverst i nyheter/endringer.html med tittelen. Ikke rør versjonen eller loggen for hånd.
 
 Tilgang: GITHUB_TOKEN og KOMODO_* leses fra /home/hermes/.hermes/.env (på CT130),
@@ -72,7 +72,7 @@ def bump_nyheter(title, av):
     page, log = open(NYH_PAGE, encoding="utf-8").read(), open(NYH_LOG, encoding="utf-8").read()
     cur = NYH_VER.search(page)
     if not cur or NYH_MARK not in log:
-        die("nyhetssiden mangler «versjon <b>X.Y</b>» i %s eller «%s» i %s." % (NYH_PAGE, NYH_MARK, NYH_LOG))
+        die("nyhetssiden mangler «versjon <b>X.YYY</b>» i %s eller «%s» i %s." % (NYH_PAGE, NYH_MARK, NYH_LOG))
     base = git("show", "origin/main:" + NYH_PAGE, check=False)
     old = NYH_VER.search(base.stdout) if base.returncode == 0 else None
     cur_t = (int(cur.group(1)), int(cur.group(2)))
@@ -81,7 +81,7 @@ def bump_nyheter(title, av):
         new_t = cur_t if cur_t > old_t else (old_t[0], old_t[1] + 1)
     else:
         new_t = cur_t
-    ver = "%d.%d" % new_t
+    ver = "%d.%03d" % new_t  # tre desimaler: 1.001, 1.002 …
     page = NYH_VER.sub("versjon <b>%s</b>" % ver, page, count=1)
     if ">v%s<" % ver not in log:
         row = "<tr><td>v%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
