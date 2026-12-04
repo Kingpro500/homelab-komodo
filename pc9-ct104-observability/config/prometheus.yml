@@ -42,6 +42,11 @@ scrape_configs:
     scrape_interval: 30s
     static_configs:
       - targets: ["network-interface-exporter:9122"]
+  - job_name: bod-thermal
+    scrape_interval: 60s
+    scrape_timeout: 8s
+    static_configs:
+      - targets: ["10.0.0.135:9136"]
   - job_name: homeassistant-memory
     scrape_interval: 30s
     scrape_timeout: 20s

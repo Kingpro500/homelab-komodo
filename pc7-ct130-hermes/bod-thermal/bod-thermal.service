@@ -1,0 +1,16 @@
+[Unit]
+Description=Server closet (bod) temperature and CPU telemetry
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=hermes
+EnvironmentFile=/home/hermes/.hermes/.env
+Environment=BOD_BIND=10.0.0.135
+ExecStart=/usr/bin/python3 /opt/bod-thermal/exporter.py
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
