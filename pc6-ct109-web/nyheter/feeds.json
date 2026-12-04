@@ -3,7 +3,7 @@
  "countries": [
   {
    "code": "no",
-   "name": "Norge",
+   "name": "Norway",
    "flag": "🇳🇴",
    "lang": "no",
    "sources": [
@@ -282,11 +282,14 @@
      "lean": "sentrum",
      "bm": true
     }
+   ],
+   "also": [
+    "europa"
    ]
   },
   {
    "code": "se",
-   "name": "Sverige",
+   "name": "Sweden",
    "flag": "🇸🇪",
    "lang": "sv",
    "sources": [
@@ -455,7 +458,7 @@
   },
   {
    "code": "dk",
-   "name": "Danmark",
+   "name": "Denmark",
    "flag": "🇩🇰",
    "lang": "da",
    "sources": [
@@ -794,7 +797,7 @@
   },
   {
    "code": "gb",
-   "name": "Storbritannia og Irland",
+   "name": "United Kingdom and Ireland",
    "flag": "🇬🇧",
    "lang": "en",
    "sources": [
@@ -1408,7 +1411,7 @@
   },
   {
    "code": "de",
-   "name": "Tyskland og Østerrike",
+   "name": "Germany and Austria",
    "flag": "🇩🇪",
    "lang": "de",
    "sources": [
@@ -1625,7 +1628,7 @@
   },
   {
    "code": "fr",
-   "name": "Frankrike",
+   "name": "France",
    "flag": "🇫🇷",
    "lang": "fr",
    "sources": [
@@ -1786,7 +1789,7 @@
   },
   {
    "code": "it",
-   "name": "Italia",
+   "name": "Italy",
    "flag": "🇮🇹",
    "lang": "it",
    "sources": [
@@ -1972,7 +1975,7 @@
   },
   {
    "code": "es",
-   "name": "Spania",
+   "name": "Spain",
    "flag": "🇪🇸",
    "lang": "es",
    "sources": [
@@ -2145,7 +2148,7 @@
   },
   {
    "code": "gr",
-   "name": "Hellas",
+   "name": "Greece",
    "flag": "🇬🇷",
    "lang": "el",
    "sources": [
@@ -2306,7 +2309,7 @@
   },
   {
    "code": "hu",
-   "name": "Ungarn",
+   "name": "Hungary",
    "flag": "🇭🇺",
    "lang": "hu",
    "sources": [
@@ -2781,7 +2784,7 @@
   },
   {
    "code": "me",
-   "name": "Midtøsten",
+   "name": "Middle East",
    "flag": "🌍",
    "lang": "en",
    "sources": [],
@@ -2889,7 +2892,7 @@
   },
   {
    "code": "tr",
-   "name": "Tyrkia",
+   "name": "Turkey",
    "flag": "🇹🇷",
    "lang": "tr",
    "sources": [
@@ -3055,7 +3058,7 @@
   },
   {
    "code": "ru",
-   "name": "Russland",
+   "name": "Russia",
    "flag": "🇷🇺",
    "lang": "ru",
    "sources": [
@@ -3224,7 +3227,7 @@
   },
   {
    "code": "nl",
-   "name": "Nederland",
+   "name": "Netherlands",
    "flag": "🇳🇱",
    "lang": "nl",
    "sources": [
@@ -3364,7 +3367,7 @@
   },
   {
    "code": "ch",
-   "name": "Sveits",
+   "name": "Switzerland",
    "flag": "🇨🇭",
    "lang": "de",
    "sources": [
@@ -3507,7 +3510,7 @@
   },
   {
    "code": "pl",
-   "name": "Polen",
+   "name": "Poland",
    "flag": "🇵🇱",
    "lang": "pl",
    "sources": [
@@ -3688,7 +3691,7 @@
   },
   {
    "code": "be",
-   "name": "Belgia",
+   "name": "Belgium",
    "flag": "🇧🇪",
    "lang": "fr",
    "sources": [
@@ -3949,7 +3952,7 @@
   },
   {
    "code": "cz",
-   "name": "Tsjekkia",
+   "name": "Czechia",
    "flag": "🇨🇿",
    "lang": "cs",
    "sources": [
@@ -4208,7 +4211,7 @@
   },
   {
    "code": "ua",
-   "name": "Ukraina",
+   "name": "Ukraine",
    "flag": "🇺🇦",
    "lang": "uk",
    "sources": [
@@ -4592,7 +4595,7 @@
   },
   {
    "code": "hr",
-   "name": "Kroatia",
+   "name": "Croatia",
    "flag": "🇭🇷",
    "lang": "hr",
    "sources": [
@@ -5034,7 +5037,7 @@
   },
   {
    "code": "lt",
-   "name": "Litauen",
+   "name": "Lithuania",
    "flag": "🇱🇹",
    "lang": "lt",
    "sources": [
@@ -5337,7 +5340,7 @@
   },
   {
    "code": "ee",
-   "name": "Estland",
+   "name": "Estonia",
    "flag": "🇪🇪",
    "lang": "et",
    "sources": [
@@ -5427,7 +5430,7 @@
   },
   {
    "code": "is",
-   "name": "Island",
+   "name": "Iceland",
    "flag": "🇮🇸",
    "lang": "is",
    "sources": [
@@ -5579,7 +5582,7 @@
   },
   {
    "code": "ba",
-   "name": "Bosnia-Hercegovina",
+   "name": "Bosnia and Herzegovina",
    "flag": "🇧🇦",
    "lang": "bs",
    "sources": [
@@ -6014,7 +6017,7 @@
   },
   {
    "code": "mk",
-   "name": "Nord-Makedonia",
+   "name": "North Macedonia",
    "flag": "🇲🇰",
    "lang": "mk",
    "sources": [
@@ -6138,7 +6141,7 @@
   },
   {
    "code": "cn",
-   "name": "Kina",
+   "name": "China",
    "flag": "🇨🇳",
    "lang": "zh",
    "sources": [
@@ -6640,7 +6643,7 @@
   },
   {
    "code": "br",
-   "name": "Brasil",
+   "name": "Brazil",
    "flag": "🇧🇷",
    "lang": "pt",
    "sources": [
@@ -6972,7 +6975,7 @@
   },
   {
    "code": "kr",
-   "name": "Sør-Korea",
+   "name": "South Korea",
    "flag": "🇰🇷",
    "lang": "ko",
    "sources": [
@@ -7557,7 +7560,7 @@
   },
   {
    "code": "sa",
-   "name": "Saudi-Arabia",
+   "name": "Saudi Arabia",
    "flag": "🇸🇦",
    "lang": "ar",
    "sources": [
@@ -7907,7 +7910,7 @@
   },
   {
    "code": "ae",
-   "name": "De forente arabiske emirater",
+   "name": "United Arab Emirates",
    "flag": "🇦🇪",
    "lang": "ar",
    "sources": [
@@ -8705,7 +8708,7 @@
   },
   {
    "code": "ph",
-   "name": "Filippinene",
+   "name": "Philippines",
    "flag": "🇵🇭",
    "lang": "en",
    "sources": [
@@ -8843,7 +8846,7 @@
   },
   {
    "code": "za",
-   "name": "Sør-Afrika",
+   "name": "South Africa",
    "flag": "🇿🇦",
    "lang": "en",
    "sources": [
@@ -9494,7 +9497,7 @@
   },
   {
    "code": "kz",
-   "name": "Kasakhstan",
+   "name": "Kazakhstan",
    "flag": "🇰🇿",
    "lang": "ru",
    "sources": [
@@ -9767,7 +9770,7 @@
   },
   {
    "code": "dz",
-   "name": "Algerie",
+   "name": "Algeria",
    "flag": "🇩🇿",
    "lang": "fr",
    "sources": [
@@ -9995,7 +9998,7 @@
   },
   {
    "code": "iq",
-   "name": "Irak",
+   "name": "Iraq",
    "flag": "🇮🇶",
    "lang": "en",
    "sources": [
@@ -10314,7 +10317,7 @@
   },
   {
    "code": "ma",
-   "name": "Marokko",
+   "name": "Morocco",
    "flag": "🇲🇦",
    "lang": "fr",
    "sources": [
@@ -10459,7 +10462,7 @@
   },
   {
    "code": "uz",
-   "name": "Usbekistan",
+   "name": "Uzbekistan",
    "flag": "🇺🇿",
    "lang": "ru",
    "sources": [
@@ -10818,7 +10821,7 @@
   },
   {
    "code": "do",
-   "name": "Den dominikanske republikk",
+   "name": "Dominican Republic",
    "flag": "🇩🇴",
    "lang": "es",
    "sources": [
@@ -11204,7 +11207,7 @@
   },
   {
    "code": "et",
-   "name": "Etiopia",
+   "name": "Ethiopia",
    "flag": "🇪🇹",
    "lang": "en",
    "sources": [
@@ -11425,7 +11428,7 @@
   },
   {
    "code": "cd",
-   "name": "DR Kongo",
+   "name": "DR Congo",
    "flag": "🇨🇩",
    "lang": "fr",
    "sources": [
@@ -11793,7 +11796,7 @@
   },
   {
    "code": "ci",
-   "name": "Elfenbenskysten",
+   "name": "Côte d'Ivoire",
    "flag": "🇨🇮",
    "lang": "fr",
    "sources": [
@@ -12081,7 +12084,7 @@
   },
   {
    "code": "az",
-   "name": "Aserbajdsjan",
+   "name": "Azerbaijan",
    "flag": "🇦🇿",
    "lang": "en",
    "sources": [
@@ -12634,7 +12637,7 @@
   },
   {
    "code": "cm",
-   "name": "Kamerun",
+   "name": "Cameroon",
    "flag": "🇨🇲",
    "lang": "fr",
    "sources": [
@@ -13013,7 +13016,7 @@
   },
   {
    "code": "kh",
-   "name": "Kambodsja",
+   "name": "Cambodia",
    "flag": "🇰🇭",
    "lang": "en",
    "sources": [
@@ -14914,7 +14917,7 @@
  "topics": [
   {
    "code": "t-agg",
-   "name": "Lenke- og nyhetsaggregatorer",
+   "name": "Link and news aggregators",
    "flag": "🔗",
    "lang": "en",
    "sources": [],
@@ -15108,7 +15111,7 @@
   },
   {
    "code": "t-ki",
-   "name": "Kunstig intelligens",
+   "name": "Artificial intelligence",
    "flag": "🤖",
    "lang": "en",
    "sources": [
@@ -15147,7 +15150,7 @@
   },
   {
    "code": "t-tek",
-   "name": "Teknologi",
+   "name": "Technology",
    "flag": "💻",
    "lang": "en",
    "sources": [
@@ -15228,7 +15231,7 @@
   },
   {
    "code": "t-vit",
-   "name": "Vitenskap og helse",
+   "name": "Science and health",
    "flag": "🔬",
    "lang": "en",
    "sources": [
@@ -15303,7 +15306,7 @@
   },
   {
    "code": "t-utenriks",
-   "name": "Utenriks, strategi og tenketanker",
+   "name": "Foreign affairs, strategy and think tanks",
    "flag": "🌐",
    "lang": "en",
    "sources": [
@@ -15429,7 +15432,7 @@
   },
   {
    "code": "t-forsvar",
-   "name": "Forsvar og sikkerhet",
+   "name": "Defence and security",
    "flag": "🛡️",
    "lang": "en",
    "sources": [],
@@ -15487,7 +15490,7 @@
   },
   {
    "code": "t-okonomi",
-   "name": "Økonomi, finans og krypto",
+   "name": "Economy, finance and crypto",
    "flag": "💰",
    "lang": "en",
    "sources": [
@@ -15573,7 +15576,7 @@
   },
   {
    "code": "t-energi",
-   "name": "Energi og klima",
+   "name": "Energy and climate",
    "flag": "⚡",
    "lang": "en",
    "sources": [],
@@ -15637,7 +15640,7 @@
   },
   {
    "code": "t-forum",
-   "name": "Reddit og forum",
+   "name": "Reddit and forums",
    "flag": "💬",
    "lang": "en",
    "sources": [],
@@ -15699,7 +15702,7 @@
   },
   {
    "code": "t-substack",
-   "name": "Substack og uavhengige skribenter",
+   "name": "Substack and independent writers",
    "flag": "✍️",
    "lang": "en",
    "sources": [],
@@ -15774,7 +15777,7 @@
   },
   {
    "code": "t-fakta",
-   "name": "Faktasjekk og mediekritikk",
+   "name": "Fact-checking and media criticism",
    "flag": "🔎",
    "lang": "en",
    "sources": [],
@@ -15823,7 +15826,7 @@
   },
   {
    "code": "t-home",
-   "name": "Homelab og selvhosting",
+   "name": "Homelab and self-hosting",
    "flag": "🏠",
    "lang": "en",
    "sources": [],
@@ -15866,7 +15869,7 @@
   },
   {
    "code": "t-bil",
-   "name": "Bil, elbil og Clarkson",
+   "name": "Cars, EVs and Clarkson",
    "flag": "🚗",
    "lang": "en",
    "sources": [
@@ -15955,7 +15958,7 @@
   },
   {
    "code": "t-kultur",
-   "name": "Film, TV, musikk og spill",
+   "name": "Film, TV, music and games",
    "flag": "🎬",
    "lang": "en",
    "sources": [
@@ -16015,7 +16018,7 @@
   },
   {
    "code": "t-satire",
-   "name": "Satire og tegninger",
+   "name": "Satire and cartoons",
    "flag": "😄",
    "lang": "en",
    "sources": [],
@@ -16122,7 +16125,7 @@
   },
   {
    "code": "t-pod",
-   "name": "Podkaster (YouTube)",
+   "name": "Podcasts (YouTube)",
    "flag": "🎙️",
    "lang": "en",
    "per_paper": 5,
@@ -16227,7 +16230,7 @@
   },
   {
    "code": "t-stream",
-   "name": "Strømmere (YouTube/Twitch)",
+   "name": "Streamers (YouTube/Twitch)",
    "flag": "🎮",
    "lang": "en",
    "per_paper": 5,

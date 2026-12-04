@@ -405,7 +405,7 @@ def fetch_paper(pp, c, n=None, engines=("bing", "gnews")):
             except Exception as e2:
                 errs.append(f"{engine}: {type(e2).__name__}: {e2}"[:120])
         if not got:
-            entry["error"] = "; ".join(errs) or "ingen saker funnet"
+            entry["error"] = "; ".join(errs) or "no stories found"
             log(c["name"], pp["name"], "feilet:", entry["error"])
     return entry, got[:n]
 
