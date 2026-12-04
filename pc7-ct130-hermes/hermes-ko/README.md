@@ -1,6 +1,6 @@
 # Hermes-kø (`hermes-ko`)
 
-Hermes-kø har seks lanes (se under). `infra` og `diagnostics` har **tre samtidige plasser**,
+Hermes-kø har seks lanes (se under). `infra` har **tre samtidige plasser**, og `diagnostics` har **seks samtidige plasser**,
 de andre én. Diagnostics er fortsatt skrivebeskyttet. Maksimalt én worker per delt ressurs: to oppgaver med samme `ct:<id>` kjører
 aldri samtidig, mens oppgaver på ulike CT-er går parallelt. Køstatus ligger i SQLite på
 CT130 (`hermes-ko-store.service`), ikke i n8n.
@@ -32,7 +32,7 @@ lanes i `/etc/systemd/system/`. Alle servicefilene kjører som `User=hermes` med
 - `hermes-ko-inventory.service` → `/usr/bin/python3 /home/hermes/.hermes/scripts/hermes_ko.py run --lane inventory`
 
 De tilhørende timerfilene er `hermes-ko-infra.timer`, `hermes-ko-general.timer`,
-`hermes-ko-diagnostics.timer`, `hermes-ko-file-read.timer`,
+`hermes-ko-diagnostics.timer` til `hermes-ko-diagnostics-6.timer`, `hermes-ko-file-read.timer`,
 `hermes-ko-network-map-read.timer` og `hermes-ko-inventory.timer`. De bruker
 `OnBootSec=3min`, `Unit=<lane-service>` og `OnUnitInactiveSec=2min`, med ett
 avvik: `hermes-ko-general.timer` bruker `OnUnitActiveSec=1min` (satt av k90,

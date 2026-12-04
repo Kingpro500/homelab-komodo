@@ -1,0 +1,10 @@
+[Unit]
+Description=Hermes diagnostics queue timer 4
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=2min
+Unit=hermes-ko-diagnostics-4.service
+
+[Install]
+WantedBy=timers.target
