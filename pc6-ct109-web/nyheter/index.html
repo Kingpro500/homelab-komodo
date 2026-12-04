@@ -49,8 +49,9 @@ body.v-land section.k-tema,body.v-tema section.k-land,body.v-land nav a.tema,bod
 .ctl label{cursor:pointer;margin-left:10px}
 main{display:flex;gap:10px;align-items:flex-start;padding:10px 12px 30px}
 .col{flex:1 1 0;min-width:0}
-#jump{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:8px}
-#jump button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(36,50,74,.92);color:var(--text);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45);padding:0}
+#jump{position:fixed;right:4px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#jump button{pointer-events:auto;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(36,50,74,.35);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:rgba(255,255,255,.8);font-size:16px;line-height:1;cursor:pointer;padding:0;opacity:.75}
+#jump button:active{opacity:1}
 body.attop #jtop{visibility:hidden}
 section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px 8px;margin:0 0 10px;scroll-margin-top:90px}
 h2{font-size:14px;margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline;cursor:pointer}
@@ -133,7 +134,7 @@ body.cfg #cfg{border-color:var(--accent)}
 <body>
 <header>
   <div class="row">
-    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.023</b></a>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.024</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
     <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: only your favourites (or one of your groups – choose below). 🔀 in a box reserves that place for a random wildcard; the favourite moves down">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
