@@ -69,7 +69,7 @@ Nyhetssiden har eget versjonsnummer etter samme regler som kartet: «versjon <b>
 
 **Søk (fra v1.017):** feltet «🔍 find» i topplinjen filtrerer boksene på land- eller temanavn (f.eks. «indo» → Indonesia) i fanen du står i; lukkede bokser som treffer åpnes. På mobil ligger feltet bak 🔍-knappen (trykk igjen for å lukke og tømme), så topplinjen holder seg på én linje. Esc tømmer, Enter lukker tastaturet.
 
-**Hopp (fra v1.022):** to runde knapper nede til høyre: ⬇ ruller til neste land/tema (boksen som starter nærmest under toppen av skjermen; øverst på siden hoppes første rad over), ⬆ til toppen (skjult når du er øverst). På mobil står de 84 px opp så Safaris verktøylinje ikke dekker dem.
+**Hopp (fra v1.022, gjennomsiktige fra v1.024):** to små, halvgjennomsiktige runde knapper som flyter over teksten helt ute ved høyre kant: ⬇ ruller til neste land/tema (boksen som starter nærmest under toppen av skjermen; øverst på siden hoppes første rad over), ⬆ til toppen (skjult når du er øverst). På mobil står de 84 px opp så Safaris verktøylinje ikke dekker dem.
 
 **Favoritter (fra v1.021):** ★-fanen viser favorittene (eller valgt gruppe) og ingen automatiske wildcards. Favorittene fjernes aldri: 🔀 i en favorittboks reserverer den plassen til et wildcard, og favoritten flyttes én plass ned. Wildcard-boksen er merket «wildcard»; 🔀 der trekker et nytt, ✕ gir plassen tilbake til favorittene. Wildcards trekkes fra «wildcards from» (ellers temaer og land med BNP < 600 mrd USD) og trekkes på nytt ved hvert klikk på ★-fanen. Plassnumrene lagres i `nyh-wpos`.
 
