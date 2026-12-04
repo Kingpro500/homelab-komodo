@@ -54,7 +54,7 @@ section.shut h2{margin:0}
 ol,ul{margin:0;padding-left:18px}
 li{margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.wrap li{white-space:normal}
-.t{display:inline-block;min-width:26px;color:var(--dim);font-size:11px;margin-right:4px;text-align:right}
+.t{display:inline-block;min-width:26px;color:var(--text);font-size:11px;margin-right:4px;text-align:right}
 ol,ul{list-style:none;padding-left:0!important}
 li.extra{display:none}
 section.open li.extra{display:list-item}
@@ -71,10 +71,10 @@ button.more{background:none;border:0;color:var(--accent);cursor:pointer;padding:
 .papers{margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
 .paper{margin-top:4px}
 .paper h3{font-size:12px;margin:0;font-weight:600;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-.paper h3 a{color:var(--accent)}
+.paper h3 a{color:inherit}  /* avisnavnet i ståstedsfargen */
 .paper ul{padding-left:16px}
 .paper li{margin:1px 0 2px}
-.paper li a{font-weight:450}
+.paper li a{font-weight:450;color:var(--text)}  /* overskriftene hvite */
 body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .paper li:nth-child(n+6){display:none}
 .ctl select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:4px;font-size:12px}
 .via{color:var(--dim);font-size:10px;font-weight:400}
@@ -113,7 +113,7 @@ body.cfg #cfg{border-color:var(--accent)}
 <body>
 <header>
   <div class="row">
-    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.015</b></a>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.016</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button>
     <span class="tabs" id="tabs"><b data-v="fav" title="Your favourites or one of your wildcard groups – choose below">★ Favourites</b><b data-v="tilf" title="8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲 Random</b><b data-v="r-norden">🇳🇴 Scandinavia</b><b data-v="r-europa">🇪🇺 Europe</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
