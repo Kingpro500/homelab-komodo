@@ -113,9 +113,9 @@ body.cfg #cfg{border-color:var(--accent)}
 <body>
 <header>
   <div class="row">
-    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.013</b></a>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.014</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button>
-    <span class="tabs" id="tabs"><b data-v="r-norden">🇳🇴 Scandinavia</b><b data-v="r-europa">🇪🇺 Europe</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="tilf" title="8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲 Random</b><b data-v="fav" title="Your favourites or one of your wildcard groups – choose below">★ Favourites</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
+    <span class="tabs" id="tabs"><b data-v="fav" title="Your favourites or one of your wildcard groups – choose below">★ Favourites</b><b data-v="tilf" title="8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲 Random</b><b data-v="r-norden">🇳🇴 Scandinavia</b><b data-v="r-europa">🇪🇺 Europe</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
   <div class="ctl">
     <span id="meta"></span><a class="meta" href="/">← Network map</a>
@@ -222,7 +222,7 @@ document.getElementById("chips").onclick = e => {
   const l = e.target.dataset?.l; if (!l) return;
   hidden.has(l) ? hidden.delete(l) : hidden.add(l); store("hidden", [...hidden]); applyPrefs(); renderAllSources(); relayout();
 };
-document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf" || v === "r-norden") [...RND.keys()].forEach(k => (k.startsWith("all|") || k.startsWith("tp|")) && RND.delete(k)); [...RND.keys()].forEach(k => (k.startsWith("nt|") || k.startsWith("top|")) && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
+document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf") [...RND.keys()].forEach(k => k.startsWith("all|") && RND.delete(k)); [...RND.keys()].forEach(k => k.startsWith("tp|") && RND.delete(k)); [...RND.keys()].forEach(k => (k.startsWith("nt|") || k.startsWith("top|")) && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
 document.getElementById("optWrap").onchange = e => { store("wrap", e.target.checked); applyPrefs(); relayout(); };
 document.getElementById("optOrig").onchange = e => { store("orig", e.target.checked); applyPrefs(); relayout(); };
 const zoomBy = d => { store("zoom", Math.round(Math.min(2.2, Math.max(0.7, (store("zoom") || (innerWidth < 760 ? 1 : 1.2)) + d)) * 10) / 10); applyPrefs(); relayout(); };
@@ -286,7 +286,7 @@ const MAIN = {};
 const xMax = () => store("xn") == null ? 10 : +store("xn");  // 0 = alle
 const getExtra = () => EXTRA || (EXTRA = fetch("extra.json?" + Date.now()).then(r => r.ok ? r.json() : {countries: {}}).catch(() => ({countries: {}})));
 function sourcesFor(code){
-  const v = store("view") || "alle", mix = code === "no" && (v === "tilf" || v === "r-norden");  // Norge stokkes ved hvert klikk på Skandinavia/Tilfeldig
+  const v = store("view") || "alle", mix = code === "no";  // Norge-boksen stokkes på nytt ved hvert klikk på en fane
   const ok = p => (p.items || []).length && !hidden.has(p.lean);
   const ord = pre => (a, b) => rk(pre + a.name) - rk(pre + b.name);
   const main = (MAIN[code] || []).filter(ok).sort(ord(mix ? "tp|" : code + "|"));
