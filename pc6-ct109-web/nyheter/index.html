@@ -90,7 +90,7 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
 <body>
 <header>
   <div class="row">
-    <h1>📰 Nyheter</h1><a class="ver" href="endringer.html" title="Endringslogg for nyhetssiden">versjon <b>1.003</b></a>
+    <h1>📰 Nyheter</h1><a class="ver" href="endringer.html" title="Endringslogg for nyhetssiden">versjon <b>1.004</b></a>
     <button class="zb" id="zm" title="Mindre skrift">A−</button><button class="zb" id="zp" title="Større skrift">A+</button>
     <span class="tabs" id="tabs"><b data-v="alle">Alle</b><b data-v="land">Land</b><b data-v="tema">Tema</b><b data-v="r-norden">🇳🇴 Skandinavia</b><b data-v="r-europa">🇪🇺 Europa</b><b data-v="r-amerika">🌎 Amerika</b><b data-v="r-usa">🇺🇸 USA-stater</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Afrika</b><b data-v="r-midtosten">🕌 Midtøsten</b><b data-v="tilf" title="8 tilfeldige land: de største etter BNP øverst med 2 wildcards (tema eller mindre land), resten under – klikk igjen for nye land">🎲 Tilfeldig</b></span>
   </div>
@@ -149,7 +149,7 @@ document.getElementById("chips").onclick = e => {
   const l = e.target.dataset?.l; if (!l) return;
   hidden.has(l) ? hidden.delete(l) : hidden.add(l); store("hidden", [...hidden]); applyPrefs(); relayout();
 };
-document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf") [...RND.keys()].forEach(k => (k.startsWith("all|") || k.startsWith("tp|")) && RND.delete(k)); [...RND.keys()].forEach(k => k.startsWith("nt|") && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
+document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf" || v === "r-norden") [...RND.keys()].forEach(k => (k.startsWith("all|") || k.startsWith("tp|")) && RND.delete(k)); [...RND.keys()].forEach(k => (k.startsWith("nt|") || k.startsWith("top|")) && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
 document.getElementById("optWrap").onchange = e => { store("wrap", e.target.checked); applyPrefs(); relayout(); };
 document.getElementById("optOrig").onchange = e => { store("orig", e.target.checked); applyPrefs(); relayout(); };
 const zoomBy = d => { store("zoom", Math.round(Math.min(2.2, Math.max(0.7, (store("zoom") || (innerWidth < 760 ? 1 : 1.2)) + d)) * 10) / 10); applyPrefs(); relayout(); };
@@ -295,27 +295,25 @@ function arrange(secs){
   const isLand = s => s.classList.contains("k-land"), isTema = s => s.classList.contains("k-tema");
   const r = pre => (a, b) => rk(pre + a.id) - rk(pre + b.id);
   secs.forEach(s => s.classList.remove("pick", "tsel"));
-  shufflePapers("no", v === "tilf");
+  shufflePapers("no", v === "tilf" || reg === "norden");
   // 🎲 Tilfeldig: 8 tilfeldige land (ikke delstater), nye ved hvert klikk, sortert som de andre fanene
   if (v === "tilf") secs.filter(s => isLand(s) && !s.id.startsWith("us-") && !s.classList.contains("wonly")).sort(r("all|")).slice(0, 8).forEach(s => s.classList.add("tsel"));
   const shown = secs.filter(vis), hidden = secs.filter(s => !vis(s));
   if (v === "tema") return shown.sort(r("sec|")).concat(hidden);
   const g = s => GDP[s.id] ?? 0;
   const lands = shown.filter(isLand).sort((a, b) => g(b) - g(a));
-  const no = lands.find(s => s.id === "no");
+  const no = reg === "norden" ? null : lands.find(s => s.id === "no");  // Skandinavia: samme regel som ellers (Norge er blant de største og blandes i øverste halvdel)
   const temaPool = (v === "land" ? [] : reg || v === "tilf" ? secs.filter(isTema) : shown.filter(isTema))
     .concat(secs.filter(s => s.classList.contains("wonly") && (!reg || (s.classList.contains("reg-" + reg) && s.dataset.region !== reg))));
   const total = shown.length + (reg || v === "tilf" ? 2 : 0);              // i regionfanene kan wildcard-temaene komme i tillegg
   const nBig = Math.max(0, Math.ceil(total / 2) - 2 - (no ? 1 : 0));
   let bigs = lands.filter(s => s !== no).slice(0, nBig);
   const small = lands.filter(s => s !== no && !bigs.includes(s));
-  const wild = temaPool.concat(small).sort(r("nt|")).slice(0, 2);
+  const wild = temaPool.concat(reg === "norden" ? [] : small).sort(r("nt|")).slice(0, 2);  // Skandinavia: wildcards bare tema eller USA/Storbritannia/Israel
   wild.forEach(s => s.classList.add("pick"));
   // er en wildcard et land som allerede vises, blir siden ikke lengre – da trengs ett stort land mindre i toppen
   const extra = wild.filter(s => !shown.includes(s)).length;
   bigs = bigs.slice(0, Math.max(0, Math.ceil((shown.length + extra) / 2) - wild.length - (no ? 1 : 0)));
-  // Skandinavia er så liten at wildcardene ellers alltid havner på plass 2–4: der blandes de inn blant alle.
-  if (reg === "norden") return [no].filter(Boolean).concat(shown.concat(wild.filter(s => !shown.includes(s))).filter(s => s !== no).sort(r("nt|o|")), hidden.filter(s => !wild.includes(s)));
   const top = bigs.concat(wild).sort(r("top|"));
   if (no) top.unshift(no);
   const bottom = shown.filter(s => !top.includes(s)).sort(r("sec|"));
