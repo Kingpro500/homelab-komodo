@@ -69,7 +69,7 @@ Nyhetssiden har eget versjonsnummer etter samme regler som kartet: «versjon <b>
 
 **Søk (fra v1.017):** feltet «🔍 find» i topplinjen filtrerer boksene på land- eller temanavn (f.eks. «indo» → Indonesia) i fanen du står i; lukkede bokser som treffer åpnes. På mobil ligger feltet bak 🔍-knappen (trykk igjen for å lukke og tømme), så topplinjen holder seg på én linje. Esc tømmer, Enter lukker tastaturet.
 
-**Favoritter (fra v1.020):** ★-fanen viser bare favorittene (eller valgt gruppe) – ingen automatiske wildcards, og favorittene vises ikke ekstra i andre faner. 🔀 i hver boks (bare i ★-fanen) bytter den plassen til et tilfeldig wildcard (fra «wildcards from», ellers temaer og land med BNP < 600 mrd USD); neste klikk gir 50/50 favoritten tilbake eller et nytt wildcard. Byttene lagres i `nyh-swap`.
+**Favoritter (fra v1.021):** ★-fanen viser favorittene (eller valgt gruppe) og ingen automatiske wildcards. Favorittene fjernes aldri: 🔀 i en favorittboks reserverer den plassen til et wildcard, og favoritten flyttes én plass ned. Wildcard-boksen er merket «wildcard»; 🔀 der trekker et nytt, ✕ gir plassen tilbake til favorittene. Wildcards trekkes fra «wildcards from» (ellers temaer og land med BNP < 600 mrd USD) og trekkes på nytt ved hvert klikk på ★-fanen. Plassnumrene lagres i `nyh-wpos`.
 
 ### 🎲 Tilfeldig-fane
 Fanen «🎲 Tilfeldig» (fra 4. des 2026): 8 tilfeldige land (ikke USA-delstater), nye ved hvert klikk på fanen, sortert som de andre fanene – de største av dem etter BNP i øverste halvdel sammen med 2 wildcards (tilfeldige temaer eller mindre land), resten under; Norge først hvis Norge er trukket (med avisene stokket). Knappen «🎲 5 tilfeldige» er fjernet.
