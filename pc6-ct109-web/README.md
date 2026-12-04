@@ -33,7 +33,7 @@ Checkout-mappen `/opt/komodo/stacks/pc6-ct109-web` i CT210 er ikke slettet.
 ## Nyheter — `http://10.0.0.124:3020/nyheter/` (lagt til 28. nov 2026)
 
 Egen nyhetsside for Roger: toppsakene per land og per tema (KI, teknologi, vitenskap, utenriks/tenketanker, forsvar, økonomi, energi, Reddit/forum, Substack, faktasjekk, homelab, bil, kultur, satire), med overskrifter på andre språk
-enn norsk, svensk, dansk og engelsk maskinoversatt til norsk.
+enn norsk, svensk, dansk og engelsk maskinoversatt – **til norsk i Skandinavia-landene (region `norden`), til engelsk i alle andre seksjoner** (fra 4. des 2026). Engelsk, norsk, svensk og dansk oversettes aldri. Engelske oversettelser har egen cachenøkkel (`språk>en|tekst`); til de finnes, vises den gamle norske, så overgangen (opptil ett døgn, styrt av SPREAD/EXTRA_SPREAD og oversettelsestakene) aldri faller tilbake til originalspråket. Skandinavia-fanen: Norge først, resten (inkl. de 2 wildcardene) stokket på nytt ved hvert klikk, så wildcardene kan havne på hvilken som helst av plassene 2–7.
 
 | Del | Hvor |
 | --- | --- |

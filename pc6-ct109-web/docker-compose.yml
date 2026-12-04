@@ -26,7 +26,7 @@ services:
       - nyheter-data:/usr/share/nginx/nyheter-data:ro
 
   # Henter toppsaker per land (Google News) + dine aviser (RSS), oversetter
-  # overskrifter til norsk og skriver data.json. Land og aviser: nyheter/feeds.json.
+  # overskrifter (til norsk i Skandinavia, ellers til engelsk) og skriver data.json. Land og aviser: nyheter/feeds.json.
   nyheter:
     image: python:3.13-alpine
     container_name: nyheter
