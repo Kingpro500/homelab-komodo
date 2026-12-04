@@ -241,14 +241,14 @@ async function load(){
     return;
   }
   document.getElementById("meta").textContent = "Oppdatert " +
-    new Date(d.updated).toLocaleString("no-NO",{dateStyle:"short",timeStyle:"short"}) + " · hvert " + Math.round(d.interval/60) + ". min · utenlandske overskrifter maskinoversatt (hold musen over for original)";
+    new Date(d.updated).toLocaleString("no-NO",{dateStyle:"short",timeStyle:"short"}) + " · hvert " + Math.round(d.interval/60) + ". min · utenlandske overskrifter maskinoversatt – til norsk i Skandinavia, ellers til engelsk (hold musen over for original)";
   lastCols = 0;
   document.getElementById("main").innerHTML = d.countries.map(c => {
     const items = c.items.map((it, i) => li(it, i >= SHOW ? "extra" : "", true)).join("");
     const papers = papersHtml(c.code, c.papers);
     const from = TRANSLATED_FROM[c.lang];
     return `<section data-i="${d.countries.indexOf(c)}" id="${esc(c.code)}" data-tier="${c.tier || 1}" ${c.region ? `data-region="${esc(c.region)}"` : ""} ${c.tier === 2 && !c.region ? "data-defshut=1" : ""} class="${regCls(c)} ${WONLY.includes(c.code) ? "wonly" : ""} ${c.region === "usa" ? "regonly" : ""} k-${c.kind === "tema" ? "tema" : "land"} ${open.has(c.code) ? "open" : ""} ${isShut(c) ? "shut" : ""}">
-      <h2 onclick="toggleShut('${esc(c.code)}')"><span>${esc(c.flag)} ${esc(c.name)}</span><small>${from ? "oversatt fra " + from + " · " : ""}${(c.papers||[]).length} ${c.kind === "tema" ? "kilder" : "aviser"}</small></h2>
+      <h2 onclick="toggleShut('${esc(c.code)}')"><span>${esc(c.flag)} ${esc(c.name)}</span><small>${from ? "oversatt fra " + from + (c.region === "norden" ? "" : " til engelsk") + " · " : ""}${(c.papers||[]).length} ${c.kind === "tema" ? "kilder" : "aviser"}</small></h2>
       ${c.items.length ? `<ol>${items}</ol>` : ""}
       ${c.error ? `<p class="err">⚠ ${esc(c.error)}</p>` : ""}
       ${c.items.length > SHOW ? `<button class="more" onclick="toggleMore('${esc(c.code)}', this)">${open.has(c.code) ? "færre" : "flere toppsaker"}</button>` : ""}
@@ -314,6 +314,8 @@ function arrange(secs){
   // er en wildcard et land som allerede vises, blir siden ikke lengre – da trengs ett stort land mindre i toppen
   const extra = wild.filter(s => !shown.includes(s)).length;
   bigs = bigs.slice(0, Math.max(0, Math.ceil((shown.length + extra) / 2) - wild.length - (no ? 1 : 0)));
+  // Skandinavia er så liten at wildcardene ellers alltid havner på plass 2–4: der blandes de inn blant alle.
+  if (reg === "norden") return [no].filter(Boolean).concat(shown.concat(wild.filter(s => !shown.includes(s))).filter(s => s !== no).sort(r("nt|o|")), hidden.filter(s => !wild.includes(s)));
   const top = bigs.concat(wild).sort(r("top|"));
   if (no) top.unshift(no);
   const bottom = shown.filter(s => !top.includes(s)).sort(r("sec|"));

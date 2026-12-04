@@ -1,4 +1,4 @@
-"""Nyhetsoversikt: henter toppsakene per land og oversetter overskrifter til norsk.
+"""Nyhetsoversikt: henter toppsakene per land og oversetter overskrifter (til norsk i Skandinavia, ellers til engelsk).
 
 Leser feeds.json, skriver /data/data.json (lest av nyheter/index.html via nginx).
 Kun Python-standardbiblioteket. Kjører i en løkke hvert INTERVAL sekund.
@@ -38,7 +38,7 @@ def ingress(raw, title):
     if len(t) > 240:
         t = t[:240].rsplit(" ", 1)[0].rstrip(",.;:–-") + " …"
     return t
-TARGET = "no"
+TARGET = "no"  # Skandinavia (region «norden»); alle andre seksjoner oversettes til engelsk (fra 4. des 2026)
 NO_TRANSLATE = {"no", "nb", "nn", "sv", "da", "en"}
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"
 
@@ -271,35 +271,42 @@ def site_search_url(url, country, lang=None):
     return "https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:2d") + "&" + edition
 
 
-def translate(s, lang, desc=False, extra=False):
-    key = f"{lang}|{s}"
+def tgt_for(c):
+    """Målspråk for en seksjon: norsk i Skandinavia, ellers engelsk."""
+    return TARGET if c.get("region") == "norden" else "en"
+
+
+def translate(s, lang, desc=False, extra=False, tgt=TARGET):
+    key = f"{lang}|{s}" if tgt == TARGET else f"{lang}>{tgt}|{s}"
     if key in cache:
         cache[key]["seen"] = time.time()
         return cache[key]["t"]
+    # Overgang til engelsk: til den engelske er klar, brukes en eldre norsk oversettelse fremfor originalen.
+    fallback = cache.get(f"{lang}|{s}", {}).get("t") if tgt != TARGET else None
     global new_tr, new_desc, new_extra
     if extra:
         if new_extra >= MAX_NEW_EXTRA_TR:
-            return None
+            return fallback
         new_extra += 1
     elif desc:
         if new_desc >= MAX_NEW_DESC:
-            return None
+            return fallback
         new_desc += 1
     else:
         if new_tr >= MAX_NEW_TR:
-            return None
+            return fallback
         new_tr += 1
     t = None
     try:
         q = urllib.parse.quote(s)
-        r = json.loads(get(f"https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl={TARGET}&q={q}", 15))
+        r = json.loads(get(f"https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl={tgt}&q={q}", 15))
         first = r[0]
         t = first if isinstance(first, str) else first[0]
     except Exception as e:
         log("oversettelse (google) feilet:", type(e).__name__, e)
         try:
             q = urllib.parse.quote(s)
-            r = json.loads(get(f"https://api.mymemory.translated.net/get?q={q}&langpair={lang}|{TARGET}", 15))
+            r = json.loads(get(f"https://api.mymemory.translated.net/get?q={q}&langpair={lang}|{tgt}", 15))
             if r.get("responseStatus") == 200:
                 t = r["responseData"]["translatedText"]
         except Exception as e2:
@@ -308,7 +315,7 @@ def translate(s, lang, desc=False, extra=False):
         t = html.unescape(t).strip()
         cache[key] = {"t": t, "seen": time.time()}
     time.sleep(0.3)
-    return t
+    return t or fallback
 
 
 def load_cache():
@@ -330,7 +337,7 @@ def load_cache():
         discovered = {}
 
 
-def tr_items(items, lang, extra=False):
+def tr_items(items, lang, extra=False, tgt=TARGET):
     for it in items:
         d = it.pop("desc", None)
         if extra:
@@ -340,15 +347,15 @@ def tr_items(items, lang, extra=False):
                 if d:
                     it["ingress"] = d
             else:
-                t = translate(it["original"], lang, extra=True)
+                t = translate(it["original"], lang, extra=True, tgt=tgt)
                 it["title"] = t or it["original"]
                 if not t:
                     it["pending"] = 1
             continue
         if lang not in NO_TRANSLATE:
-            it["title"] = translate(it["original"], lang) or it["original"]
+            it["title"] = translate(it["original"], lang, tgt=tgt) or it["original"]
             if d:
-                it["ingress"] = translate(d, lang, desc=True) or d
+                it["ingress"] = translate(d, lang, desc=True, tgt=tgt) or d
         else:
             it["title"] = it.pop("original")
             if d:
@@ -439,14 +446,15 @@ def run_extra(conf, cycle):
     with ThreadPoolExecutor(max_workers=8) as pool:
         res = list(pool.map(lambda x: (x[0], fetch_paper(x[1], x[0], EXTRA_PER, ("bing",))), todo))
     for c, (entry, got) in res:
-        entry["items"] = tr_items(got, entry["lang"], extra=True)
+        entry["items"] = tr_items(got, entry["lang"], extra=True, tgt=tgt_for(c))
         entry["fetched"] = t0
         have[(c["code"], entry["name"])] = entry
     # prøv igjen å oversette titler som ikke rakk det før (innenfor taket)
-    for e in have.values():
+    tgts = {c["code"]: tgt_for(c) for c, _ in want}
+    for (code, _), e in have.items():
         for it in e.get("items", []):
             if it.get("pending"):
-                t = translate(it["title"], e["lang"], extra=True)
+                t = translate(it["title"], e["lang"], extra=True, tgt=tgts.get(code, "en"))
                 if t:
                     it["original"], it["title"] = it["title"], t
                     del it["pending"]
@@ -503,13 +511,13 @@ def run_once():
         papers = []
         for sj, (entry, got) in results:
             if sj == si:
-                entry["items"] = tr_items(got, entry["lang"])
+                entry["items"] = tr_items(got, entry["lang"], tgt=tgt_for(c))
                 papers.append(entry)
         if si in top_reuse:
             p_ = prev[c["code"]]
             top_items, top_err, top_t = p_.get("items", []), p_.get("error"), p_.get("top_fetched", p_["fetched"])
         else:
-            top_items, top_err, top_t = tr_items(items, c.get("top_lang", lang)), "; ".join(errors) or None, t0
+            top_items, top_err, top_t = tr_items(items, c.get("top_lang", lang), tgt=tgt_for(c)), "; ".join(errors) or None, t0
         out.append({k: c.get(k) for k in ("code", "name", "flag", "kind", "region", "also")} | {"lang": lang, "items": top_items, "papers": papers,
                     "error": top_err, "tier": c.get("tier", 1), "fetched": t0, "top_fetched": top_t, "extra_n": len(c.get("extra", []))})
     try:
