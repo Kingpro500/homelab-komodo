@@ -18,7 +18,7 @@ nav a{font-size:12px;background:var(--card);border:1px solid var(--line);border-
 nav a:hover{border-color:var(--accent)}
 nav a.tema{border-style:dashed}
 /* regioner: hver region har sin fane. Alle land vises også under Alle/Land; bare USA-delstatene (regonly) står kun i sin fane og i Tilfeldig */
-body:not(.vr):not(.v-tilf) .regonly,body.v-tilf nav .regonly,body.vr section:not(.reg):not(.pick),body.v-tilf section:not(.tsel):not(.pick),body.vr nav a:not(.reg),body.vr nav select,
+body:not(.vr-amerika) #us:not(.pick),body:not(.vr-europa) #gb:not(.pick),body:not(.vr-midtosten) #il:not(.pick),body:not(.vr):not(.v-tilf) .regonly,body.v-tilf nav .regonly,body.vr section:not(.reg):not(.pick),body.v-tilf section:not(.tsel):not(.pick),body.vr nav a:not(.reg),body.vr nav select,
 body.vr-norden .reg:not(.reg-norden),body.vr-usa .reg:not(.reg-usa),body.vr-europa .reg:not(.reg-europa),body.vr-amerika .reg:not(.reg-amerika),
 body.vr-asia .reg:not(.reg-asia),body.vr-afrika .reg:not(.reg-afrika),body.vr-midtosten .reg:not(.reg-midtosten){display:none}
 nav select{font-size:12px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:999px;padding:1px 6px}
@@ -123,6 +123,7 @@ function ago(iso){
 const open = new Set(store("open") || []);
 const shut = new Set(store("shut") || []);
 const unshut = new Set(store("unshut") || []);  // mindre land er lukket som standard; disse har du åpnet
+const WONLY = ["us", "gb", "il"];  // USA, Storbritannia og Israel vises bare som wildcard, unntatt i egen region (Amerika, Europa, Midtøsten)
 const regCls = c => c.region ? " reg " + [c.region, ...(c.also || [])].map(r => "reg-" + r).join(" ") : "";  // USA, UK og Israel står i flere faner
 // avisene i hver boks i tilfeldig rekkefølge, ny for hver sidevisning (fast mens siden er åpen)
 const RND = new Map();
@@ -185,6 +186,7 @@ function goTo(code){
   const tema = s.classList.contains("k-tema");
   const visible = v === "tilf" || (v.startsWith("r-") ? s.classList.contains("reg-" + v.slice(2)) : !only && !(v === "land" && tema) && !(v === "tema" && !tema));
   if (!visible) { store("view", r && (only || v.startsWith("r-")) ? "r-" + r : "alle"); applyPrefs(); relayout(); }
+  if (s.classList.contains("wonly")) s.classList.add("pick");
   if (s.classList.contains("shut")) toggleShut(code);
   setTimeout(() => s.scrollIntoView({behavior: "smooth", block: "start"}), 50);
 }
@@ -244,7 +246,7 @@ async function load(){
     const items = c.items.map((it, i) => li(it, i >= SHOW ? "extra" : "", true)).join("");
     const papers = papersHtml(c.code, c.papers);
     const from = TRANSLATED_FROM[c.lang];
-    return `<section data-i="${d.countries.indexOf(c)}" id="${esc(c.code)}" data-tier="${c.tier || 1}" ${c.region ? `data-region="${esc(c.region)}"` : ""} ${c.tier === 2 && !c.region ? "data-defshut=1" : ""} class="${regCls(c)} ${c.region === "usa" ? "regonly" : ""} k-${c.kind === "tema" ? "tema" : "land"} ${open.has(c.code) ? "open" : ""} ${isShut(c) ? "shut" : ""}">
+    return `<section data-i="${d.countries.indexOf(c)}" id="${esc(c.code)}" data-tier="${c.tier || 1}" ${c.region ? `data-region="${esc(c.region)}"` : ""} ${c.tier === 2 && !c.region ? "data-defshut=1" : ""} class="${regCls(c)} ${WONLY.includes(c.code) ? "wonly" : ""} ${c.region === "usa" ? "regonly" : ""} k-${c.kind === "tema" ? "tema" : "land"} ${open.has(c.code) ? "open" : ""} ${isShut(c) ? "shut" : ""}">
       <h2 onclick="toggleShut('${esc(c.code)}')"><span>${esc(c.flag)} ${esc(c.name)}</span><small>${from ? "oversatt fra " + from + " · " : ""}${(c.papers||[]).length} ${c.kind === "tema" ? "kilder" : "aviser"}</small></h2>
       ${c.items.length ? `<ol>${items}</ol>` : ""}
       ${c.error ? `<p class="err">⚠ ${esc(c.error)}</p>` : ""}
@@ -294,13 +296,14 @@ function arrange(secs){
   secs.forEach(s => s.classList.remove("pick", "tsel"));
   shufflePapers("no", v === "tilf");
   // 🎲 Tilfeldig: 8 tilfeldige land (ikke delstater), nye ved hvert klikk, sortert som de andre fanene
-  if (v === "tilf") secs.filter(s => isLand(s) && !s.id.startsWith("us-")).sort(r("all|")).slice(0, 8).forEach(s => s.classList.add("tsel"));
+  if (v === "tilf") secs.filter(s => isLand(s) && !s.id.startsWith("us-") && !s.classList.contains("wonly")).sort(r("all|")).slice(0, 8).forEach(s => s.classList.add("tsel"));
   const shown = secs.filter(vis), hidden = secs.filter(s => !vis(s));
   if (v === "tema") return shown.sort(r("sec|")).concat(hidden);
   const g = s => GDP[s.id] ?? 0;
   const lands = shown.filter(isLand).sort((a, b) => g(b) - g(a));
   const no = lands.find(s => s.id === "no");
-  const temaPool = v === "land" ? [] : reg || v === "tilf" ? secs.filter(isTema) : shown.filter(isTema);
+  const temaPool = (v === "land" ? [] : reg || v === "tilf" ? secs.filter(isTema) : shown.filter(isTema))
+    .concat(secs.filter(s => s.classList.contains("wonly") && (!reg || (s.classList.contains("reg-" + reg) && s.dataset.region !== reg))));
   const total = shown.length + (reg || v === "tilf" ? 2 : 0);              // i regionfanene kan wildcard-temaene komme i tillegg
   const nBig = Math.max(0, Math.ceil(total / 2) - 2 - (no ? 1 : 0));
   let bigs = lands.filter(s => s !== no).slice(0, nBig);
