@@ -1,7 +1,8 @@
-# Open WebUI on pc6 CT 103
+# Open WebUI on pc8 CT310
 
-- **Host:** pc6 (`10.0.0.120`)
-- **LXC:** `pc6-ct103-node` (shared with the n8n stack)
+- **Host:** pc8 (`10.0.0.102`)
+- **LXC:** `pc8-ct310-n8n` (shared with the n8n stack; moved from pc6 CT103 on 9 Nov 2026)
+- **Komodo stack:** `pc8-ct310-open-webui` (renamed from `pc6-ct103-open-webui` on 4 Dec 2026; `project_name` stays `open-webui`)
 - **IP:** `10.0.0.119`
 - **URL:** `http://10.0.0.119:3080`
 
