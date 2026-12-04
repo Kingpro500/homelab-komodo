@@ -99,6 +99,39 @@ def prom_results(expr, at):
         return []
 
 
+def prom_range(expr, start, end):
+    q = urllib.parse.urlencode({"query": expr, "start": start.timestamp(),
+                                "end": end.timestamp(), "step": 5})
+    try:
+        return get("%s/api/v1/query_range?%s" % (PROM, q))["data"]["result"]
+    except Exception:
+        return []
+
+
+def adjacent_jitter_p95(samples):
+    """P95 of adjacent successful 5-second RTT differences in milliseconds."""
+    good = sorted((float(ts), float(rtt)) for ts, rtt, success in samples
+                  if success and rtt is not None)
+    diffs = [abs(b[1] - a[1]) * 1000 for a, b in zip(good, good[1:])
+             if b[0] - a[0] == 5]
+    if not diffs:
+        return None
+    diffs.sort()
+    return round(diffs[max(0, int(len(diffs) * 0.95 + 0.999999) - 1)], 1)
+
+
+def jitter_for_day(start, end):
+    rtt = prom_range(PING, start, end)
+    success = prom_range(OK, start, end)
+    if not rtt or not success:
+        return None
+    rtt_values = {float(ts): float(value) for ts, value in rtt[0].get("values", [])}
+    ok_values = {float(ts): float(value) for ts, value in success[0].get("values", [])}
+    samples = [(ts, rtt_values.get(ts), ok_values.get(ts) == 1.0)
+               for ts in sorted(ok_values) if ts in rtt_values]
+    return adjacent_jitter_p95(samples)
+
+
 def prom_label(expr, at, label):
     results = prom_results(expr, at)
     if not results:
@@ -151,7 +184,8 @@ def uptime_for_day(start, end):
 
 def latency_for_day(start, end, coverage):
     empty = {"ping_median_ms": None, "ping_p95_ms": None, "ping_maks_ms": None,
-             "pakketap_prosent": None, "dns_median_ms": None, "dns_p95_ms": None}
+             "pakketap_prosent": None, "dns_median_ms": None, "dns_p95_ms": None,
+             "jitter_p95_ms": None}
     out = {name: dict(empty) for name in TARGETS}
     if coverage is None or coverage < 90:
         return out
@@ -173,6 +207,8 @@ def latency_for_day(start, end, coverage):
             "dns_median_ms": rnd(q("quantile_over_time(0.5, (%s)%s) * 1000" % (dns, sub))),
             "dns_p95_ms": rnd(q("quantile_over_time(0.95, (%s)%s) * 1000" % (dns, sub))),
         }
+        if name == "cloudflare":
+            out[name]["jitter_p95_ms"] = jitter_for_day(start, end)
     return out
 
 
