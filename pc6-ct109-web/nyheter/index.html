@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="no">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nyheter – land og tema</title>
+<title>News – countries and topics</title>
 <style>
 :root{--bg:#0f1115;--card:#161920;--line:#252a35;--text:#e6e8ef;--dim:#878fa3;--accent:#7dcfff}
 *{box-sizing:border-box}
@@ -87,26 +87,29 @@ body.pp2 .paper li:nth-child(n+3),body.pp3 .paper li:nth-child(n+4),body.pp5 .pa
 <body>
 <header>
   <div class="row">
-    <h1>📰 Nyheter</h1><a class="ver" href="endringer.html" title="Endringslogg for nyhetssiden">versjon <b>1.005</b></a>
-    <button class="zb" id="zm" title="Mindre skrift">A−</button><button class="zb" id="zp" title="Større skrift">A+</button>
-    <span class="tabs" id="tabs"><b data-v="alle">Alle</b><b data-v="land">Land</b><b data-v="tema">Tema</b><b data-v="r-norden">🇳🇴 Skandinavia</b><b data-v="r-europa">🇪🇺 Europa</b><b data-v="r-amerika">🌎 Amerika</b><b data-v="r-usa">🇺🇸 USA-stater</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Afrika</b><b data-v="r-midtosten">🕌 Midtøsten</b><b data-v="tilf" title="8 tilfeldige land: de største etter BNP øverst med 2 wildcards (tema eller mindre land), resten under – klikk igjen for nye land">🎲 Tilfeldig</b></span>
+    <h1>📰 News</h1><a class="ver" href="endringer.html" title="Changelog for the news page">version <b>1.005</b></a>
+    <button class="zb" id="zm" title="Smaller text">A−</button><button class="zb" id="zp" title="Larger text">A+</button>
+    <span class="tabs" id="tabs"><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b><b data-v="r-norden">🇳🇴 Scandinavia</b><b data-v="r-europa">🇪🇺 Europe</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="tilf" title="8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲 Random</b></span>
   </div>
   <div class="ctl">
-    <span id="meta">Laster …</span> · <a class="meta" href="/">← Nettverkskartet</a>
-    <span style="margin-left:10px">Ståsted (klikk for å skjule):</span> <span id="chips"></span>
-    <label><input type="checkbox" id="optWrap"> hele titler</label>
-    <label title="Kort sammendrag under overskriften, der kilden har det (ikke for Google News-toppsaker)"><input type="checkbox" id="optIng"> ingress</label>
-    <label><input type="checkbox" id="optOrig"> vis originaltekst</label>
-    <label>saker per avis <select id="optPP"><option>2</option><option>3</option><option>5</option><option>10</option></select></label>
-    <label title="Hvor mange kilder som vises i hver boks (tallet står i boksens overskrift). Landets faste aviser først, så tilfeldige ekstrakilder. Kilder uten saker og kilder med skjult ståsted telles ikke.">kilder per land <select id="optXN"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="0">alle</option></select></label>
-    <label><input type="checkbox" id="optShut"> lukk alle land</label>
+    <span id="meta">Loading …</span> · <a class="meta" href="/">← Network map</a>
+    <span style="margin-left:10px">Leaning (click to hide):</span> <span id="chips"></span>
+    <label><input type="checkbox" id="optWrap"> full titles</label>
+    <label title="Short summary under the headline, where the source provides one (not for Google News top stories)"><input type="checkbox" id="optIng"> summary</label>
+    <label><input type="checkbox" id="optOrig"> show original text</label>
+    <label>stories per source <select id="optPP"><option>2</option><option>3</option><option>5</option><option>10</option></select></label>
+    <label title="How many sources each box shows (the number is in the box heading). The country's main newspapers first, then random additional sources. Sources without stories and sources with a hidden leaning are not counted.">sources per country <select id="optXN"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="0">all</option></select></label>
+    <label><input type="checkbox" id="optShut"> collapse all</label>
   </div>
 </header>
 <main id="main"></main>
 <script>
 const SHOW = 5;
 const LEANS = ["ytre venstre","venstre","sentrum","høyre","ytre høyre","allmenn","statlig","opposisjon"];
-const TRANSLATED_FROM = {fi:"finsk",de:"tysk",fr:"fransk",it:"italiensk",es:"spansk",el:"gresk",hu:"ungarsk",he:"hebraisk",fa:"persisk",tr:"tyrkisk",ru:"russisk",nl:"nederlandsk",pl:"polsk",ro:"rumensk",cs:"tsjekkisk",pt:"portugisisk",uk:"ukrainsk",sk:"slovakisk",bg:"bulgarsk",hr:"kroatisk",sr:"serbisk",lt:"litauisk",sl:"slovensk",lv:"latvisk",et:"estisk",is:"islandsk",bs:"bosnisk",sq:"albansk",mk:"makedonsk",zh:"kinesisk",ja:"japansk",ko:"koreansk",id:"indonesisk",ar:"arabisk",th:"thai",vi:"vietnamesisk",bn:"bengali"};
+const TRANSLATED_FROM = {fi:"Finnish",de:"German",fr:"French",it:"Italian",es:"Spanish",el:"Greek",hu:"Hungarian",he:"Hebrew",fa:"Persian",tr:"Turkish",ru:"Russian",nl:"Dutch",pl:"Polish",ro:"Romanian",cs:"Czech",pt:"Portuguese",uk:"Ukrainian",sk:"Slovak",bg:"Bulgarian",hr:"Croatian",sr:"Serbian",lt:"Lithuanian",sl:"Slovenian",lv:"Latvian",et:"Estonian",is:"Icelandic",bs:"Bosnian",sq:"Albanian",mk:"Macedonian",zh:"Chinese",ja:"Japanese",ko:"Korean",id:"Indonesian",ar:"Arabic",th:"Thai",vi:"Vietnamese",bn:"Bengali"};
+// ståsted: verdiene i feeds.json er norske (og lagret i valgene); vises på engelsk
+const LEAN_EN = {"ytre venstre":"far left","venstre":"left","sentrum":"centre","høyre":"right","ytre høyre":"far right","allmenn":"public","statlig":"state","opposisjon":"opposition","ukjent":"unknown"};
+const leanEn = l => LEAN_EN[l || "ukjent"] || l;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cls = s => String(s || "ukjent").replace(/ /g, "-");
 const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem("nyh-" + k) || "null") : localStorage.setItem("nyh-" + k, JSON.stringify(v));
@@ -115,7 +118,7 @@ function ago(iso){
   const m = Math.round((Date.now() - new Date(iso)) / 60000);
   if (isNaN(m)) return "";
   if (m < 60) return Math.max(m,1) + " m";
-  if (m < 48*60) return Math.round(m/60) + " t";
+  if (m < 48*60) return Math.round(m/60) + " h";
   return Math.round(m/1440) + " d";
 }
 const open = new Set(store("open") || []);
@@ -141,7 +144,7 @@ function applyPrefs(){
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("off", hidden.has(c.dataset.l)));
   document.querySelectorAll(".tabs b").forEach(b => b.classList.toggle("on", b.dataset.v === (store("view") || "alle")));
 }
-document.getElementById("chips").innerHTML = LEANS.map(l => `<span class="chip l-${cls(l)}" data-l="${l}">${l}</span>`).join("");
+document.getElementById("chips").innerHTML = LEANS.map(l => `<span class="chip l-${cls(l)}" data-l="${l}">${leanEn(l)}</span>`).join("");
 document.getElementById("chips").onclick = e => {
   const l = e.target.dataset?.l; if (!l) return;
   hidden.has(l) ? hidden.delete(l) : hidden.add(l); store("hidden", [...hidden]); applyPrefs(); renderAllSources(); relayout();
@@ -167,7 +170,7 @@ function toggleMore(code, btn){
   s.classList.toggle("open");
   s.classList.contains("open") ? open.add(code) : open.delete(code);
   store("open", [...open]);
-  btn.textContent = s.classList.contains("open") ? "færre" : "flere toppsaker";
+  btn.textContent = s.classList.contains("open") ? "fewer" : "more top stories";
   relayout();
 }
 function toggleShut(code){
@@ -193,9 +196,9 @@ const li = (it, extraCls, showSource) => `
 function papersHtml(l){
   return l.map(p => `
       <div class="paper l-${cls(p.lean)}"><h3><a href="${esc(p.home)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a>
-        <span class="lean l-${cls(p.lean)}">${esc(p.lean || "ukjent")}</span>
-        ${p.via === "side" ? `<span class="via" title="Lenkeside uten RSS; overskriftene er lest rett fra kildens forside (uten tidspunkt)">fra forsiden</span>` : ""}
-        ${p.via && p.via !== "rss" && p.via !== "side" ? `<span class="via" title="Ingen åpen RSS; saker funnet via nyhetssøk (${p.via === "bing" ? "Bing" : "Google News"}) på kildens domene">via søk</span>` : ""}</h3>
+        <span class="lean l-${cls(p.lean)}">${esc(leanEn(p.lean))}</span>
+        ${p.via === "side" ? `<span class="via" title="Link page without RSS; headlines are read directly from the source's front page (no timestamps)">from front page</span>` : ""}
+        ${p.via && p.via !== "rss" && p.via !== "side" ? `<span class="via" title="No public RSS; stories found via news search (${p.via === "bing" ? "Bing" : "Google News"}) on the source's domain">via search</span>` : ""}</h3>
         ${p.items.length ? `<ul>${p.items.map((it, i) => li(it, "", false)).join("")}</ul>` : ""}
         ${p.error ? `<p class="err">⚠ ${esc(p.error)}</p>` : ""}</div>`).join("");
 }
@@ -220,7 +223,7 @@ function renderSources(code){
   const box = s.querySelector(":scope > .papers");
   box.innerHTML = papersHtml(show);
   box.style.display = show.length ? "" : "none";
-  s.querySelector("h2 .cnt").textContent = show.length < all.length ? `${show.length} av ${all.length} kilder` : `${all.length} kilder`;
+  s.querySelector("h2 .cnt").textContent = show.length < all.length ? `${show.length} of ${all.length} sources` : `${all.length} sources`;
 }
 const renderAllSources = () => Object.keys(MAIN).forEach(renderSources);
 async function load(){
@@ -230,21 +233,21 @@ async function load(){
     if (!r.ok) throw new Error(r.status);
     d = await r.json();
   } catch(e) {
-    document.getElementById("meta").textContent = "Fant ingen data ennå (første henting tar noen minutter).";
+    document.getElementById("meta").textContent = "No data yet (the first fetch takes a few minutes).";
     return;
   }
-  document.getElementById("meta").textContent = "Oppdatert " +
-    new Date(d.updated).toLocaleString("no-NO",{dateStyle:"short",timeStyle:"short"}) + " · hvert " + Math.round(d.interval/60) + ". min · utenlandske overskrifter maskinoversatt – til norsk i Skandinavia, ellers til engelsk (hold musen over for original)";
+  document.getElementById("meta").textContent = "Updated " +
+    new Date(d.updated).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"}) + " · every " + Math.round(d.interval/60) + " min · foreign headlines machine-translated – to Norwegian in Scandinavia, otherwise to English (hover for original)";
   lastCols = 0;
   document.getElementById("main").innerHTML = d.countries.map(c => {
     const items = c.items.map((it, i) => li(it, i >= SHOW ? "extra" : "", true)).join("");
     MAIN[c.code] = c.papers || [];
     const from = TRANSLATED_FROM[c.lang];
     return `<section data-i="${d.countries.indexOf(c)}" id="${esc(c.code)}" data-tier="${c.tier || 1}" ${c.region ? `data-region="${esc(c.region)}"` : ""} ${c.tier === 2 && !c.region ? "data-defshut=1" : ""} class="${regCls(c)} ${WONLY.includes(c.code) ? "wonly" : ""} ${c.region === "usa" ? "regonly" : ""} k-${c.kind === "tema" ? "tema" : "land"} ${open.has(c.code) ? "open" : ""} ${isShut(c) ? "shut" : ""}">
-      <h2 onclick="toggleShut('${esc(c.code)}')"><span>${esc(c.flag)} ${esc(c.name)}</span><small>${from ? "oversatt fra " + from + (c.region === "norden" ? "" : " til engelsk") + " · " : ""}<span class="cnt"></span></small></h2>
+      <h2 onclick="toggleShut('${esc(c.code)}')"><span>${esc(c.flag)} ${esc(c.name)}</span><small>${from ? "translated from " + from + (c.region === "norden" ? " to Norwegian" : "") + " · " : ""}<span class="cnt"></span></small></h2>
       ${c.items.length ? `<ol>${items}</ol>` : ""}
       ${c.error ? `<p class="err">⚠ ${esc(c.error)}</p>` : ""}
-      ${c.items.length > SHOW ? `<button class="more" onclick="toggleMore('${esc(c.code)}', this)">${open.has(c.code) ? "færre" : "flere toppsaker"}</button>` : ""}
+      ${c.items.length > SHOW ? `<button class="more" onclick="toggleMore('${esc(c.code)}', this)">${open.has(c.code) ? "fewer" : "more top stories"}</button>` : ""}
       <div class="papers"></div>
     </section>`;
   }).join("");
@@ -292,11 +295,12 @@ function arrange(secs){
   const no = lands.find(s => s.id === "no");
   const temaPool = (v === "land" ? [] : reg || v === "tilf" ? secs.filter(isTema) : shown.filter(isTema))
     .concat(secs.filter(s => s.classList.contains("wonly") && (!reg || (s.classList.contains("reg-" + reg) && s.dataset.region !== reg))));
-  const total = shown.length + (reg || v === "tilf" ? 2 : 0);              // i regionfanene kan wildcard-temaene komme i tillegg
-  const nBig = Math.max(0, Math.ceil(total / 2) - 2 - (no ? 1 : 0));
+  const nWild = reg === "norden" ? 1 : 2;  // Skandinavia: ett wildcard, ellers to
+  const total = shown.length + (reg || v === "tilf" ? nWild : 0);              // i regionfanene kan wildcard-temaene komme i tillegg
+  const nBig = Math.max(0, Math.ceil(total / 2) - nWild - (no ? 1 : 0));
   let bigs = lands.filter(s => s !== no).slice(0, nBig);
   const small = lands.filter(s => s !== no && !bigs.includes(s));
-  const wild = temaPool.concat(reg === "norden" ? [] : small).sort(r("nt|")).slice(0, 2);  // Skandinavia: wildcards bare tema eller USA/Storbritannia/Israel
+  const wild = temaPool.concat(reg === "norden" ? [] : small).sort(r("nt|")).slice(0, nWild);  // Skandinavia: wildcard bare tema eller USA/Storbritannia/Israel
   wild.forEach(s => s.classList.add("pick"));
   // er en wildcard et land som allerede vises, blir siden ikke lengre – da trengs ett stort land mindre i toppen
   const extra = wild.filter(s => !shown.includes(s)).length;
