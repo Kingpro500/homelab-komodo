@@ -1,0 +1,46 @@
+rule_files:
+  - ../config/network-alerts.yml
+
+tests:
+  - name: Flex TX burst stays inactive below threshold
+    interval: 1m
+    input_series:
+      - series: 'unifi:switch_port_tx_dropped:increase1h{device="USW Flex 2.5G 5",port_index="2"}'
+        values: '699 699 699 699 699 699 699 699 699 699 699 699'
+    alert_rule_test:
+      - eval_time: 11m
+        alertname: UswFlexUplinkTxDroppedBurst
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: UswFlexUplinkTxDroppedSustained
+        exp_alerts: []
+
+  - name: Flex TX burst waits for ten minutes
+    interval: 1m
+    input_series:
+      - series: 'unifi:switch_port_tx_dropped:increase1h{device="USW Flex 2.5G 5",port_index="2"}'
+        values: '701 701 701 701 701 701 701 701 701 701 701 701'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: UswFlexUplinkTxDroppedBurst
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: UswFlexUplinkTxDroppedBurst
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+
+  - name: Existing sustained alert remains on its original threshold and duration
+    interval: 1m
+    input_series:
+      - series: 'unifi:switch_port_tx_dropped:increase24h{device="USW Flex 2.5G 5",port_index="2"}'
+        values: '3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001 3001'
+    alert_rule_test:
+      - eval_time: 29m
+        alertname: UswFlexUplinkTxDroppedSustained
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: UswFlexUplinkTxDroppedSustained
+        exp_alerts:
+          - exp_labels:
+              severity: warning
