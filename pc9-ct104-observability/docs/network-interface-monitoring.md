@@ -39,7 +39,9 @@ Ingen av disse varslene skal starte recovery eller restarte nettverkstjenester a
 
 Prometheus følger den kumulative metrikken `unifi_network_switch_port_tx_dropped_total` for USW Flex 2.5G 5, port 2 (`port_name="edgeswitch 8"`). Relevante labels er `device`, `port_index` og `port_name`.
 
-Recording rules beregner økning siste time og siste 24 timer. Varselterskelen er 3000 droppede pakker per 24 timer. `UswFlexUplinkTxDroppedSustained` har severity `warning` og krever at terskelen er overskredet i 30 minutter. Telleren er kumulativ; `increase()` brukes for å beregne endringen i tidsvinduet.
+Recording rules beregner økning siste time og siste 24 timer. Varselterskelen er 3000 droppede pakker per 24 timer. `UswFlexUplinkTxDroppedSustained` har severity `warning` og krever at terskelen er overskredet i 30 minutter. Det nye `UswFlexUplinkTxDroppedBurst` varsler ved over 700 TX-drops i rullerende time når betingelsen har vært sann i 10 minutter. Begge varsler gjelder fysisk lenke `Flex port 2 mot EdgeSwitch 0/7`; UniFi-navnet `edgeswitch 8` er ikke motportnummeret. Telleren er kumulativ; `increase()` brukes for å beregne endringen i tidsvinduet.
+
+Syv dagers backtest med 1 minutts sampling viste to kvalifiserte perioder, 30.11 og 04.12, og ingen overskridelse av den gamle døgnterskelen. Dette er observerte TX-drops i måledata, ikke en påstand om tap eller brukerutfall.
 
 Prometheus-retention er 90 dager / 12 GB.
 
