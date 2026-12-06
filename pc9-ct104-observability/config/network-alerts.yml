@@ -92,7 +92,7 @@ groups:
 
       - alert: UswFlexUplinkTxDroppedSustained
         expr: unifi:switch_port_tx_dropped:increase24h > 3000
-        for: 30m
+        for: 1800s
         labels:
           severity: warning
         annotations:
@@ -101,7 +101,7 @@ groups:
 
       - alert: UswFlexUplinkTxDroppedBurst
         expr: unifi:switch_port_tx_dropped:increase1h > 700
-        for: 10m
+        for: 600s
         labels:
           severity: warning
         annotations:
