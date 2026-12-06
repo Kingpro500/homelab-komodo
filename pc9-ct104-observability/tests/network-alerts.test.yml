@@ -29,6 +29,11 @@ tests:
         exp_alerts:
           - exp_labels:
               severity: warning
+              device: "USW Flex 2.5G 5"
+              port_index: "2"
+            exp_annotations:
+              summary: "TX-drop-burst på USW Flex port 2"
+              description: "Over 700 TX-drops i rullerende time på fysisk lenke Flex port 2 mot EdgeSwitch 0/7; betingelsen må være sann i 10 minutter."
 
   - name: Existing sustained alert remains on its original threshold and duration
     interval: 1m
@@ -44,3 +49,8 @@ tests:
         exp_alerts:
           - exp_labels:
               severity: warning
+              device: "USW Flex 2.5G 5"
+              port_index: "2"
+            exp_annotations:
+              summary: "Vedvarende TX-dropped på USW Flex port 2"
+              description: "TX-dropped på fysisk lenke Flex port 2 mot EdgeSwitch 0/7 overstiger terskelen 3000 per 24 timer. Telleren er kumulativ og måles med recording rule."
