@@ -495,6 +495,9 @@ def run_once():
     known = sorted((si for si in others if sections[si]["code"] in prev), key=lambda si: prev[sections[si]["code"]]["fetched"])
     fetch_now = {si for si in others if sections[si]["code"] not in prev} | set(known[:budget]) \
         | {si for si in known if t0 - prev[sections[si]["code"]]["fetched"] >= SPREAD}
+    # en seksjon som har fått nye kilder i feeds.json hentes med en gang, ikke først når turen kommer
+    names = lambda x: {pp["name"] for pp in x.get("papers", [])}
+    fetch_now |= {si for si in known if names(sections[si]) - names(prev[sections[si]["code"]])}
     reuse = {si for si in known if si not in fetch_now}
     top_reuse = set()
     with ThreadPoolExecutor(max_workers=8) as pool:
