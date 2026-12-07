@@ -15226,6 +15226,11 @@
     {
      "name": "How-To Geek",
      "url": "https://www.howtogeek.com/"
+    },
+    {
+     "name": "Hacker News",
+     "url": "https://news.ycombinator.com/rss",
+     "added": true
     }
    ]
   },
