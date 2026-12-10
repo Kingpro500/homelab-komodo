@@ -12,5 +12,5 @@ antakelsen om kun daglig kjøring var feil. Den nye stacken benytter
 Emby uten eksplisitt oppgave. Nettverkskartet er autoritativt for plassering.
 
 Radarr på samme CT er en del av Komodo-stakken
-`pc6-ct109-media-automation`, med kilden `pc6-ct109-media-automation/` i
-GitHub. Navnet er et kjent eldre navn og skal ikke endres som kosmetisk opprydding.
+`pc6-ct210-media-automation`, med kilden `pc6-ct210-media-automation/` i
+GitHub. Det opprinnelige Docker-prosjektnavnet er beholdt for å bevare identiteten.
