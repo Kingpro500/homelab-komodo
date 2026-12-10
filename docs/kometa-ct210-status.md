@@ -8,8 +8,7 @@ Konfigurasjon og beskyttede nøkkelreferanser ligger lokalt under
 Den opprinnelige containeren ble stoppet etter at `KOMETA_RUN=true` sammen med
 `restart: unless-stopped` førte til gjentatte kjøringer. Den opprinnelige
 antakelsen om kun daglig kjøring var feil. Den nye stacken benytter
-`KOMETA_TIMES=04:30` og kjører uten `KOMETA_RUN`. Den gamle containeren er
-beholdt stanset som `kometa-legacy-stopped` for tilbakerulling. Ikke endre
+`KOMETA_TIMES=04:30` og kjører uten `KOMETA_RUN`. Den tidligere reservecontaineren ble fjernet 10. desember 2026 etter brukerens ønske. Ikke endre
 Emby uten eksplisitt oppgave. Nettverkskartet er autoritativt for plassering.
 
 Radarr på samme CT er en del av Komodo-stakken
