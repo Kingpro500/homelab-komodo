@@ -1,3 +1,5 @@
+ > OBS 10. desember 2026: Den gamle Homepage-stacken på CT210 er fjernet. CT120 har sin egen aktive instans. Historiske CT109-instruksjoner nedenfor gjelder ikke lenger.
+
 # pc6-ct109-homepage
 
 ## ⏸️ Status: Homepage-arbeid på PAUSE (8. nov 2026)
