@@ -1,0 +1,10 @@
+services:
+  kometa:
+    image: kometateam/kometa:develop
+    container_name: kometa
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Oslo
+      KOMETA_TIMES: "04:30"
+    volumes:
+      - /opt/kometa/config:/config
