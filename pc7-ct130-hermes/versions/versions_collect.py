@@ -12,11 +12,11 @@ _TIMEOUT = 20
 _MAX_PAGES = 20
 _LOCK = threading.Lock()
 PRODUCT_MAPPINGS = {
-    "library/nginx": {"source_url": "https://github.com/nginxinc/docker-nginx", "source_type": "github", "release_channel": "stable", "comparison_rule": "semver-stable"},
-    "library/redis": {"source_url": "https://github.com/redis/docker-library-redis", "source_type": "github", "release_channel": "stable", "comparison_rule": "semver-stable"},
-    "library/postgres": {"source_url": "https://github.com/docker-library/postgres", "source_type": "github", "release_channel": "stable", "comparison_rule": "major-distro"},
-    "grafana/grafana": {"source_url": "https://github.com/grafana/grafana", "source_type": "github", "release_channel": "stable", "comparison_rule": "semver-stable"},
-    "traefik": {"source_url": "https://github.com/traefik/traefik", "source_type": "github", "release_channel": "stable", "comparison_rule": "semver-stable"},
+    "library/nginx": {"source_url": "https://registry-1.docker.io/v2/library/nginx/tags/list", "vendor_reference": "https://github.com/nginxinc/docker-nginx", "source_type": "docker-registry", "release_channel": "stable", "comparison_rule": "semver-stable", "same_major": True},
+    "library/redis": {"source_url": "https://registry-1.docker.io/v2/library/redis/tags/list", "vendor_reference": "https://github.com/redis/docker-library-redis", "source_type": "docker-registry", "release_channel": "stable", "comparison_rule": "semver-stable", "same_major": True},
+    "library/postgres": {"source_url": "https://registry-1.docker.io/v2/library/postgres/tags/list", "vendor_reference": "https://github.com/docker-library/postgres", "source_type": "docker-registry", "release_channel": "stable", "comparison_rule": "major-distro", "same_major": False},
+    "grafana/grafana": {"source_url": "https://registry-1.docker.io/v2/grafana/grafana/tags/list", "vendor_reference": "https://github.com/grafana/grafana", "source_type": "docker-registry", "release_channel": "stable", "comparison_rule": "semver-stable", "same_major": True},
+    "traefik": {"source_url": "https://registry-1.docker.io/v2/library/traefik/tags/list", "vendor_reference": "https://github.com/traefik/traefik", "source_type": "docker-registry", "release_channel": "stable", "comparison_rule": "semver-stable", "same_major": True},
 }
 
 def _env(): return globals().get("ENV", os.environ)
@@ -47,9 +47,9 @@ def _mapping(repo):
 def _bearer_challenge(value):
     if not value or not value.lower().startswith("bearer "): return None
     return {k.lower(): v for k, v in re.findall(r'(\w+)="([^"]*)"', value[7:])}
-def _token(challenge):
+def _token(challenge, repository):
     realm = challenge.get("realm")
-    if not realm or not challenge.get("service") or not challenge.get("scope"): raise RuntimeError("invalid bearer challenge")
+    if realm != "https://auth.docker.io/token" or challenge.get("service") != "registry-1.docker.io" or challenge.get("scope") != "repository:" + repository + ":pull": raise RuntimeError("invalid bearer challenge")
     query = urllib.parse.urlencode({"service": challenge["service"], "scope": challenge["scope"]})
     req = urllib.request.Request(realm + ("&" if "?" in realm else "?") + query)
     with urllib.request.urlopen(req, timeout=_TIMEOUT) as response:
@@ -73,12 +73,18 @@ def _upstream(repo):
                 data = json.loads(r.read()); link = r.headers.get("Link")
         except urllib.error.HTTPError as exc:
             if exc.code != 401 or auth: return {"complete": False, "tags": tags, "reason": "registry authentication failed"}
-            auth = _token(_bearer_challenge(exc.headers.get("WWW-Authenticate"))); seen.discard(next_url); continue
+            try:
+                auth = _token(_bearer_challenge(exc.headers.get("WWW-Authenticate")), canonical)
+            except (RuntimeError, urllib.error.URLError, ValueError, json.JSONDecodeError):
+                return {"complete": False, "tags": tags, "reason": "invalid registry authentication challenge"}
+            seen.discard(next_url); continue
         tags.extend(str(x) for x in data.get("tags", []) if x)
         if not link: return {"complete": True, "tags": tags, "mapping": mapping, "repository": canonical}
         match = re.fullmatch(r"\s*<([^>]+)>\s*;\s*rel=\"next\"\s*", link)
         if not match: return {"complete": False, "tags": tags, "reason": "unhandled registry Link header"}
         next_url = urllib.parse.urljoin(next_url, match.group(1))
+        parsed = urllib.parse.urlsplit(next_url)
+        if parsed.scheme != "https" or parsed.netloc != "registry-1.docker.io" or parsed.path != "/v2/%s/tags/list" % canonical: return {"complete": False, "tags": tags, "reason": "invalid registry pagination URL"}
     return {"complete": False, "tags": tags, "reason": "registry pagination limit reached"}
 
 def _version(tag):
@@ -88,7 +94,7 @@ def _version(tag):
 def _upstream_status(name, installed, checked):
     mapping = _mapping(name); base = {"installed": installed, "latest": None, "status": "unknown", "checked_at": checked}
     if not mapping: base["reason"] = "no explicit product mapping"; return base
-    base.update({k: mapping[k] for k in ("source_url", "source_type", "release_channel", "comparison_rule")})
+    base.update({k: mapping[k] for k in ("source_url", "vendor_reference", "source_type", "release_channel", "comparison_rule")})
     if installed == "latest" or "@" in installed: base["reason"] = "latest or digest has no confirmed identity"; return base
     try: data = _upstream(name)
     except Exception as exc: base["reason"] = "registry unavailable: " + type(exc).__name__; return base
@@ -97,9 +103,9 @@ def _upstream_status(name, installed, checked):
     if not installed_v: base["reason"] = "installed tag is not comparable under product rule"; return base
     valid = [(t, _version(t)) for t in data.get("tags", []) if _version(t) is not None]
     if installed not in data.get("tags", []): base["reason"] = "installed tag not verified upstream"; return base
-    if mapping["comparison_rule"] == "semver-stable": valid = [(t,v) for t,v in valid if v[0] == installed_v[0]]
-    elif mapping["comparison_rule"] == "major-distro": valid = [(t,v) for t,v in valid if v[0] == installed_v[0]]
-    else: base["reason"] = "comparison rule not implemented"; return base
+    if mapping["comparison_rule"] != "semver-stable" or not mapping.get("same_major"):
+        base["reason"] = "comparison policy is not comparable"; return base
+    valid = [(t,v) for t,v in valid if v[0] == installed_v[0]]
     if not valid: base["reason"] = "no comparable stable tags"; return base
     newest, newest_v = max(valid, key=lambda x: x[1]); base["latest"] = newest
     base["status"] = "newer_available" if newest_v > installed_v else "installed_newest"
