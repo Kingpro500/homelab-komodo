@@ -33,8 +33,8 @@ services:
     volumes:
       - /opt/smokeping/config:/config
       - /opt/smokeping/data:/data
-      - ./smokeping/Targets:/config/Targets
-      - ./smokeping/Slaves:/config/Slaves
+      - /etc/komodo/stacks/pc9-ct113-ntopng/pc9-ct113-ntopng/smokeping/Targets:/config/Targets
+      - /etc/komodo/stacks/pc9-ct113-ntopng/pc9-ct113-ntopng/smokeping/Slaves:/config/Slaves
     logging:
       driver: json-file
       options:
