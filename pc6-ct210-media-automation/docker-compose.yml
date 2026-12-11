@@ -60,7 +60,7 @@ services:
       - /data:/data
 
   readarr:
-    image: lscr.io/linuxserver/readarr:develop
+    image: ghcr.io/linuxserver/readarr:develop-0.4.18.2805-ls157
     container_name: readarr
     restart: unless-stopped
     environment:
