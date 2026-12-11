@@ -20,7 +20,7 @@ og publiseres med `nettkart-publish` på CT120.
 Valg:  --no-deploy   merge, men ikke deploy (rapporteres som ikke deployet)
        --av=NAVN     hvem som leverer (står i nyhetssidens endringslogg; standard: brukernavnet)
 
-Nyhetssiden (pc6-ct109-web/nyheter/) har eget versjonsnummer, etter samme regler som kartet:
+Nyhetssiden (pc6-ct120-web/nyheter/) har eget versjonsnummer, etter samme regler som kartet:
 endres noe der, setter homelab-pr selv neste versjon («v<b>X.YYY</b>» i index.html, tre desimaler) og legger
 en linje øverst i nyheter/endringer.html med tittelen. Ikke rør versjonen eller loggen for hånd.
 
@@ -58,7 +58,7 @@ INSTALL_HINTS = {
 LOCAL_INSTALL = {DRIFT_SRC: "~/.hermes/scripts/homelab_drift_check.py"}
 
 
-NYH = "pc6-ct109-web/nyheter/"
+NYH = "pc6-ct120-web/nyheter/"
 NYH_PAGE, NYH_LOG = NYH + "index.html", NYH + "endringer.html"
 NYH_VER = re.compile(r"(?:versjon |version |v)<b>(\d+)\.(\d+)</b>")  # vises kort som «v<b>X.YYY</b>» (eldre: «versjon/version <b>…</b>»)
 NYH_MARK = "<!-- NYE LINJER HER -->"

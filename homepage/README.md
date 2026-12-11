@@ -72,10 +72,10 @@ Per-tile-`widget:`-blokker (8 mellomrom under `description`):
 Tilen «Nettverkskart» (`.128:3020`) peker på den interne websiden som serverer
 det interaktive LAN-kartet. Kilden er Gitea-kopien på CT120
 (`/opt/moved-services/nettkart-repo/docs/network-map/`), webroten er `CT120:/srv/nettkart/www`, og nginx
-leveres av Komodo-stacken `pc6-ct120-web` (`pc6-ct109-web/`). Kartet henter levende tjenestestatus + av/på-knapper fra
+leveres av Komodo-stacken `pc6-ct120-web` (`pc6-ct120-web/`). Kartet henter levende tjenestestatus + av/på-knapper fra
 `homelab-audit` (CT157:9118). **Hele metoden, data-kildene og token-oppsettet er
 dokumentert i `docs/network-map/README.md` og `PUBLISHING.md` i Gitea-kopien på CT120, og
-i `pc6-ct109-web/README.md`.**
+i `pc6-ct120-web/README.md`.**
 
 ## Proxmox-nodeene øverst
 

@@ -9,7 +9,7 @@ Private CA + ACME server on port 9000. Clients that trust the root CA get
 valid, auto-renewed HTTPS certs for internal-only services that the public
 Let's Encrypt chain cannot cover (no public domain, dynamic WAN IP).
 
-The CA exposes the **ACME protocol** (`https://10.0.0.117:9000/acme/...`), so
+The CA exposes the **ACME protocol** (`https://10.0.0.124:9000/acme/...`), so
 any ACME-capable client (Caddy, certbot, acme.sh, Traefik, cert-manager)
 inside the LAN can use it as its "Let's Encrypt" endpoint.
 
@@ -19,9 +19,9 @@ inside the LAN can use it as its "Let's Encrypt" endpoint.
 ## First-time setup (Komodo)
 
 1. **Komodo stack configuration:**
-   - Stack name: `pc8-ct102-stepca`
-   - Server: `pc6-ct340-periphery`
-   - Run directory: `stacks/pc8-ct102-stepca`
+   - Stack name: `pc6-ct120-stepca`
+   - Server: `pc6-ct120-monitoring`
+   - Run directory: `pc6-ct120-stepca`
    - File paths: `docker-compose.yml`
    - Source: `https://github.com/Kingpro500/homelab-komodo`, branch `main`
    - Stack Environment (Komodo → stack → environment) — set both:
@@ -32,15 +32,15 @@ inside the LAN can use it as its "Let's Encrypt" endpoint.
      commit a runtime `.env` for this stack; the init values come from
      Komodo's Stack Environment.
 
-2. **Deploy:** Komodo UI → Stacks → `pc8-ct102-stepca` → Deploy.
+2. **Deploy:** Komodo UI → Stacks → `pc6-ct120-stepca` → Deploy.
    Wait for the container to start (~15s). First boot generates the root +
    intermediate keys and certs into the `stepca_data` volume.
 
 3. **Verify CA is up:**
    ```sh
-   ssh root@10.0.0.102 'pct exec 102 -- docker logs stepca | tail -20'
+   ssh root@10.0.0.120 'pct exec 120 -- docker logs stepca | tail -20'
    # should end with: Serving HTTPS on :9000 ... 
-   curl -s https://10.0.0.117:9000/roots -k | head
+   curl -s https://10.0.0.124:9000/roots -k | head
    # HTTP 201 with the root CA cert in JWK format
    ```
    The compose file pins `stepca.lan.local` to loopback via `extra_hosts`
