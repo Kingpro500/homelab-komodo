@@ -6,7 +6,7 @@ Innsamlingen bruker kun Komodo `ListServers`, `ListDockerContainers` og `Inspect
 
 Resultatet lagres atomisk og under prosesslås i `~/.hermes/state/versions.json`. Ved feil beholdes `last_valid` og gjeldende status blir `unknown` eller `unavailable`.
 
-Skjemaet inneholder `generated_at`, `source`, `servers`, `identities`, `images`, `installed_tags`, `installed_digests`, `upstream_verified_version`, `status`, `reason`, `errors` og `previous_valid_at`. `latest` gir alltid `unknown`; det er ikke en versjon. Upstream-verifisering bruker offisielle Docker Hub registry-tags; manglende eller utilgjengelig kilde gir `unknown`.
+Skjemaet inneholder `generated_at`, `source`, `servers`, `identities`, `images`, `installed_tags`, `installed_digests`, `upstream`, `status`, `reason` og `errors`. Hvert upstream-resultat har `status`, installert tag, nyeste stabile versjon når den kan verifiseres, kilde og UTC-sjekktid. `latest`, manglende eller uforenlig upstream gir `unknown`; andre registre brukes ikke uten eksplisitt mapping.
 
 Deployering av scriptet til CT130 følger eksisterende Hermes audit-installasjon. Test må bruke beskyttet lokal credentialreferanse og skal ikke vise token.
 
