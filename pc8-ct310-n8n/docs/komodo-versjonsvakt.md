@@ -1,6 +1,6 @@
 # Komodo-versjonsvakt
 
-n8n-workflow (id `eMw6l7rR36t7v9gu`, aktiv). Leser kjørende Docker-containere via Komodo API og mater «Versjoner»-panelet med siste verifiserte resultat. CT200 og CT203 er eksplisitt utelatt.
+n8n-workflow (id `eMw6l7rR36t7v9gu`, aktiv). Sammenligner installert versjon for kjørende Docker-containere (hentet via Komodo API) med siste GitHub-release, og mater «Versjoner»-panelet i nettverkskartet.
 
 ## Flyt
 - **Daglig 05:15** (eller POST `/webhook/versjoner-oppdater`) → *Samle versjoner* (Code): ListServers → ListDockerContainers → InspectDockerContainer, slår opp image→GitHub-repo (tabell `GH` i koden), sammenligner. Resultat lagres i workflow static data.
