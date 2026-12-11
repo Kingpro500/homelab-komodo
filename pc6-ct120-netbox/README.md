@@ -12,9 +12,9 @@ IPAM/DCIM platform for infrastructure management, device tracking, and network d
 ## First-time setup
 
 1. **Komodo stack configuration:**
-   - Stack name: `pc6-ct340-netbox`
-   - Server: `pc6-ct340-periphery`
-   - Run directory: `stacks/pc8-ct102-netbox`
+   - Stack name: `pc6-ct120-netbox`
+   - Server: `pc6-ct120-monitoring`
+   - Run directory: `pc6-ct120-netbox`
    - File paths: `docker-compose.yml`
    - Source: `https://github.com/Kingpro500/homelab-komodo`, branch `main`
    - Stack Environment: configure `POSTGRES_PASSWORD`, `SECRET_KEY`,
@@ -22,11 +22,11 @@ IPAM/DCIM platform for infrastructure management, device tracking, and network d
      or maintain a runtime `.env` file for this stack.
 
 2. **After Komodo creates the stack, deploy it:**
-   - Komodo UI → Stacks → `pc6-ct340-netbox` → Deploy
+   - Komodo UI → Stacks → `pc6-ct120-netbox` → Deploy
    - Wait for containers to start (~30s)
 
 3. **Access NetBox:**
-   - URL: `http://10.0.0.117:8001`
+   - URL: `http://10.0.0.124:8001`
    - Sign in using the superuser configured in Komodo.
 
 4. **Generate API token:**
@@ -44,4 +44,4 @@ IPAM/DCIM platform for infrastructure management, device tracking, and network d
 
 ## Documentation
 - NetBox: https://docs.netbox.dev
-- API: http://10.0.0.117:8001/api/docs/
+- API: http://10.0.0.124:8001/api/docs/

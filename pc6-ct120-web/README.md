@@ -1,4 +1,4 @@
-# pc6-ct109-web — nginx for nettverkskartet
+# pc6-ct120-web — nginx for nettverkskartet
 
 Komodo-stacken heter `pc6-ct120-web` og kjører på CT120 (`10.0.0.124`, pc6).
 Den serverer nettverkskartet på `http://10.0.0.124:3020/`.
