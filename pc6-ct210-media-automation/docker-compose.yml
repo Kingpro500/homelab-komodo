@@ -60,7 +60,7 @@ services:
       - /data:/data
 
   readarr:
-    image: ghcr.io/linuxserver/readarr:develop-0.4.18.2805-ls157
+    image: ghcr.io/pennydreadful/bookshelf:softcover
     container_name: readarr
     restart: unless-stopped
     environment:
