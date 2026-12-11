@@ -16,7 +16,7 @@ services:
       - /data:/tv
 
   prowlarr:
-    image: binhex/arch-prowlarr:latest
+    image: lscr.io/linuxserver/prowlarr:latest
     container_name: prowlarr
     restart: unless-stopped
     environment:
@@ -30,7 +30,7 @@ services:
       - "${MEDIA_AUTOMATION_CONFIG_ROOT:?Set in Komodo}/prowlarr:/config"
 
   sonarr:
-    image: binhex/arch-sonarr:latest
+    image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr
     restart: unless-stopped
     environment:
@@ -45,7 +45,7 @@ services:
       - /data:/data
 
   radarr:
-    image: binhex/arch-radarr:latest
+    image: lscr.io/linuxserver/radarr:latest
     container_name: radarr
     restart: unless-stopped
     environment:
@@ -60,7 +60,7 @@ services:
       - /data:/data
 
   readarr:
-    image: binhex/arch-readarr:latest
+    image: lscr.io/linuxserver/readarr:develop
     container_name: readarr
     restart: unless-stopped
     environment:

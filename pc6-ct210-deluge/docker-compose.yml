@@ -1,6 +1,6 @@
 services:
   deluge:
-    image: binhex/arch-deluge:latest
+    image: lscr.io/linuxserver/deluge:latest
     container_name: deluge
     restart: unless-stopped
     ports:
