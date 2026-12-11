@@ -4,7 +4,7 @@ n8n-workflow (id `eMw6l7rR36t7v9gu`, aktiv). Sammenligner installert versjon for
 
 ## Flyt
 - **Daglig 05:15** (eller POST `/webhook/versjoner-oppdater`) → *Samle versjoner* (Code): ListServers → ListDockerContainers → InspectDockerContainer, slår opp image→GitHub-repo (tabell `GH` i koden), sammenligner. Resultat lagres i workflow static data.
-- **GET `/webhook/versjoner`** → returnerer siste resultat som JSON (CORS `*`). Nettverkskartet (`http://10.0.0.124:3020/`) henter dette klient-side.
+- **GET `/webhook/versjoner`** → returnerer siste resultat som JSON (CORS `*`). Nettverkskartet (`http://10.0.0.124:3020/`) henter dette klient-side. Hver rad inneholder også `kilde` (GitHub-repository eller `ukjent`) og `kontrolltidspunkt` (ISO 8601).
 - *Samle versjoner* → **homelab-alerts**: varsler kun om containere som er *nye* utdaterte (dedupe på navn+server+nyeste versjon, lagret i static data). Første kjøring varslet alle eksisterende.
 
 ## Status
