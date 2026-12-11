@@ -22,7 +22,7 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual([x[1][0] for x in calls], ["ListServers","ListDockerContainers","InspectDockerContainer"])
 
     def test_rfc5988_link_and_limit(self):
-        responses = [FakeResponse({"tags":["1.2.3"]}, {"Link":"<https://next>; rel=\"next\""}), FakeResponse({"tags":["1.2.4"]})]
+        responses = [FakeResponse({"tags":["1.2.3"]}, {"Link":"<https://registry-1.docker.io/v2/library/nginx/tags/list?n=2>; rel=\"next\""}), FakeResponse({"tags":["1.2.4"]})]
         with patch("urllib.request.urlopen", side_effect=responses): self.assertEqual(vc._upstream("library/nginx")["tags"], ["1.2.3", "1.2.4"])
         with patch("urllib.request.urlopen", return_value=FakeResponse({"tags":[]}, {"Link":"<https://next>; rel=\"last\""})):
             self.assertFalse(vc._upstream("library/nginx")["complete"])
@@ -30,7 +30,7 @@ class CollectorTests(unittest.TestCase):
             self.assertFalse(vc._upstream("library/nginx")["complete"])
 
     def test_401_bearer_token(self):
-        err = __import__("urllib.error", fromlist=["HTTPError"]).HTTPError("u", 401, "x", {"WWW-Authenticate":"Bearer realm=\"https://auth/token\",service=\"registry\",scope=\"repository:library/nginx:pull\""}, None)
+        err = __import__("urllib.error", fromlist=["HTTPError"]).HTTPError("u", 401, "x", {"WWW-Authenticate":"Bearer realm=\"https://auth.docker.io/token\",service=\"registry-1.docker.io\",scope=\"repository:library/nginx:pull\""}, None)
         with patch("urllib.request.urlopen", side_effect=[err, FakeResponse({"token":"secret"}), FakeResponse({"tags":["1.2.3"]})]) as call:
             self.assertTrue(vc._upstream("library/nginx")["complete"])
             self.assertEqual(call.call_args.args[0].headers["Authorization"], "Bearer secret")
@@ -45,6 +45,27 @@ class CollectorTests(unittest.TestCase):
             self.assertEqual(vc._upstream_status("library/postgres", "16-alpine", "now")["status"], "unknown")
         self.assertEqual(vc._upstream_status("library/nginx", "2026.01", "now")["status"], "unknown")
         self.assertEqual(vc._upstream_status("vendor/tool", "1.0.0", "now")["status"], "unknown")
+
+    def test_registry_source_and_major_distro_are_unknown(self):
+        with patch.object(vc, "_upstream", return_value={"complete":True,"tags":["16.1.0","16.2.0"]}):
+            result = vc._upstream_status("library/postgres", "16.1.0", "now")
+        self.assertEqual(result["status"], "unknown")
+        self.assertEqual(result["source_url"], "https://registry-1.docker.io/v2/library/postgres/tags/list")
+        self.assertEqual(result["vendor_reference"], "https://github.com/docker-library/postgres")
+        self.assertEqual(vc._upstream_status("vendor/tool", "1.0.0", "now")["status"], "unknown")
+
+    def test_rejects_malicious_pagination_and_bearer_challenge(self):
+        for link in (
+            '<https://evil.example/v2/library/nginx/tags/list>; rel="next"',
+            '<http://registry-1.docker.io/v2/library/nginx/tags/list>; rel="next"',
+            '<https://registry-1.docker.io/v2/library/redis/tags/list>; rel="next"',
+        ):
+            with patch("urllib.request.urlopen", return_value=FakeResponse({"tags":[]}, {"Link":link})):
+                self.assertFalse(vc._upstream("library/nginx")["complete"])
+        err = __import__("urllib.error", fromlist=["HTTPError"]).HTTPError("u", 401, "x", {"WWW-Authenticate":"Bearer realm=\"https://evil.example/token\",service=\"registry-1.docker.io\",scope=\"repository:library/nginx:pull\""}, None)
+        with patch("urllib.request.urlopen", side_effect=[err]) as call:
+            self.assertFalse(vc._upstream("library/nginx")["complete"])
+            self.assertEqual(call.call_count, 1)
 
     def test_preserve_last_valid_and_atomic_save(self):
         with tempfile.TemporaryDirectory() as d:
