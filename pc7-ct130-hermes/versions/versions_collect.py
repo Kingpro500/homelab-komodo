@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Collect a safe, read-only image version inventory from Komodo."""
-import json, os, re, tempfile, threading, urllib.parse, urllib.request
+import json, os, re, tempfile, threading, urllib.error, urllib.parse, urllib.request
 try:
     import fcntl
 except ImportError:
@@ -9,9 +9,8 @@ from datetime import datetime, timezone
 
 ALLOWED_SERVER_IDS = {"6abcbce68543c3aee6060079"}
 _TIMEOUT = 20
+_MAX_PAGES = 20
 _LOCK = threading.Lock()
-
-# Deliberately explicit: an image is official only when it is listed here.
 PRODUCT_MAPPINGS = {
     "library/nginx": {"source_url": "https://github.com/nginxinc/docker-nginx", "source_type": "github", "release_channel": "stable", "comparison_rule": "semver-stable"},
     "library/redis": {"source_url": "https://github.com/redis/docker-library-redis", "source_type": "github", "release_channel": "stable", "comparison_rule": "semver-stable"},
@@ -39,54 +38,71 @@ def _forbidden(c):
     return bool(re.search(r"(?:ct|vm)[ _-]?20[03](?:\b|[-_])", text) or "emby" in text)
 def _image_parts(ref):
     if not isinstance(ref, str) or not ref: return None
-    without_digest = ref.split("@", 1)[0]
-    last = without_digest.rsplit("/", 1)[-1]
-    if ":" in last: return without_digest.rsplit(":", 1)
-    return without_digest, "latest"
+    without_digest = ref.split("@", 1)[0]; last = without_digest.rsplit("/", 1)[-1]
+    return without_digest.rsplit(":", 1) if ":" in last else (without_digest, "latest")
 def _mapping(repo):
     if "." in repo.split("/", 1)[0] or ":" in repo.split("/", 1)[0]: return None
     return PRODUCT_MAPPINGS.get(repo if "/" in repo else "library/" + repo)
+
+def _bearer_challenge(value):
+    if not value or not value.lower().startswith("bearer "): return None
+    return {k.lower(): v for k, v in re.findall(r'(\w+)="([^"]*)"', value[7:])}
+def _token(challenge):
+    realm = challenge.get("realm")
+    if not realm or not challenge.get("service") or not challenge.get("scope"): raise RuntimeError("invalid bearer challenge")
+    query = urllib.parse.urlencode({"service": challenge["service"], "scope": challenge["scope"]})
+    req = urllib.request.Request(realm + ("&" if "?" in realm else "?") + query)
+    with urllib.request.urlopen(req, timeout=_TIMEOUT) as response:
+        data = json.loads(response.read())
+    token = data.get("token") or data.get("access_token")
+    if not token: raise RuntimeError("bearer token missing")
+    return token
 
 def _upstream(repo):
     mapping = _mapping(repo)
     if not mapping: return {"complete": False, "tags": [], "reason": "no explicit product mapping"}
     canonical = repo if "/" in repo else "library/" + repo
     url = "https://registry-1.docker.io/v2/%s/tags/list" % urllib.parse.quote(canonical, safe="/")
-    tags, next_url, seen = [], url, set()
-    headers = {"Accept": "application/json"}
-    while next_url:
+    tags, next_url, seen, auth = [], url, set(), None
+    for _ in range(_MAX_PAGES):
         if next_url in seen: return {"complete": False, "tags": tags, "reason": "registry pagination loop"}
-        seen.add(next_url)
-        req = urllib.request.Request(next_url, headers=headers)
-        with urllib.request.urlopen(req, timeout=_TIMEOUT) as r:
-            data = json.loads(r.read())
-            tags.extend(str(x) for x in data.get("tags", []) if x)
-            next_url = data.get("next") or data.get("next_url")
-            if next_url and not str(next_url).startswith("http"): next_url = urllib.parse.urljoin(url, str(next_url))
-    return {"complete": True, "tags": tags, "mapping": mapping, "repository": canonical}
+        seen.add(next_url); headers = {"Accept": "application/json"}
+        if auth: headers["Authorization"] = "Bearer " + auth
+        try:
+            with urllib.request.urlopen(urllib.request.Request(next_url, headers=headers), timeout=_TIMEOUT) as r:
+                data = json.loads(r.read()); link = r.headers.get("Link")
+        except urllib.error.HTTPError as exc:
+            if exc.code != 401 or auth: return {"complete": False, "tags": tags, "reason": "registry authentication failed"}
+            auth = _token(_bearer_challenge(exc.headers.get("WWW-Authenticate"))); seen.discard(next_url); continue
+        tags.extend(str(x) for x in data.get("tags", []) if x)
+        if not link: return {"complete": True, "tags": tags, "mapping": mapping, "repository": canonical}
+        match = re.fullmatch(r"\s*<([^>]+)>\s*;\s*rel=\"next\"\s*", link)
+        if not match: return {"complete": False, "tags": tags, "reason": "unhandled registry Link header"}
+        next_url = urllib.parse.urljoin(next_url, match.group(1))
+    return {"complete": False, "tags": tags, "reason": "registry pagination limit reached"}
 
 def _version(tag):
     m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", tag or "")
     return tuple(int(m.group(i)) for i in (1, 2, 3)) if m else None
 
 def _upstream_status(name, installed, checked):
-    mapping = _mapping(name)
-    base = {"installed": installed, "latest": None, "status": "unknown", "checked_at": checked}
+    mapping = _mapping(name); base = {"installed": installed, "latest": None, "status": "unknown", "checked_at": checked}
     if not mapping: base["reason"] = "no explicit product mapping"; return base
-    base.update({"source_url": mapping["source_url"], "source_type": mapping["source_type"], "release_channel": mapping["release_channel"], "comparison_rule": mapping["comparison_rule"]})
+    base.update({k: mapping[k] for k in ("source_url", "source_type", "release_channel", "comparison_rule")})
     if installed == "latest" or "@" in installed: base["reason"] = "latest or digest has no confirmed identity"; return base
     try: data = _upstream(name)
     except Exception as exc: base["reason"] = "registry unavailable: " + type(exc).__name__; return base
     if not data.get("complete"): base["reason"] = data.get("reason", "tag list incomplete"); return base
-    tags = data.get("tags", [])
-    if installed not in tags: base["reason"] = "installed tag not verified upstream"; return base
-    versions = [(t, _version(t)) for t in tags]
-    valid = [(t, v) for t, v in versions if v is not None]
-    if not valid: base["reason"] = "no valid stable semver tags"; return base
-    newest, newest_v = max(valid, key=lambda x: x[1]); installed_v = _version(installed)
-    if not installed_v: base["reason"] = "installed tag is not comparable semver"; return base
-    base["latest"] = newest
-    base["status"] = "updated" if newest_v == installed_v else ("newer" if newest_v > installed_v else "updated")
+    installed_v = _version(installed)
+    if not installed_v: base["reason"] = "installed tag is not comparable under product rule"; return base
+    valid = [(t, _version(t)) for t in data.get("tags", []) if _version(t) is not None]
+    if installed not in data.get("tags", []): base["reason"] = "installed tag not verified upstream"; return base
+    if mapping["comparison_rule"] == "semver-stable": valid = [(t,v) for t,v in valid if v[0] == installed_v[0]]
+    elif mapping["comparison_rule"] == "major-distro": valid = [(t,v) for t,v in valid if v[0] == installed_v[0]]
+    else: base["reason"] = "comparison rule not implemented"; return base
+    if not valid: base["reason"] = "no comparable stable tags"; return base
+    newest, newest_v = max(valid, key=lambda x: x[1]); base["latest"] = newest
+    base["status"] = "newer_available" if newest_v > installed_v else "installed_newest"
     return base
 
 def collect():
@@ -136,7 +152,7 @@ def collect_and_store(path):
                 previous = load(path); result = collect()
                 if result.get("status") == "verified": save(path, result); return result
                 if previous and previous.get("status") == "verified":
-                    previous = dict(previous); previous["collection_status"] = result.get("status", "unknown"); previous["collection_errors"] = result.get("errors", []); return previous
+                    preserved = dict(previous); preserved["collection_status"] = result.get("status", "unknown"); preserved["collection_errors"] = result.get("errors", []); return preserved
                 save(path, result); return result
             finally:
                 if fcntl is not None: fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
