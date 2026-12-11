@@ -66,6 +66,9 @@ NYH_MARK = "<!-- NYE LINJER HER -->"
 
 def bump_nyheter(title, av):
     """Nyhetssidens versjon (som kartets): neste versjon + logglinje når nyheter/ er endret."""
+    global NYH, NYH_PAGE, NYH_LOG
+    NYH = "pc6-ct120-web/nyheter/" if os.path.isdir("pc6-ct120-web/nyheter") else "pc6-ct109-web/nyheter/"
+    NYH_PAGE, NYH_LOG = NYH + "index.html", NYH + "endringer.html"
     changed = git("diff", "--name-only", "origin/main...HEAD").splitlines()
     if not any(f.startswith(NYH) and f != NYH_LOG for f in changed):
         return None
