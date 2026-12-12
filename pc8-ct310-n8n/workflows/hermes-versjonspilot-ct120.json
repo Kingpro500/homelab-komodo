@@ -1,0 +1,152 @@
+{
+  "name": "Hermes versjonspilot CT120",
+  "nodes": [
+    {
+      "name": "Daglig 05:25",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 5,
+              "triggerAtMinute": 25
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Autentisert test webhook",
+      "webhookId": "hermes-versjonspilot-7f3c9d2a1b6e4f8c",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "path": "hermes-versjonspilot-7f3c9d2a1b6e4f8c",
+        "httpMethod": "POST",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "TcgXN7shgc4X7U8w",
+          "name": "Homelab Audit Header"
+        }
+      }
+    },
+    {
+      "name": "Hent versjoner fra Hermes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "continueOnFail": true,
+      "position": [
+        260,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.0.0.135:9118/versions/collect",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"source\":\"hermes-versjonspilot\"}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "TcgXN7shgc4X7U8w",
+          "name": "Homelab Audit Header"
+        }
+      }
+    },
+    {
+      "name": "Godta kun ferskt CT120 resultat",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const x = $json || {};\nconst body = x.body || x;\nconst expected = '6abcbce68543c3aee6060079';\nconst rows = Array.isArray(body) ? body : (body.rader || body.rows || []);\nconst ids = new Set(rows.map(r => r.server_id || r.serverId || r.server?.id || r.server));\nconst onlyCt120 = ids.size === 1 && ids.has(expected);\nconst fresh = Boolean(body.generert || body.generated || body.resultattid);\nconst ok = onlyCt120 && fresh && !x.error;\nconst st = $getWorkflowStaticData('global');\nif (ok) st.lastValid = {result: body, acceptedAt: new Date().toISOString()};\nconst out = ok ? {status:'success', result:body, resultattid:body.generert || body.generated || body.resultattid, dekning:'kun CT120', onlyCt120:true} : {status:'unknown', reason:x.error ? 'collect failed' : 'unexpected coverage or stale result', lastValid:st.lastValid || null, onlyCt120};\nreturn [{json:out}];"
+      }
+    },
+    {
+      "name": "Svar på test",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Daglig 05:25": {
+      "main": [
+        [
+          {
+            "node": "Hent versjoner fra Hermes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Autentisert test webhook": {
+      "main": [
+        [
+          {
+            "node": "Hent versjoner fra Hermes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent versjoner fra Hermes": {
+      "main": [
+        [
+          {
+            "node": "Godta kun ferskt CT120 resultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Godta kun ferskt CT120 resultat": {
+      "main": [
+        [
+          {
+            "node": "Svar på test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Oslo",
+    "executionOrder": "v1"
+  }
+}
