@@ -86,4 +86,28 @@ class CollectorTests(unittest.TestCase):
                 p2=os.path.join(d,"new.json"); r=vc.collect_and_store(p2)
             self.assertEqual(r["status"], "unknown"); self.assertEqual(vc.load(p2)["status"], "unknown")
 
+    def test_guest_identity_is_exact_and_json_word_is_not_enough(self):
+        target = {"vmid":130,"hostname":"pc7-ct130-hermes","connect_as":"pc7-ct130-hermes"}
+        self.assertTrue(vc._server_matches({"id":"6abcbce68543c3aee6060079","name":"pc7-ct130-hermes","description":"connect_as"}, target))
+        self.assertFalse(vc._server_matches({"id":"6abcbce68543c3aee6060079","name":"other","description":"pc7-ct130-hermes connect_as"}, target))
+        self.assertFalse(vc._server_matches({"id":"unknown","name":"pc7-ct130-hermes"}, target))
+
+    def test_forbidden_and_stopped_targets_are_excluded_before_guest_read(self):
+        with patch.object(vc, "_proxmox", side_effect=[[{"node":"pc7"}], [{"vmid":200,"name":"pc7-ct200-emby","status":"running"},{"vmid":203,"name":"pc7-ct203-emby","status":"running"},{"vmid":130,"name":"pc7-ct130-hermes","status":"stopped"}]]), patch.object(vc, "_guest_connect_as") as guest:
+            self.assertEqual(vc._verified_targets(), [])
+            guest.assert_not_called()
+
+    def test_https_requires_explicit_ca(self):
+        setattr(vc, "ENV", {"PROXMOX_URL":"https://pve.example:8006","PROXMOX_TOKEN_ID":"x","PROXMOX_TOKEN_SECRET":"y"})
+        with self.assertRaisesRegex(RuntimeError, "cluster CA"):
+            vc._proxmox("get", "nodes")
+        setattr(vc, "ENV", None)
+
+    def test_partial_identity_failure_marks_only_unknown_without_periphery_call(self):
+        calls=[]
+        with patch.object(vc, "_verified_targets", return_value=[{"vmid":130,"hostname":"pc7-ct130-hermes","connect_as":"pc7-ct130-hermes"}]), patch.object(vc, "_komodo", side_effect=lambda kind,payload: calls.append(payload[0]) or ([{"id":"unknown","name":"pc7-ct130-hermes"}] if payload[0]=="ListServers" else [])):
+            result=vc.collect()
+        self.assertEqual(calls, ["ListServers"])
+        self.assertEqual(len(result["unknown_targets"]), 1)
+
 if __name__ == "__main__": unittest.main()

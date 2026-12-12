@@ -2,7 +2,7 @@
 
 `POST /versions/collect` er deaktivert i runtime-audit-serveren og skal avvises som `404` før autentisering eller annen handlerlogikk. Tjenesten er fortsatt `/home/hermes/.config/systemd/user/homelab-audit.service`; ingen system-wide unit opprettes.
 
-Innsamlingen henter først kjørende LXC-er fra Proxmox read API. CT-ID, Proxmox-hostname og Komodo-serverens `connect_as` må stemme entydig før `ListDockerContainers` eller `InspectDockerContainer` kalles. CT200, CT203, Emby, stoppede, utilgjengelige og usikre identiteter blir `unknown`/utelatt og startes aldri. Komodo-servere som ikke kan knyttes til en verifisert CT brukes ikke.
+Proxmox HTTPS er tillatt bare med eksplisitt `PROXMOX_CA_FILE` som peker på den betrodde cluster-CA-en; verifisering kan ikke skrus av. Identiteten leses inne i den kjørende CT-en med tidsbegrenset `pct exec` via riktig Proxmox-node, og matches eksakt mot Komodo-serverens navn/connect_as og allowlistet server-ID. Fritekstsøk i serialisert server-JSON brukes ikke. CT200/CT203 og Emby filtreres før gjestelesing og før alle Komodo per-server-kall.
 
 Resultatet lagres atomisk og under prosesslås i `~/.hermes/state/versions.json`. Ved feil beholdes forrige komplette datasett med opprinnelig `generated_at`, mens `collection_status`, `collection_errors` og `unknown_targets` returneres separat.
 
