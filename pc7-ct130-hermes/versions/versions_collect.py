@@ -8,6 +8,7 @@ except ImportError:
 from datetime import datetime, timezone
 
 ALLOWED_SERVER_IDS = {"6abcbce68543c3aee6060079"}
+FORBIDDEN_CT_IDS = {200, 203}
 _TIMEOUT = 20
 _MAX_PAGES = 20
 _LOCK = threading.Lock()
@@ -111,31 +112,64 @@ def _upstream_status(name, installed, checked):
     base["status"] = "newer_available" if newest_v > installed_v else "installed_newest"
     return base
 
+def _proxmox(kind, path):
+    env = _env(); base = env.get("PROXMOX_URL", "").rstrip("/")
+    token = env.get("PROXMOX_TOKEN_ID", "") + "=" + env.get("PROXMOX_TOKEN_SECRET", "")
+    if not base or not token: raise RuntimeError("proxmox credentials unavailable")
+    req = urllib.request.Request(base + "/api2/json/" + path, headers={"Authorization":"PVEAPIToken=" + token})
+    with urllib.request.urlopen(req, timeout=_TIMEOUT) as response: return json.loads(response.read()).get("data", [])
+
+def _ct_number(value):
+    m = re.search(r"(?:ct|vm)[ _-]?(\\d+)\\b", str(value or "").lower())
+    return int(m.group(1)) if m else None
+
+def _verified_targets():
+    """Return only running CTs whose hostname and Periphery connect_as agree."""
+    nodes = _proxmox("get", "nodes")
+    targets = []
+    for node in nodes:
+        for guest in _proxmox("get", "nodes/%s/lxc" % urllib.parse.quote(str(node.get("node")), safe="")):
+            vmid = int(guest.get("vmid")); hostname = guest.get("name") or ""
+            if vmid in FORBIDDEN_CT_IDS or "emby" in hostname.lower(): continue
+            if guest.get("status") != "running": continue
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", hostname): continue
+            targets.append({"vmid":vmid,"hostname":hostname,"node":node.get("node")})
+    return targets
+
+def _server_matches(server, target):
+    text = json.dumps(server, ensure_ascii=False).lower()
+    return target["hostname"].lower() in text and str(target["vmid"]) in text and "connect_as" in text
+
 def collect():
     checked = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    result = {"generated_at": checked, "source":"Komodo read API", "servers":[], "identities":[], "images":[], "installed_tags":{}, "installed_digests":{}, "upstream":{}, "status":"verified", "errors":[]}
+    result = {"generated_at": checked, "source":"Proxmox hostname and Komodo read API", "servers":[], "identities":[], "images":[], "installed_tags":{}, "installed_digests":{}, "upstream":{}, "status":"verified", "errors":[], "unknown_targets":[]}
     try:
-        for s in _items(_komodo("read", ("ListServers", {"limit":1000}))):
-            sid = _server_id(s)
-            if sid not in ALLOWED_SERVER_IDS: continue
-            result["servers"].append({"id":sid,"name":s.get("name"),"description":s.get("description")})
-            try: containers = _items(_komodo("read", ("ListDockerContainers", {"server":sid,"limit":1000})))
-            except Exception as exc: result["errors"].append({"server":sid,"error":type(exc).__name__}); continue
-            for c in containers:
-                if _forbidden(c): continue
-                cid, image = _container_id(c), _image(c); parts = _image_parts(image)
-                if not cid or not image or not parts: result["errors"].append({"container":cid,"error":"identity or image unavailable"}); continue
-                name, tag = parts; ident = {"server_id":sid,"container_id":cid,"name":c.get("name"),"image":image,"repository":name,"installed_tag":tag}
-                result["identities"].append(ident); result["images"].append(image); result["installed_tags"][image] = tag
-                u = _upstream_status(name, tag, checked); result["upstream"][image] = u
-                if u.get("status") == "unknown": result["status"] = "unknown"
-                try:
-                    detail = _komodo("read", ("InspectDockerContainer", {"server":sid,"container":cid})); digest = detail.get("digest") or detail.get("image_digest")
-                    if digest: result["installed_digests"][image] = digest; ident["installed_digest"] = digest
-                except Exception as exc: result["errors"].append({"container":cid,"error":type(exc).__name__})
-        if result["errors"]: result["status"] = "unknown"
+        targets = _verified_targets()
+        listed = _items(_komodo("read", ("ListServers", {"limit":1000})))
+        for target in targets:
+            matches = [s for s in listed if _server_matches(s, target)]
+            if len(matches) != 1:
+                result["unknown_targets"].append({"vmid":target["vmid"],"hostname":target["hostname"],"reason":"no unique verified Komodo connect_as"}); continue
+            s = matches[0]; sid = _server_id(s)
+            if sid in ALLOWED_SERVER_IDS or sid:
+                result["servers"].append({"id":sid,"name":s.get("name"),"description":s.get("description"),"vmid":target["vmid"],"hostname":target["hostname"]})
+                try: containers = _items(_komodo("read", ("ListDockerContainers", {"server":sid,"limit":1000})))
+                except Exception as exc: result["errors"].append({"server":sid,"error":type(exc).__name__}); continue
+                for c in containers:
+                    if _forbidden(c): continue
+                    cid, image = _container_id(c), _image(c); parts = _image_parts(image)
+                    if not cid or not image or not parts: result["errors"].append({"container":cid,"error":"identity or image unavailable"}); continue
+                    name, tag = parts; ident = {"server_id":sid,"container_id":cid,"name":c.get("name"),"image":image,"repository":name,"installed_tag":tag}
+                    result["identities"].append(ident); result["images"].append(image); result["installed_tags"][image] = tag
+                    u = _upstream_status(name, tag, checked); result["upstream"][image] = u
+                    if u.get("status") == "unknown": result["status"] = "unknown"
+                    try:
+                        detail = _komodo("read", ("InspectDockerContainer", {"server":sid,"container":cid})); digest = detail.get("digest") or detail.get("image_digest")
+                        if digest: result["installed_digests"][image] = digest; ident["installed_digest"] = digest
+                    except Exception as exc: result["errors"].append({"container":cid,"error":type(exc).__name__})
+        if result["errors"] or result["unknown_targets"]: result["status"] = "unknown"
     except Exception as exc:
-        result["status"] = "unknown"; result["reason"] = "Komodo unavailable: " + type(exc).__name__; result["errors"].append({"error":type(exc).__name__})
+        result["status"] = "unknown"; result["reason"] = "inventory unavailable: " + type(exc).__name__; result["errors"].append({"error":type(exc).__name__})
     return result
 
 def load(path):
