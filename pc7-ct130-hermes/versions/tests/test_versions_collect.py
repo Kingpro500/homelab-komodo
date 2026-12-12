@@ -15,11 +15,18 @@ class CollectorTests(unittest.TestCase):
         calls=[]
         def api(kind, payload):
             calls.append((kind, payload))
-            if payload[0] == "ListServers": return [{"id":"bad"},{"id":"6abcbce68543c3aee6060079"}]
+            if payload[0] == "ListServers": return [{"id":"bad","connect_as":"pc7-ct999-bad"},{"id":"6abcbce68543c3aee6060079","connect_as":"pc7-ct130-hermes"}]
             if payload[0] == "ListDockerContainers": return [{"id":"ok","image":"library/nginx:1.2.3"}]
             return {"digest":"sha256:a"}
-        with patch.object(vc, "_komodo", side_effect=api), patch.object(vc, "_upstream", return_value={"complete":True,"tags":["1.2.3"]}): vc.collect()
+        with patch.object(vc, "_verified_targets", return_value=[{"vmid":130,"hostname":"pc7-ct130-hermes","node":"pc7"}]), patch.object(vc, "_komodo", side_effect=api), patch.object(vc, "_upstream", return_value={"complete":True,"tags":["1.2.3"]}): vc.collect()
         self.assertEqual([x[1][0] for x in calls], ["ListServers","ListDockerContainers","InspectDockerContainer"])
+
+    def test_forbidden_server_never_gets_periphery_calls(self):
+        calls=[]
+        with patch.object(vc, "_komodo", side_effect=lambda kind, payload: calls.append(payload[0]) or []), patch.object(vc, "_verified_targets", return_value=[{"vmid":200,"hostname":"pc6-ct200-emby","node":"pc6"}]):
+            result = vc.collect()
+        self.assertEqual(calls, ["ListServers"])
+        self.assertEqual(result["servers"], [])
 
     def test_rfc5988_link_and_limit(self):
         responses = [FakeResponse({"tags":["1.2.3"]}, {"Link":"<https://registry-1.docker.io/v2/library/nginx/tags/list?n=2>; rel=\"next\""}), FakeResponse({"tags":["1.2.4"]})]
