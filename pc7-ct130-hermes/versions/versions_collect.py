@@ -7,7 +7,6 @@ except ImportError:
     fcntl = None
 from datetime import datetime, timezone
 
-ALLOWED_SERVER_IDS = {"6abcbce68543c3aee6060079"}
 FORBIDDEN_CT_IDS = {200, 203}
 _TIMEOUT = 20
 _MAX_PAGES = 20
@@ -135,11 +134,19 @@ def _guest_connect_as(node, vmid):
     return values[0] if len(values) == 1 else None
 
 def _verified_targets():
-    """Return only running non-Emby CTs with exactly one guest-derived identity."""
+    """Return running CT identities while preserving per-node coverage."""
     targets = []
     for node in _proxmox("get", "nodes"):
         node_name = str(node.get("node", ""))
-        for guest in _proxmox("get", "nodes/%s/lxc" % urllib.parse.quote(node_name, safe="")):
+        if node.get("online") in (0, "0", False) or node.get("status") == "offline":
+            continue
+        try:
+            guests = _proxmox("get", "nodes/%s/lxc" % urllib.parse.quote(node_name, safe=""))
+        except Exception:
+            continue
+        if not isinstance(guests, list):
+            continue
+        for guest in guests:
             try: vmid = int(guest.get("vmid"))
             except (TypeError, ValueError): continue
             hostname = guest.get("name") or ""
@@ -150,39 +157,52 @@ def _verified_targets():
     return targets
 
 def _server_matches(server, target):
-    return _server_id(server) in ALLOWED_SERVER_IDS and server.get("name") == target.get("connect_as")
+    return bool(_server_id(server)) and server.get("name") == target.get("connect_as")
 
 def collect():
     checked = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    result = {"generated_at": checked, "source":"Proxmox hostname and Komodo read API", "servers":[], "identities":[], "images":[], "installed_tags":{}, "installed_digests":{}, "upstream":{}, "status":"verified", "errors":[], "unknown_targets":[]}
+    result = {"generated_at": checked, "checked_at": checked, "source":"Proxmox hostname and Komodo read API", "servers":[], "targets":[], "images":[], "installed_tags":{}, "installed_digests":{}, "upstream":{}, "status":"verified", "collection_status":"verified", "unknown_targets":[], "nodes":[], "coverage":{"nodes_total":0,"nodes_checked":0,"nodes_unknown":0,"cts_total":0,"cts_verified":0,"cts_unknown":0,"images_verified":0}, "errors":[], "last_valid":None}
     try:
+        nodes = _proxmox("get", "nodes")
+        result["coverage"]["nodes_total"] = len(nodes) if isinstance(nodes, list) else 0
+        for n in nodes if isinstance(nodes, list) else []:
+            online = n.get("online") not in (0, "0", False) and n.get("status") != "offline"
+            item = {"node": n.get("node"), "status": "online" if online else "offline", "source":"proxmox", "checked_at":checked}
+            if not online: item["reason"] = "node offline; lxc listing skipped"
+            result["nodes"].append(item)
         targets = _verified_targets()
+        result["coverage"]["nodes_checked"] = sum(1 for n in result["nodes"] if n["status"] == "online")
+        result["coverage"]["nodes_unknown"] = sum(1 for n in result["nodes"] if n["status"] != "online")
+        result["coverage"]["cts_total"] = len(targets)
         listed = _items(_komodo("read", ("ListServers", {"limit":1000})))
         for target in targets:
             matches = [s for s in listed if _server_matches(s, target)]
+            base = {"vmid":target["vmid"],"hostname":target["hostname"],"node":target["node"],"connect_as":target["connect_as"],"checked_at":checked}
             if len(matches) != 1:
-                result["unknown_targets"].append({"vmid":target["vmid"],"hostname":target["hostname"],"reason":"no unique verified Komodo connect_as"}); continue
+                result["unknown_targets"].append(dict(base, reason="no unique verified Komodo server name")); result["coverage"]["cts_unknown"] += 1; continue
             s = matches[0]; sid = _server_id(s)
-            if sid not in ALLOWED_SERVER_IDS:
-                result["unknown_targets"].append({"vmid":target["vmid"],"hostname":target["hostname"],"reason":"server id is not allowlisted"}); continue
-            result["servers"].append({"id":sid,"name":s.get("name"),"description":s.get("description"),"vmid":target["vmid"],"hostname":target["hostname"]})
+            server = {"id":sid,"name":s.get("name"),"description":s.get("description"),"vmid":target["vmid"],"hostname":target["hostname"],"node":target["node"]}
+            result["servers"].append(server); base["server_id"] = sid; result["targets"].append(base)
             try: containers = _items(_komodo("read", ("ListDockerContainers", {"server":sid,"limit":1000})))
-            except Exception as exc: result["errors"].append({"server":sid,"error":type(exc).__name__}); continue
+            except Exception as exc: result["errors"].append({"server":sid,"error":type(exc).__name__}); result["coverage"]["cts_unknown"] += 1; continue
+            result["coverage"]["cts_verified"] += 1
             for c in containers:
                 if _forbidden(c): continue
                 cid, image = _container_id(c), _image(c); parts = _image_parts(image)
                 if not cid or not image or not parts: result["errors"].append({"container":cid,"error":"identity or image unavailable"}); continue
-                name, tag = parts; ident = {"server_id":sid,"container_id":cid,"name":c.get("name"),"image":image,"repository":name,"installed_tag":tag}
-                result["identities"].append(ident); result["images"].append(image); result["installed_tags"][image] = tag
+                name, tag = parts; ident = {"server_id":sid,"container_id":cid,"name":c.get("name"),"image":image,"repository":name,"installed_tag":tag,"source":"Komodo ListDockerContainers","checked_at":checked}
+                result["targets"].append(ident); result["images"].append(image); result["installed_tags"][image] = tag
                 u = _upstream_status(name, tag, checked); result["upstream"][image] = u
-                if u.get("status") == "unknown": result["status"] = "unknown"
+                if u.get("status") == "unknown": result["status"] = "partial"
                 try:
                     detail = _komodo("read", ("InspectDockerContainer", {"server":sid,"container":cid})); digest = detail.get("digest") or detail.get("image_digest")
                     if digest: result["installed_digests"][image] = digest; ident["installed_digest"] = digest
                 except Exception as exc: result["errors"].append({"container":cid,"error":type(exc).__name__})
-        if result["errors"] or result["unknown_targets"]: result["status"] = "unknown"
+        result["coverage"]["images_verified"] = len(result["installed_tags"])
+        if result["errors"] or result["unknown_targets"] or result["coverage"]["nodes_unknown"]: result["status"] = "partial"
+        result["collection_status"] = result["status"]
     except Exception as exc:
-        result["status"] = "unknown"; result["reason"] = "inventory unavailable: " + type(exc).__name__; result["errors"].append({"error":type(exc).__name__})
+        result["status"] = result["collection_status"] = "unknown"; result["errors"].append({"error":type(exc).__name__})
     return result
 
 def load(path):
