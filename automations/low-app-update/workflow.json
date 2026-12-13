@@ -34,7 +34,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const apps=[\"smokeping-113\", \"multi-scrobbler\", \"koito\", \"myspeed\", \"smokeping-132\", \"smokeping-133\", \"smokeping-134\", \"grafana\", \"flaresolverr\", \"searxng\", \"beszel\", \"it-tools\", \"grovemap\", \"diun\"]; const app=$json.body?.app, mode=$json.body?.mode; if(!((apps.includes(app) && ['rehearse','apply','enable'].includes(mode)) || (app==='all' && mode==='daily'))) throw new Error('App/modus avvist'); return [{json:{app,mode}}];"
+        "jsCode": "const apps=[\"smokeping-113\", \"multi-scrobbler\", \"koito\", \"myspeed\", \"smokeping-132\", \"smokeping-133\", \"smokeping-134\", \"grafana\", \"flaresolverr\", \"searxng\", \"beszel\", \"it-tools\", \"grovemap\", \"diun\"]; const app=$json.body?.app, mode=$json.body?.mode; if(!((apps.includes(app) && ['rehearse','apply','enable'].includes(mode)) || (app==='all' && mode==='daily') || (app==='watchtower' && mode==='monitor'))) throw new Error('App/modus avvist'); return [{json:{app,mode}}];"
       }
     },
     {

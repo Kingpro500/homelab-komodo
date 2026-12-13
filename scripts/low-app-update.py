@@ -14,11 +14,22 @@ def ctops(action,p):
  r=json.load(urllib.request.urlopen(req,timeout=90));assert r.get('ok') is True,'ct-ops '+action+' failed';return r
 
 def publish(eid):
- data={'execution_id':eid,'profiles':PROFILES,'history':load('history.json',{}),'enrolled':load('enrolled.json',{})}
+ data={'execution_id':eid,'profiles':PROFILES,'history':load('history.json',{}),'enrolled':load('enrolled.json',{}),'watchtower':load('watchtower-control.json',{})}
  pub=Path(__file__).with_name('low-app-map-publish.py').read_text()
  p=sp.run(['flock','-w','90','/run/lock/node-version-publish.lock','pct','exec','120','--','python3','-c',pub],input=json.dumps(data),text=True,capture_output=True,timeout=150)
  assert p.returncode==0 and p.stdout.strip().endswith('published'),'map publication failed'
  return True
+
+def watchtower_control(eid):
+ p=PROFILES['it-tools'];ctops('mark',p)
+ text=Path(__file__).with_name('watchtower-monitor-control.py').read_text()
+ installer='import sys;from pathlib import Path;p=Path("/usr/local/sbin/watchtower-monitor-control.py");p.write_text(sys.stdin.read());p.chmod(0o700)'
+ installed=sp.run(['pct','exec','340','--','python3','-c',installer],input=text,text=True,capture_output=True,timeout=30);assert installed.returncode==0
+ result=sp.run(['pct','exec','340','--','python3','/usr/local/sbin/watchtower-monitor-control.py',eid],capture_output=True,text=True,timeout=240)
+ r=json.loads(result.stdout.strip().splitlines()[-1]);assert r.get('execution_id')==eid
+ save('watchtower-control.json',r);publish(eid);r['published']=True
+ if r.get('ok') or r.get('rollback',{}).get('success'):r['ct_status']=ctops('unmark',p)
+ save('watchtower-control.json',r);return r
 
 def latest_release(p):
  try:
@@ -84,9 +95,10 @@ def one(app,mode,eid):
  save('last-result.json',r);return r
 
 def main():
- os.umask(0o077);app,mode,eid=sys.argv[1:];assert eid.isdecimal() and (app in PROFILES and mode in ['rehearse','apply','enable'] or app=='all' and mode in ['daily','plan'])
+ os.umask(0o077);app,mode,eid=sys.argv[1:];assert eid.isdecimal() and (app in PROFILES and mode in ['rehearse','apply','enable'] or app=='all' and mode in ['daily','plan'] or app=='watchtower' and mode=='monitor')
  lock=open('/run/lock/low-app-update-coordinator.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
- if mode=='plan':publish(eid);r={'ok':True,'published':True,'execution_id':eid,'status':'PLAN_PUBLISHED'}
+ if mode=='monitor':r=watchtower_control(eid)
+ elif mode=='plan':publish(eid);r={'ok':True,'published':True,'execution_id':eid,'status':'PLAN_PUBLISHED'}
  elif mode=='daily':
   approved=load('enrolled.json',{});assert approved,'no app has passed enrollment tests';out=[]
   for key in PROFILES:
