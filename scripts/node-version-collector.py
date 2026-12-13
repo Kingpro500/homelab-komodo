@@ -31,19 +31,21 @@ printf 'Docker Engine|'; docker version --format '{{.Server.Version}}' 2>/dev/nu
 printf '\nDocker Compose|'; docker compose version --short 2>/dev/null || true
 printf '\nKomodo Periphery|'; for f in /usr/local/bin/periphery /usr/bin/periphery /etc/komodo/periphery; do if [ -f "$f" ] && [ -x "$f" ]; then timeout 3 "$f" --version 2>/dev/null; break; fi; done
 printf '\nTailscale|'; tailscale version 2>/dev/null | head -1
-printf '\nAPT\n'; if command -v apt-get >/dev/null; then apt-get -s upgrade 2>&1; printf '\nAPT_EXIT:%s\n' "$?"; fi
+printf '\nAPT\n'; if command -v apt-get >/dev/null; then timeout 25 apt-get update -qq >/dev/null 2>&1; printf '\nAPT_REFRESH_EXIT:%s\n' "$?"; apt-get -s upgrade 2>&1; printf '\nAPT_EXIT:%s\n' "$?"; fi
 printf 'AGE\n'; find /var/lib/apt/lists -maxdepth 1 -type f -printf '%T@\n' 2>/dev/null | sort -nr | head -1
 printf 'DOCKER\n'; if command -v docker >/dev/null; then ids=$(docker ps -q); if [ -n "$ids" ]; then docker inspect --format '{{json .Name}} {{json .Config.Image}} {{json .Image}} {{json (index .Config.Labels "org.opencontainers.image.version")}} {{json (index .Config.Labels "org.label-schema.version")}}' $ids; fi; fi
 '''
 def guest(g):
     ct=str(g['vmid']); result={'ct':ct,'name':g.get('name',''),'apps':[],'errors':[]}
     try:
-        out=host(['pct','exec',ct,'--','sh','-c',PROBE],35)
+        out=host(['pct','exec',ct,'--','sh','-c',PROBE],65)
         native,rest=out.split('\nAPT\n',1)
         apt,rest=rest.split('AGE\n',1)
         age,docker=rest.split('DOCKER\n',1)
         result['apt_candidates']=[x for x in apt.splitlines() if x.startswith('Inst ')]
-        result['apt_ok']='APT_EXIT:0' in apt
+        result['apt_refresh_ok']='APT_REFRESH_EXIT:0' in apt
+        result['apt_ok']='APT_EXIT:0' in apt and result['apt_refresh_ok']
+        result['warnings']=[] if result['apt_refresh_ok'] else ['Pakkelister kunne ikke oppfriskes; kandidater er uavklart']
         try: result['apt_list_age_days']=round((dt.datetime.now(dt.timezone.utc).timestamp()-float(age.strip()))/86400,1)
         except ValueError: result['apt_list_age_days']=None
         # Metadata age is explicit: cached simulations are never called fresh repository checks.
@@ -166,7 +168,7 @@ s=s.replace('Dette er en datert kontroll, utført direkte uten Hermes-jobber og 
 body=''
 for g in r['rows']:
  age=g.get('apt_list_age_days'); apt=str(len(g.get('apt_candidates',[]))) if g.get('apt_ok') else 'Uavklart'
- body+='<tr><td>CT'+esc(g['ct'])+' '+esc(g['name'])+'</td><td>'+esc(apt)+' APT-kandidater</td><td>Pakkelister: '+esc(age)+' døgn (lokal simulering)</td><td>'+esc('; '.join(g['errors']))+'</td></tr>'
+ body+='<tr><td>CT'+esc(g['ct'])+' '+esc(g['name'])+'</td><td>'+esc(apt)+' APT-kandidater</td><td>Pakkelister: '+esc(age)+' døgn (lokal simulering)</td><td>'+esc('; '.join(g['errors']+g.get('warnings',[])))+'</td></tr>'
  for a in g['apps']:
   color='red' if a['status']=='outdated' else 'green' if a['status']=='current' else 'inherit'
   body+='<tr><td>'+esc(a['name'])+'</td><td>'+esc(a['version'])+'</td><td><a style="color:'+color+'" href="'+esc(a['source'])+'">'+esc(a['latest'])+'</a></td><td>'+esc(a.get('image',''))+' '+esc('Avvikende image for samme tag; alder må bekreftes' if a.get('image_update') else 'Registry lest' if a.get('registry_checked') else a.get('registry_error',''))+'</td></tr>'
@@ -181,7 +183,7 @@ if 'id="'+tid+'" data-execution-id="'+eid+'"' not in live:raise SystemExit('fres
 print(json.dumps({'ok':not r['errors'],'published':True,'published_execution_id':eid,'expected_ct':r['expected_ct'],'checked_ct':r['checked_ct'],'docker_count':r['docker_count'],'errors':r['errors']},ensure_ascii=False))
 '''
 try:
-    out=run(['pct','exec','120','--','python3','-c',publish_code],120,payload)
+    out=run(['flock','-w','90','/run/lock/node-version-publish.lock','pct','exec','120','--','python3','-c',publish_code],210,payload)
     print(out.strip())
 except Exception as e:
     print(json.dumps({'ok':False,'published':False,'published_execution_id':EID,'error':str(e)[:300]}))
