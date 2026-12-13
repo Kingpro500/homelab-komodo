@@ -1,0 +1,169 @@
+{
+  "name": "Lite kritiske apper — verifisert autooppdatering",
+  "nodes": [
+    {
+      "id": "manual",
+      "name": "Autentisert appforespørsel",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "low-app-auto-update",
+        "responseMode": "onReceived",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "TcgXN7shgc4X7U8w",
+          "name": "Homelab Audit Header"
+        }
+      }
+    },
+    {
+      "id": "validate",
+      "name": "Valider fast app og modus",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const apps=[\"smokeping-113\", \"multi-scrobbler\", \"koito\", \"myspeed\", \"smokeping-132\", \"smokeping-133\", \"smokeping-134\", \"grafana\", \"flaresolverr\", \"searxng\", \"beszel\", \"it-tools\", \"grovemap\"]; const app=$json.body?.app, mode=$json.body?.mode; if(!((apps.includes(app) && ['rehearse','apply','enable'].includes(mode)) || (app==='all' && mode==='daily'))) throw new Error('App/modus avvist'); return [{json:{app,mode}}];"
+      }
+    },
+    {
+      "id": "ssh",
+      "name": "PC6 fast oppdateringskoordinator",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ 'low-app-update '+$json.app+' '+$json.mode+' '+$execution.id }}",
+        "cwd": "/",
+        "timeout": 3600
+      },
+      "credentials": {
+        "sshPrivateKey": {
+          "id": "vs4L7BphbF71Q7Or",
+          "name": "pc6 ct-ops (tvungen kommando)"
+        }
+      }
+    },
+    {
+      "id": "result",
+      "name": "Krev sannhet og fersk publisering",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        750,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const lines=String($json.stdout||'').split(String.fromCharCode(10)).map(s=>s.trim()).filter(Boolean);const r=JSON.parse(lines.at(-1)||'{}');if(($json.code??$json.exitCode??0)!==0 || r.ok!==true || r.published!==true || String(r.execution_id)!==String($execution.id)) throw new Error('Appoppdatering ikke bestått: '+JSON.stringify(r));return [{json:{...r,n8n_execution_id:$execution.id}}];"
+      }
+    },
+    {
+      "id": "daily",
+      "name": "Daglig 07:00 Oslo",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scheduled",
+      "name": "Kun beståtte apper fra tidsplan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        220
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{app:'all',mode:'daily'}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Autentisert appforespørsel": {
+      "main": [
+        [
+          {
+            "node": "Valider fast app og modus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider fast app og modus": {
+      "main": [
+        [
+          {
+            "node": "PC6 fast oppdateringskoordinator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PC6 fast oppdateringskoordinator": {
+      "main": [
+        [
+          {
+            "node": "Krev sannhet og fersk publisering",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daglig 07:00 Oslo": {
+      "main": [
+        [
+          {
+            "node": "Kun beståtte apper fra tidsplan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kun beståtte apper fra tidsplan": {
+      "main": [
+        [
+          {
+            "node": "PC6 fast oppdateringskoordinator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Oslo"
+  }
+}

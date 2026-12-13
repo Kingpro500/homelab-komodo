@@ -1,116 +1,236 @@
 #!/usr/bin/env python3
-"""Allowlisted low-critical Docker updater. No OS packages, no stopped guests, no shared data.
-Runs on a target CT; all mutation is gated by an explicit profile and execution id."""
-import argparse,datetime,fcntl,hashlib,json,os,re,shutil,subprocess as sp,tarfile,time
+"""Fixed-profile Docker updates with verified offline backup and exercised rollback."""
+import fcntl,hashlib,json,os,re,shutil,sqlite3,subprocess as sp,sys,tarfile,time,urllib.request
 from pathlib import Path
-
-PROFILES={
- 'it-tools':dict(ct=340,container='it-tools',image='corentinth/it-tools:latest',stateless=True,health=['/']),
- 'grovemap':dict(ct=340,container='grovemap',image='ghcr.io/saaze/grovetools:latest',rw=['/backups','/media','/photos'],ro=['/backups','/media','/photos'],health=['/']),
- 'searxng':dict(ct=340,container='searxng',image='searxng/searxng:latest',rw=['/opt/searxng','/opt/searxng-data'],health=['/']),
- 'beszel':dict(ct=340,container='beszel',image='henrygd/beszel:latest',rw=['/opt/beszel/data'],health=['/']),
- 'myspeed':dict(ct=120,container='myspeed',image='germannewsmaker/myspeed:latest',rw=['/opt/myspeed'],health=['/']),
- 'flaresolverr':dict(ct=210,container='flaresolverr',image='ghcr.io/flaresolverr/flaresolverr:latest',rw=[],health=['/']),
- 'koito':dict(ct=114,container='koito',image='ghcr.io/koito/koito:latest',rw=['/opt/scrobbling/koito'],health=['/']),
- 'multi-scrobbler':dict(ct=114,container='multi-scrobbler',image='ghcr.io/ogarcia/multi-scrobbler:latest',rw=['/opt/scrobbling/multi-scrobbler/config'],health=['/']),
- 'grafana':dict(ct=154,container='grafana',image='grafana/grafana:latest',rw=['/opt/grafana/data'],health=['/'],requires_no_alert_rules=True),
- 'smokeping-113':dict(ct=113,container='smokeping',image='linuxserver/smokeping:latest',rw=['/opt/smokeping/config','/opt/smokeping/data'],health=['/']),
- 'smokeping-132':dict(ct=132,container='smokeping',image='linuxserver/smokeping:latest',rw=['/opt/smokeping/config','/opt/smokeping/data'],health=['/']),
- 'smokeping-133':dict(ct=133,container='smokeping',image='linuxserver/smokeping:latest',rw=['/opt/smokeping/config','/opt/smokeping/data'],health=['/']),
- 'smokeping-134':dict(ct=134,container='smokeping',image='linuxserver/smokeping:latest',rw=['/opt/smokeping/config','/opt/smokeping/data'],health=['/']),
-}
-
-def run(a,**kw):
- p=sp.run(a,text=True,capture_output=True,**kw)
- if p.returncode: raise RuntimeError((p.stderr or p.stdout)[-500:])
+PROFILES=json.loads(Path(__file__).with_name('low-app-profiles.json').read_text())
+def run(a,timeout=60,log=None):
+ p=sp.run(a,text=True,capture_output=True,timeout=timeout)
+ if log:Path(log).write_text(p.stdout+'\n'+p.stderr)
+ if p.returncode:raise RuntimeError('fixed command failed; protected logs retained')
  return p.stdout
 
-def inspect(name): return json.loads(run(['docker','inspect',name]))[0]
-def witness(target):
- ids=run(['docker','ps','-aq']).split(); out={}
- if not ids:return out
- for x in json.loads(run(['docker','inspect',*ids])):
-  if x['Name'].lstrip('/')!=target: out[x['Name'].lstrip('/')]=[x['Id'],x['Config'].get('Image'),x['State'].get('StartedAt'),x['State'].get('Status')]
+def digest_file(p):
+ h=hashlib.sha256()
+ with open(p,'rb') as f:
+  for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
+ return h.hexdigest()
+def tree(p):
+ import stat
+ out={}
+ for f in [p,*sorted(p.rglob('*'))] if p.is_dir() else [p]:
+  st=f.lstat();v={'mode':stat.S_IMODE(st.st_mode),'uid':st.st_uid,'gid':st.st_gid}
+  if f.is_symlink():v.update(kind='link',target=os.readlink(f))
+  elif f.is_file():v.update(kind='file',sha256=digest_file(f),size=st.st_size)
+  elif f.is_dir():v['kind']='directory'
+  else:raise RuntimeError('unsupported app-data file type')
+  out['.' if f==p else str(f.relative_to(p))]=v
  return out
 
-def tree(p):
- r={}
- for x in sorted(p.rglob('*')):
-  rel=str(x.relative_to(p));st=x.lstat(); d={'mode':st.st_mode&0o7777,'uid':st.st_uid,'gid':st.st_gid}
-  if x.is_symlink():d.update(kind='link',target=os.readlink(x))
-  elif x.is_file():d.update(kind='file',sha256=hashlib.sha256(x.read_bytes()).hexdigest(),size=st.st_size)
-  elif x.is_dir():d['kind']='directory'
-  else: raise RuntimeError('unsupported data file '+rel)
-  r[rel]=d
- return r
+def inspect(name):return json.loads(run(['docker','inspect',name]))[0]
+def witnesses(name):
+ ids=run(['docker','ps','-aq']).split();out={}
+ for v in json.loads(run(['docker','inspect',*ids])) if ids else []:
+  if v['Name'].lstrip('/')!=name:out[v['Name']]=[v['Id'],v['Image'],v['State']['StartedAt'],v['State']['Status']]
+ return out
 
-def health(c,paths):
- import urllib.request
- ports=[]
- for p in c.get('NetworkSettings',{}).get('Ports',{}).values():
-  if p:
-   for q in p: ports.append(q.get('HostPort'))
- for port in ports[:3]:
-  for path in paths:
+def sql_health(paths):
+ out=[]
+ for root in paths:
+  files=Path(root).rglob('*') if Path(root).is_dir() else [Path(root)]
+  for f in files:
+   if not f.is_file() or f.is_symlink():continue
+   with f.open('rb') as handle:head=handle.read(16)
+   if head!=b'SQLite format 3\x00':continue
+   db=sqlite3.connect('file:'+str(f)+'?mode=ro',uri=True,timeout=8)
    try:
-    with urllib.request.urlopen('http://127.0.0.1:'+str(port)+path,timeout=6) as r:
-     if r.status==200:return {'http':200,'port':port,'path':path}
-   except Exception: pass
- if c.get('State',{}).get('Health',{}).get('Status')=='healthy':return {'docker_health':'healthy'}
- raise RuntimeError('no generic application health passed')
+    assert db.execute('PRAGMA quick_check').fetchone()[0]=='ok','SQLite integrity failed'
+    tables={x[0] for x in db.execute("select name from sqlite_master where type='table'")}
+    counts={t:db.execute('select count(*) from "'+t+'"').fetchone()[0] for t in ['listens','plays','plays_historical','results'] if t in tables}
+    out.append({'file':str(f.relative_to(root)) if Path(root).is_dir() else f.name,'integrity':'ok','history_rows':counts})
+   finally:db.close()
+ return out
 
-def main():
- ap=argparse.ArgumentParser();ap.add_argument('profile',choices=sorted(PROFILES));ap.add_argument('mode',choices=['rehearse','apply']);ap.add_argument('execution_id',type=int);args=ap.parse_args();p=PROFILES[args.profile]
- if int(os.environ.get('LOW_APP_CT',p['ct']))!=p['ct']:raise RuntimeError('wrong target CT')
- base=Path('/var/backups/low-app-update')/args.profile/(str(args.execution_id)+'-'+args.mode);base.mkdir(mode=0o700,parents=True,exist_ok=False)
+def version(p,v):
+ label=v['Config'].get('Labels',{}).get('org.opencontainers.image.version')
+ if p['id']=='grafana':return json.load(urllib.request.urlopen(p['url'],timeout=8))['version']
+ if p['id']=='flaresolverr':return json.load(urllib.request.urlopen(p['url'],timeout=8))['version']
+ if label and label not in ['latest','']:return label
+ if p['id']=='myspeed':
+  try:return run(['docker','exec',p['name'],'node','-p',"require('/myspeed/package.json').version"],10).strip()
+  except Exception:pass
+ return 'image '+v['Image'].split(':')[-1][:12]
+
+def health(p):
+ v=inspect(p['name']);assert v['State']['Running'],'target stopped'
+ if v['State'].get('Health',{}).get('Status')=='unhealthy':raise RuntimeError('Docker health is unhealthy')
+ if p.get('url'):
+  with urllib.request.urlopen(p['url'],timeout=8) as response:
+   body=response.read();assert response.status==200 and len(body)>0,'HTTP health failed'
+   if p.get('contains'):assert p['contains'].encode().lower() in body.lower(),'application identity failed'
+   if p['id']=='grafana':assert json.loads(body)['database']=='ok','Grafana database unhealthy'
+  h={'http':200}
+ else:
+  processes=run(['docker','top',p['name'],'-eo','pid,comm'],10)
+  assert 'perl' in processes.lower() or 'smokeping' in processes.lower(),'Smokeping process missing'
+  result=run(['docker','exec',p['name'],'sh','-c','test -d /data && test -f /config/Targets && /usr/bin/perl -MSmokeping -e "print $Smokeping::VERSION"'],15).strip()
+  assert re.fullmatch(r'[0-9.]+',result),'Smokeping module health failed'
+  h={'smokeping_process':True,'module_version':result}
+ if p['id'].startswith('smokeping-'):
+  run(['docker','exec',p['name'],'sh','-c','f=$(find /data -type f -name "*.rrd" -print -quit); test -n "$f" && rrdtool info "$f" >/dev/null'],15)
+  h['rrd_readable']=True
+ h['sqlite']=sql_health(p['rw']);return h
+
+def await_health(p):
+ for _ in range(20):
+  try:return health(p)
+  except Exception:time.sleep(2)
+ raise RuntimeError('application health failed within 40-second retry window')
+
+def mounts_key(v):return sorted((m['Source'],m['Destination'],m.get('RW'),m['Type']) for m in v['Mounts'])
+def runtime_key(v):
+ return {k:v['HostConfig'].get(k) for k in ['PortBindings','Privileged','ReadonlyRootfs','NetworkMode','CapAdd','CapDrop','Devices','SecurityOpt']}
+def check_policy(p,before,svc,config):
+ if p['id'].startswith('smokeping-'):
+  text=run(['docker','exec',p['name'],'cat','/config/Targets'])
+  assert not any(re.match(r'\s*alerts\s*=\s*\S',l) for l in text.splitlines() if not l.lstrip().startswith('#')),'active Smokeping target alerts exclude automatic update'
+
+ assert before['State']['Running'],'preexisting stopped target'
+ assert before['Config']['Image']==p['image'],'unexpected target image'
+ assert before['Config']['Labels']['com.docker.compose.project']==p['project'],'unexpected compose project'
+ assert before['Config']['Labels']['com.docker.compose.service']==p['service'],'unexpected compose service'
+ assert mounts_key(before)==sorted(tuple(x) for x in p['mounts']),'mount inventory changed'
+ assert svc['image']==p['image'] and not svc.get('build'),'compose image changed'
+ env=dict(e.split('=',1) for e in before['Config'].get('Env',[]) if '=' in e)
+ assert all(env.get(k)==str(v) for k,v in (svc.get('environment') or {}).items() if v is not None),'running environment differs from source'
+ assert not svc.get('network_mode'),'custom network namespace requires separate plan'
+ for name,x in config['services'].items():
+  if name!=p['service']:
+   assert x.get('network_mode') not in ['service:'+p['service'],'container:'+p['name']],'network namespace dependent exists'
+ # depends_on is allowed: --no-deps guarantees those containers are untouched.
+ for v in json.loads(run(['docker','inspect',*run(['docker','ps','-aq']).split()])):
+  if v['Name']=='/'+p['name']:continue
+  assert v['HostConfig'].get('NetworkMode') not in ['container:'+before['Id'],'container:'+p['name']],'runtime namespace dependent exists'
+  for m in v['Mounts']:
+   for root in p['rw']:
+    a=Path(root);b=Path(m['Source'])
+    assert not (a==b or a in b.parents or b in a.parents),'application data is shared by another container'
+ for root in p['rw']:
+  a=Path(root);assert a.exists() and not a.is_symlink() and not os.path.ismount(a),'unsafe data mount root'
+ if p['id'] in ['grafana','beszel']:
+  file='/opt/grafana/data/grafana.db' if p['id']=='grafana' else '/opt/beszel/data/data.db'
+  db=sqlite3.connect('file:'+file+'?mode=ro',uri=True)
+  try:
+   tables=['alert_rule','alert_notification'] if p['id']=='grafana' else ['alerts']
+   for t in tables:assert db.execute('select count(*) from "'+t+'"').fetchone()[0]==0,'active alert configuration excludes low-critical classification'
+  finally:db.close()
+
+def verify_image_archive(path,old):
+ with tarfile.open(path) as arc:
+  names=arc.getnames();manifest=json.load(arc.extractfile('manifest.json'));data=arc.extractfile(manifest[0]['Config']).read()
+  same='sha256:'+hashlib.sha256(data).hexdigest()==old
+  root='blobs/sha256/'+old.split(':')[-1]
+  if root in names:
+   same=same or ('sha256:'+hashlib.sha256(arc.extractfile(root).read()).hexdigest()==old and any(x['digest']==old for x in json.load(arc.extractfile('index.json')).get('manifests',[])))
+  assert same,'image archive identity mismatch'
+  for m in arc.getmembers():
+   if m.isfile() and re.fullmatch(r'blobs/sha256/[0-9a-f]{64}',m.name):
+    h=hashlib.sha256();f=arc.extractfile(m)
+    for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
+    assert h.hexdigest()==m.name.rsplit('/',1)[-1],'image archive checksum mismatch'
+
+def guest(app,mode,eid):
+ os.umask(0o077);p=PROFILES[app]
  lock=open('/run/lock/low-app-update.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
- r={'ok':False,'published':False,'profile':args.profile,'ct':p['ct'],'container':p['container'],'mode':args.mode,'execution_id':args.execution_id,'backup':str(base),'rollback':{'attempted':False}}
- old=None;before=None;changed=False;data=[]
+ state=Path('/var/backups/low-app-update')/app;state.mkdir(mode=0o700,parents=True,exist_ok=True)
+ backup=state/(eid+'-'+mode);backup.mkdir(mode=0o700,exist_ok=False)
+ r={'ok':False,'profile':app,'ct':p['ct'],'app':p['name'],'mode':mode,'execution_id':eid,'backup':str(backup),'rollback':{'attempted':False},'changed':False}
+ command=['docker','compose','-p',p['project']]
+ for f in p['compose']:command+=['-f',f]
+ changed=False;snapshots=[];old=None;before=None;w=None;candidate_started=False;stage='preflight';image_archive=None
  try:
-  before=inspect(p['container']);old=before['Image'];r.update(image_before=old,container_id_before=before['Id'],started_at_before=before['State']['StartedAt'])
-  if not before['State']['Running']:raise RuntimeError('preexisting stopped container; never start it')
-  if before['Config'].get('Image')!=p['image']:raise RuntimeError('unexpected image for fixed profile')
-  w=witness(p['container']);r['other_containers_before']=w
-  if p.get('requires_no_alert_rules'):
-   mounts=before.get('Mounts',[]); roots=[m['Source'] for m in mounts if m.get('RW')]
-   if any(Path(x).exists() and list(Path(x).rglob('*alert*')) for x in roots):raise RuntimeError('Grafana alert rules present; excluded')
-  (base/'container.json').write_text(json.dumps(before,indent=2));(base/'other-containers.json').write_text(json.dumps(w,indent=2))
-  img=base/'old-image.tar';run(['docker','image','save','-o',str(img),old],timeout=180);assert img.stat().st_size>1000000
-  data_mounts=[]
-  for m in before.get('Mounts',[]):
-   if m.get('RW') and m.get('Source') in p.get('rw',[]): data_mounts.append(m)
-  if not p.get('stateless') and set(x['Source'] for x in data_mounts)!=set(p.get('rw',[])):raise RuntimeError('RW mounts do not exactly match profile')
-  if data_mounts:
-   run(['docker','stop','--time','30',p['container']],timeout=45);changed=True
-  for m in data_mounts:
-   src=Path(m['Source']); snap=base/(src.name+'.tar'); before_tree=tree(src);(base/(src.name+'.tree.json')).write_text(json.dumps(before_tree,sort_keys=True))
-   run(['tar','--acls','--xattrs','--numeric-owner','-cpf',str(snap),'-C',str(src.parent),src.name],timeout=180);data.append((src,snap,before_tree))
-  r['data_backup_verified']=True
-  run(['docker','image','tag',old,'low-app-backup/'+args.profile+':'+old.split(':')[-1][:20]])
-  run(['docker','pull',p['image']],timeout=240);candidate=json.loads(run(['docker','image','inspect',p['image']]))[0]['Id'];r['candidate_image']=candidate
-  if candidate==old and args.mode=='apply':
-   if data_mounts:run(['docker','start',p['container']])
-   r.update(ok=True,status='CURRENT_NOOP',version_after=before['Config']['Image'],image_after=old,post_health=health(inspect(p['container']),p['health']),others_unchanged=witness(p['container'])==w);return r
-  if candidate==old:raise RuntimeError('no newer image; rehearsal is not a meaningful update')
-  run(['docker','start',p['container']],timeout=60);r['candidate_health']=health(inspect(p['container']),p['health']);changed=True
-  if args.mode=='rehearse':raise RuntimeError('controlled rejection after candidate health')
-  after=inspect(p['container']);r.update(ok=True,status='UPDATED',image_after=after['Image'],post_health=health(after,p['health']),others_unchanged=witness(p['container'])==w)
-  if not r['others_unchanged']:raise RuntimeError('unrelated container changed')
- except Exception as e:
-  r.update(status='FAILED',error=str(e))
+  before=inspect(p['name']);old=before['Image'];w=witnesses(p['name'])
+  config=json.loads(run(command+['config','--format','json']));svc=config['services'][p['service']]
+  check_policy(p,before,svc,config)
+  source_hash={f:digest_file(f) for f in p['compose']}
+  r.update(version_before=version(p,before),image_before=old,pre_health=health(p))
+  stage='pull';run(command+['pull',p['service']],180,backup/'pull.log')
+  candidate=json.loads(run(['docker','image','inspect',p['image']]))[0]['Id'];r['candidate_image']=candidate;r['same_image']=candidate==old
+  if mode=='apply' and candidate==old:
+   after=inspect(p['name']);assert [after['Id'],after['Image'],after['State']['StartedAt']]==[before['Id'],old,before['State']['StartedAt']],'current target changed'
+   assert witnesses(p['name'])==w,'another container changed'
+   r.update(ok=True,status='CURRENT_NOOP',version_after=version(p,after),image_after=old,target_unchanged=True,others_unchanged=True,post_health=health(p));return r
+  stage='backup'
+  data_bytes=sum(sum(v.get('size',0) for v in tree(Path(x)).values()) for x in p['rw'])
+  image_size=json.loads(run(['docker','image','inspect',old]))[0]['Size']
+  assert shutil.disk_usage(state).free>max(image_size*2+data_bytes*3+256*1024**2,1024**3),'insufficient backup and rollback space'
+  assert sum(f.stat().st_size for f in state.rglob('*') if f.is_file() and not f.is_symlink())<12*1024**3,'backup budget reached; no automatic deletion'
+  for root in p['rw']:assert Path(root).stat().st_dev==state.stat().st_dev,'data and backup require same filesystem for atomic restore'
+  (backup/'container.json').write_text(json.dumps(before));(backup/'compose-config.json').write_text(json.dumps(config));(backup/'other-containers.json').write_text(json.dumps(w))
+  images=state/'images';images.mkdir(mode=0o700,exist_ok=True);image_archive=images/(old.split(':')[-1]+'.tar')
+  if not image_archive.exists():
+   tmp=image_archive.with_suffix('.tmp');run(['docker','image','save','-o',str(tmp),old],180,backup/'image-save.log');verify_image_archive(tmp,old);tmp.replace(image_archive)
+  else:verify_image_archive(image_archive,old)
+  run(['docker','tag',old,'codex-backup/low-'+app+':'+old.split(':')[-1][:16]])
+  r['image_backup_verified']=True;r['image_archive']=str(image_archive)
+  if p['rw']:
+   stage='offline-backup';changed=True;run(['docker','stop','--time','30',p['name']],45,backup/'stop.log')
+  for i,root in enumerate(p['rw']):
+   src=Path(root);t=tree(src);archive=backup/('data-'+str(i)+'.tar')
+   run(['tar','--acls','--xattrs','--numeric-owner','-cpf',str(archive),'-C',str(src.parent),src.name],180,backup/('data-'+str(i)+'.log'))
+   with tarfile.open(archive) as arc:
+    for m in arc.getmembers():
+     assert m.name==src.name or m.name.startswith(src.name+'/'),'unsafe archive path'
+     if m.isfile():
+      rel=m.name[len(src.name)+1:] if m.name!=src.name else '.';h=hashlib.sha256();f=arc.extractfile(m)
+      for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
+      assert h.hexdigest()==t[rel]['sha256'],'data archive checksum mismatch'
+   assert tree(src)==t,'offline application data changed'
+   (backup/('data-'+str(i)+'.tree.json')).write_text(json.dumps(t,sort_keys=True));snapshots.append((src,archive,t))
+  r['offline_sqlite']=sql_health(p['rw']);r['data_backup_verified']=True
+  assert {f:digest_file(f) for f in p['compose']}==source_hash,'compose source changed during operation'
+  stage='deploy';changed=True;candidate_started=True
+  run(command+['up','-d','--no-deps','--force-recreate','--pull','never',p['service']],90,backup/'deploy.log')
+  r['candidate_health']=await_health(p);after=inspect(p['name']);r['candidate_version']=version(p,after)
+  assert after['Image']==candidate,'target did not run pulled candidate image'
+  assert mounts_key(after)==mounts_key(before) and runtime_key(after)==runtime_key(before),'container access/ports changed'
+  assert witnesses(p['name'])==w,'unrelated container changed'
+  if mode=='rehearse':stage='controlled-rejection';raise RuntimeError('intentional candidate rejection')
+  r.update(ok=True,status='UPDATED',changed=True,version_after=r['candidate_version'],image_after=after['Image'],post_health=r['candidate_health'],others_unchanged=True)
+ except Exception as error:
+  r.update(status='FAILED',failed_stage=stage,error=str(error) if isinstance(error,AssertionError) else 'Operation failed at '+stage+'; protected logs retained')
   if changed and old:
    r['rollback']['attempted']=True
    try:
-    run(['docker','stop','--time','30',p['container']],timeout=45)
-    run(['docker','tag',old,p['image']]);
-    for src,snap,t in data:
-     quarantine=base/('candidate-'+src.name);src.rename(quarantine);stage=base/'restore';stage.mkdir(exist_ok=True);run(['tar','--acls','--xattrs','--numeric-owner','-xpf',str(snap),'-C',str(stage)],timeout=180);(stage/src.name).rename(src);assert tree(src)==t
-    run(['docker','start',p['container']],timeout=60);post=inspect(p['container']);r['rollback'].update(success=post['Image']==old and health(post,p['health']) is not None and witness(p['container'])==w,restored_image=post['Image'],data_restored=bool(data))
-    if r['rollback']['success'] and args.mode=='rehearse':r['status']='ROLLBACK_REHEARSAL_PASSED'
-   except Exception as x:r['rollback']['success']=False;r['rollback']['error']=str(x);r['status']='ROLLBACK_FAILED'
- finally:
-  (base/'result.json').write_text(json.dumps(r,indent=2));(base/'result.json').chmod(0o600)
- print(json.dumps(r,separators=(',',':')))
+    try:run(['docker','image','inspect',old])
+    except Exception:run(['docker','image','load','-i',str(image_archive)],180,backup/'load-image.log')
+    run(['docker','image','tag',old,p['image']])
+    if candidate_started:
+     run(['docker','stop','--time','30',p['name']],45,backup/'stop-rollback.log')
+     assert len(snapshots)==len(p['rw']),'missing verified data backup'
+     for i,(src,archive,t) in enumerate(snapshots):
+      staging=backup/('restore-'+str(i));staging.mkdir(mode=0o700)
+      run(['tar','--acls','--xattrs','--numeric-owner','-xpf',str(archive),'-C',str(staging)],180,backup/('restore-'+str(i)+'.log'))
+      assert tree(staging/src.name)==t,'staged restored data differs'
+      src.rename(backup/('candidate-data-'+str(i)));(staging/src.name).rename(src)
+      assert tree(src)==t,'restored data differs'
+     r['rollback']['data_restored']=True;r['rollback']['restored_tree_verified']=True
+    assert {f:digest_file(f) for f in p['compose']}==source_hash,'compose changed; automatic recreation blocked'
+    run(command+['up','-d','--no-deps','--force-recreate','--pull','never',p['service']],90,backup/'rollback.log')
+    r['post_health']=await_health(p);after=inspect(p['name']);r['version_after']=version(p,after);r['image_after']=after['Image']
+    r['others_unchanged']=witnesses(p['name'])==w
+    good=after['Image']==old and r['others_unchanged'] and mounts_key(after)==mounts_key(before) and runtime_key(after)==runtime_key(before)
+    good=good and (not candidate_started or r['rollback'].get('restored_tree_verified',False))
+    r['rollback'].update(success=good,restored_image=after['Image'])
+    r['controlled_rejection']=stage=='controlled-rejection'
+    r['status']='ROLLBACK_REHEARSAL_PASSED' if good and mode=='rehearse' and r['controlled_rejection'] else 'ROLLED_BACK' if good else 'ROLLBACK_FAILED'
+   except Exception:r['status']='ROLLBACK_FAILED';r['rollback']['success']=False
+  elif before:r.update(version_after=r.get('version_before'),image_after=old,others_unchanged=witnesses(p['name'])==w)
+ finally:(backup/'result.json').write_text(json.dumps(r,indent=2))
+ return r
 if __name__=='__main__':
- try:main()
- except Exception as e: print(json.dumps({'ok':False,'published':False,'status':'PREFLIGHT_OR_TRANSPORT_FAILED','error':str(e)}))
+ os.umask(0o077)
+ try:
+  app,mode,eid=sys.argv[1:];assert app in PROFILES and mode in ['rehearse','apply'] and eid.isdecimal()
+  result=guest(app,mode,eid)
+ except Exception as error:result={'ok':False,'status':'PREFLIGHT_OR_TRANSPORT_FAILED','error':type(error).__name__}
+ print(json.dumps(result))
