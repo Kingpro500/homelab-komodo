@@ -5,7 +5,7 @@ x=json.load(sys.stdin);repo=Path('/opt/moved-services/nettkart-repo');file=repo/
 sp.run(['git','-C',str(repo),'log','-5','--oneline'],check=True,stdout=sys.stderr)
 s=file.read_text();esc=lambda v:html.escape(str(v),quote=True);eid=x['execution_id'];rows=''
 for app,p in x['profiles'].items():
- h=x['history'].get(app,[]);last=h[-1] if h else {};proof=x['enrolled'].get(app,{});rehearsals=[r for r in h if r.get('status')=='ROLLBACK_REHEARSAL_PASSED'];rehearsal=rehearsals[-1] if rehearsals else {}
+ h=x['history'].get(app,[]);last=h[-1] if h else {};proof=x['enrolled'].get(app,{});rehearsals=[r for r in h if r.get('status')=='ROLLBACK_REHEARSAL_PASSED'];rehearsal=rehearsals[-1] if rehearsals else proof.get('rehearsal_proof',{})
  label='Daglig 07:00 — aktiv' if proof else 'Ikke aktivert'
  if not last:label='Planlagt — venter på prøve'
  rb='Bestått: '+str(rehearsal.get('execution_id')) if rehearsal else 'Ikke bestått'
