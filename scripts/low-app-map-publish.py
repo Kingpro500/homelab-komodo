@@ -23,7 +23,7 @@ for app,p in x['profiles'].items():
  else:result=last.get('status','Planlagt')
  backup='Verifisert image og data' if rehearsal.get('image_backup_verified') and rehearsal.get('data_backup_verified') else 'Ikke verifisert'
  vals=[app,p['node']+' / CT'+str(p['ct']),last.get('version_before','—'),last.get('candidate_version') or ('Samme image' if last.get('same_image') else '—'),last.get('version_after','—'),last.get('latest_release','Ingen egen release / ikke bekreftet'),backup,rb,result,label,last.get('execution_id','—'),last.get('error','')]
- rows+='<tr>'+''.join('<td>'+esc(v)+'</td>' for v in vals)+'</tr>'
+ rows+='<tr data-profile="'+esc(app)+'" data-run="'+esc(last.get('execution_id',''))+'" data-result="'+esc(last.get('status','PLANNED'))+'">'+''.join('<td>'+esc(v)+'</td>' for v in vals)+'</tr>'
 block='<section id="low-app-auto-update" class="notice" data-execution-id="'+esc(eid)+'"><h2>Automatiske oppdateringer — lite kritiske apper</h2><p>Fersk publisering: n8n '+esc(eid)+'. Daglig kl. 07:00 Europe/Oslo, én app om gangen. Bare apper med bestått imagebackup, konsistent databackup, kandidathelse, kontrollert tilbakeføring og vanlig kjøring aktiveres. Ingen OS-pakker installeres av denne løypen. Dozzle (06:15) og Speedtest Tracker (06:35) har egne, tidligere verifiserte løp.</p><p>Samme image testes ved gjenoppretting og tilbakeføring; det betyr ikke at en nyere appversjon er installert. Ved vanlig daglig kontroll uten nytt image beholdes containeren uten omstart. Oppdateringer på valgt utgiverkanal måles med imageidentitet; sikkerhetsrisiko vurderes separat.</p><table id="low-app-results" class="low-app-results"><thead><tr>'+''.join('<th><button type="button" onclick="sortAutomaticVersions(this)">'+v+'</button></th>' for v in ['App','Plassering','Før','Prøvd','Etter','Nyeste utgave','Backup','Tilbakeføring','Resultat','Daglig','n8n-kjøring','Avvik'])+'</tr></thead><tbody>'+rows+'</tbody></table><p>Avgrensning: DNS, innlogging, databaser som egen tjeneste, nettverksstyring, n8n/Hermes/Komodo, kart/NetBox/Gitea/PKI, backup, aktiv medieavspilling og tjenester som skriver til mediebiblioteker inngår ikke i gruppen lite kritiske apper. Uavklarte kilde- eller avhengighetsavvik står deaktivert med begrunnelse i tabellen.</p></section>'
 scope=x.get('scope',{}).get('containers',[])
 if scope:
@@ -90,4 +90,8 @@ if main:
 file.write_text(s)
 sp.run(['/usr/local/sbin/nettkart-publish','Lite kritiske apper: prøver og daglig status n8n '+eid,'--av','codex'],check=True,stdout=sys.stderr)
 live=urllib.request.urlopen('http://10.0.0.124:3020/appversjoner.html',timeout=15).read().decode();assert 'id="low-app-auto-update" class="notice" data-execution-id="'+eid+'"' in live
+for app,p in x['profiles'].items():
+ history=x['history'].get(app,[])
+ if history:
+  last=history[-1];assert '<tr data-profile="'+esc(app)+'" data-run="'+esc(last['execution_id'])+'" data-result="'+esc(last['status'])+'">' in live,'published per-app result does not match'
 print('published')
