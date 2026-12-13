@@ -18,3 +18,6 @@ Kildeartefakt for én autorisert pilot på CT340/PC6. Workflowen er manuell og i
 - Offisiell helsesjekk: `https://dozzle.dev/guide/healthcheck`
 - Driftskilde: `pc6-ct340-additional-services/docker-compose.yml`
 - Backupens størrelse og retention må kontrolleres årlig på CT340. Ikke slett backup eller endre retention automatisk; vurder ledig disk og at siste verifiserte gamle image fortsatt kan rulles tilbake.
+
+
+Verifisert 13.12.2026: kjøring329409 oppdaterte til v11.6.2 og utførte kontrollert automatisk tilbakeføring til originalt v11.4.3-image med god helse. n8n viste forventet error ved ok:false. Normal kjøring329413 success oppdaterte fra v11.4.3 til v11.6.2 med backup og helsesjekk; andre container-ID-er og starttider var uendret. Daglig apply er avgrenset til Dozzle kl.06:15 Europe/Oslo. En oppdatert app gir CURRENT_NOOP uten omstart. Sikkerhetsvurdering friskmeldes aldri automatisk etter ny appversjon.
