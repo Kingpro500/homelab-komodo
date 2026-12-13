@@ -7,3 +7,6 @@ Backup: root-only containerkonfigurasjon, verifisert OCI/legacy imagearkiv og lo
 rehearse avviser ny versjon med vilje etter god helse. n8n skal vise error ved ok:false selv når automatisk tilbakeføring er bestått. apply gir normal oppdatering eller CURRENT_NOOP uten omstart hvis nyeste image allerede kjører. Andre container-ID-er/starttidspunkt må være uendret. Pågående hastighetsmåling blokkerer oppdatering. Endret compose-miljø, porter eller mounts avvises før endring. Minst2GiB diskplass og et kontrollert backupbudsjett4GiB kreves; ingen automatiske backup-slettinger.
 
 Kilder: https://docs.speedtest-tracker.dev/other/health-check og https://docs.speedtest-tracker.dev/getting-started/installation/using-docker-compose . Daglig kjøring aktiveres først etter godkjent image+data-rollback og normal oppdatering.
+
+
+Faktisk verifisering13.12.2026:329572 kontrollert oppdatering tilv1.15.3 og vellykket automatisk gjenoppretting avv1.15.1-image og eksakt gammelt datasett.1464resultater bevart,integritetOK,andrecontainereuendret; n8nerrorerforventet.329584successnormaloppdateringv1.15.1→v1.15.3medkonsistentdatabackup,SQLiteintegritetog1464resultater. DagligapplybegrenseskuntilSpeedtestTracker06:35Europe/Osloetterbeståttprøve. Dozzleogandrejobberendresikke.
