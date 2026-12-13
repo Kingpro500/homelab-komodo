@@ -1,16 +1,27 @@
 {
+  "id": "CodexCT101E2E01",
   "name": "CT101 og Pi-hole – automatisk publiseringsprøve",
+  "description": null,
+  "active": true,
+  "activeVersionId": "7bb18abf-5367-45a4-a2fc-58288c022f90",
+  "createdAt": "2026-12-13T06:44:45.987Z",
+  "updatedAt": "2026-12-13T11:26:30.800Z",
+  "isArchived": false,
+  "versionId": "7bb18abf-5367-45a4-a2fc-58288c022f90",
+  "versionCounter": 10,
+  "sourceWorkflowId": null,
+  "triggerCount": 2,
   "nodes": [
     {
       "id": "ct101-webhook",
       "name": "Autentisert forespørsel",
+      "webhookId": "ct101-pilot",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         0
       ],
-      "webhookId": "ct101-pilot",
       "parameters": {
         "httpMethod": "POST",
         "path": "ct101-pilot",
@@ -38,9 +49,8 @@
         "rule": {
           "interval": [
             {
-              "field": "days",
-              "triggerAtHour": 5,
-              "triggerAtMinute": 40
+              "field": "cronExpression",
+              "expression": "40 5 * * *"
             }
           ]
         }
@@ -57,7 +67,7 @@
       ],
       "parameters": {
         "authentication": "privateKey",
-        "command": "ct101-pilot {{$execution.id}}",
+        "command": "={{ 'ct101-pilot ' + $execution.id }}",
         "cwd": "/"
       },
       "credentials": {
@@ -77,7 +87,7 @@
         100
       ],
       "parameters": {
-        "jsCode": "let r; try { r=JSON.parse($json.stdout); } catch(e) { throw new Error('Ugyldig ct101-pilot JSON stdout: '+String($json.stderr||$json.stdout||e)); } if (r.ok !== true || r.published !== true || String(r.published_execution_id) !== String($execution.id)) { throw new Error('ct101-pilot validering feilet: '+JSON.stringify(r)); } return [{json:{...r,n8n_execution_id:$execution.id}}];"
+        "jsCode": "let r; try { const out=String($json.stdout||''); const m=out.match(/(\\{\\\"ok\\\"\\s*:\\s*true[\\s\\S]*\\})\\s*$/); r=JSON.parse(m?m[1]:out); } catch(e) { throw new Error('Ugyldig ct101-pilot JSON stdout: '+String($json.stderr||$json.stdout||e)); } if (r.ok !== true || r.published !== true || String(r.published_execution_id) !== String($execution.id)) { throw new Error('ct101-pilot validering feilet: '+JSON.stringify(r)); } return [{json:{...r,n8n_execution_id:$execution.id}}];"
       }
     }
   ],
@@ -116,9 +126,193 @@
       ]
     }
   },
+  "nodeGroups": [],
   "settings": {
     "timezone": "Europe/Oslo"
   },
-  "active": false,
-  "id": "CodexCT101E2E01"
+  "staticData": {
+    "node:Daglig 05:40 Europe Oslo": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "pinData": null,
+  "meta": null,
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "CodexCT101E2E01",
+      "projectId": "KXT1M3IDP7uzR2Xe",
+      "project": {
+        "id": "KXT1M3IDP7uzR2Xe",
+        "name": "Roger Lillefosse <rogerlillefosse@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "79a33b7a-6319-42bf-827e-3928073bdeb7",
+        "createdAt": "2026-10-01T05:21:05.719Z",
+        "updatedAt": "2026-10-01T08:58:31.958Z"
+      },
+      "createdAt": "2026-12-13T06:44:45.987Z",
+      "updatedAt": "2026-12-13T06:44:45.987Z"
+    }
+  ],
+  "activeVersion": {
+    "versionId": "7bb18abf-5367-45a4-a2fc-58288c022f90",
+    "workflowId": "CodexCT101E2E01",
+    "nodes": [
+      {
+        "id": "ct101-webhook",
+        "name": "Autentisert forespørsel",
+        "webhookId": "ct101-pilot",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "ct101-pilot",
+          "responseMode": "lastNode",
+          "authentication": "headerAuth",
+          "options": {}
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "TcgXN7shgc4X7U8w",
+            "name": "Homelab Audit Header"
+          }
+        }
+      },
+      {
+        "id": "ct101-schedule",
+        "name": "Daglig 05:40 Europe Oslo",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          0,
+          220
+        ],
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "cronExpression",
+                "expression": "* * * * *"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "ct101-ssh",
+        "name": "Fast CT101 pilotoperasjon",
+        "type": "n8n-nodes-base.ssh",
+        "typeVersion": 1,
+        "position": [
+          280,
+          100
+        ],
+        "parameters": {
+          "authentication": "privateKey",
+          "command": "={{ 'ct101-pilot ' + $execution.id }}",
+          "cwd": "/"
+        },
+        "credentials": {
+          "sshPrivateKey": {
+            "id": "vs4L7BphbF71Q7Or",
+            "name": "pc6 ct-ops (tvungen kommando)"
+          }
+        }
+      },
+      {
+        "id": "ct101-result",
+        "name": "Resultat med execution ID",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          520,
+          100
+        ],
+        "parameters": {
+          "jsCode": "let r; try { const out=String($json.stdout||''); const m=out.match(/(\\{\\\"ok\\\"\\s*:\\s*true[\\s\\S]*\\})\\s*$/); r=JSON.parse(m?m[1]:out); } catch(e) { throw new Error('Ugyldig ct101-pilot JSON stdout: '+String($json.stderr||$json.stdout||e)); } if (r.ok !== true || r.published !== true || String(r.published_execution_id) !== String($execution.id)) { throw new Error('ct101-pilot validering feilet: '+JSON.stringify(r)); } return [{json:{...r,n8n_execution_id:$execution.id}}];"
+        }
+      }
+    ],
+    "connections": {
+      "Autentisert forespørsel": {
+        "main": [
+          [
+            {
+              "node": "Fast CT101 pilotoperasjon",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Daglig 05:40 Europe Oslo": {
+        "main": [
+          [
+            {
+              "node": "Fast CT101 pilotoperasjon",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Fast CT101 pilotoperasjon": {
+        "main": [
+          [
+            {
+              "node": "Resultat med execution ID",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Roger Lillefosse",
+    "name": null,
+    "description": null,
+    "autosaved": false,
+    "createdAt": "2026-12-13T11:26:30.801Z",
+    "updatedAt": "2026-12-13T11:26:30.801Z",
+    "workflowPublishHistory": [
+      {
+        "id": 475,
+        "workflowId": "CodexCT101E2E01",
+        "versionId": "7bb18abf-5367-45a4-a2fc-58288c022f90",
+        "event": "activated",
+        "userId": "79a33b7a-6319-42bf-827e-3928073bdeb7",
+        "createdAt": "2026-12-13T11:26:30.848Z"
+      },
+      {
+        "id": 476,
+        "workflowId": "CodexCT101E2E01",
+        "versionId": "7bb18abf-5367-45a4-a2fc-58288c022f90",
+        "event": "deactivated",
+        "userId": "79a33b7a-6319-42bf-827e-3928073bdeb7",
+        "createdAt": "2026-12-13T11:26:31.015Z"
+      },
+      {
+        "id": 477,
+        "workflowId": "CodexCT101E2E01",
+        "versionId": "7bb18abf-5367-45a4-a2fc-58288c022f90",
+        "event": "activated",
+        "userId": "79a33b7a-6319-42bf-827e-3928073bdeb7",
+        "createdAt": "2026-12-13T11:26:31.015Z"
+      }
+    ]
+  }
 }
