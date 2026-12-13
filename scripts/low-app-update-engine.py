@@ -135,6 +135,7 @@ def check_policy(p,before,svc,config):
  # depends_on is allowed: --no-deps guarantees those containers are untouched.
  for v in json.loads(run(['docker','inspect',*run(['docker','ps','-aq']).split()])):
   if v['Name']=='/'+p['name']:continue
+  if not v['State']['Running']:continue
   assert v['HostConfig'].get('NetworkMode') not in ['container:'+before['Id'],'container:'+p['name']],'runtime namespace dependent exists'
   for m in v['Mounts']:
    for root in p['rw']:
