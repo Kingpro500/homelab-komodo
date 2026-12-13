@@ -1,0 +1,803 @@
+{
+  "checked": "2026-12-13",
+  "containers": [
+    {
+      "app": "pc6-ct101-pihole-pihole-1",
+      "node": "pc6",
+      "ct": 101,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "pc9-ct103-pihole-reserve-pihole-1",
+      "node": "pc9",
+      "ct": 103,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "pc9-ct104-observability-prometheus-1",
+      "node": "pc9",
+      "ct": 104,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "pc9-ct104-observability-alertmanager-1",
+      "node": "pc9",
+      "ct": 104,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "pc9-ct104-observability-network-interface-exporter-1",
+      "node": "pc9",
+      "ct": 104,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "pc9-ct104-observability-blackbox-1",
+      "node": "pc9",
+      "ct": 104,
+      "category": "Ikke innmeldt",
+      "reason": "Avhengigheter eller brukerdata krever egen kontroll før automatisk oppdatering"
+    },
+    {
+      "app": "tunarr-nfs-health-exporter",
+      "node": "pc9",
+      "ct": 106,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "tunarr-nfs-health-session-checker",
+      "node": "pc9",
+      "ct": 106,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "tunarr-nfs-health-checker",
+      "node": "pc9",
+      "ct": 106,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "tunarr",
+      "node": "pc9",
+      "ct": 106,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "uptime-kuma-pc9",
+      "node": "pc9",
+      "ct": 106,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "semaphore",
+      "node": "pc6",
+      "ct": 109,
+      "category": "Ikke innmeldt",
+      "reason": "Avhengigheter eller brukerdata krever egen kontroll før automatisk oppdatering"
+    },
+    {
+      "app": "semaphore-postgres",
+      "node": "pc6",
+      "ct": 109,
+      "category": "Egen oppdateringsplan",
+      "reason": "Database eller delt datatjeneste; krever egen konsistent databaseplan"
+    },
+    {
+      "app": "komodo-periphery-1",
+      "node": "pc8",
+      "ct": 110,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "komodo-core-1",
+      "node": "pc8",
+      "ct": 110,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "komodo-ferretdb-1",
+      "node": "pc8",
+      "ct": 110,
+      "category": "Egen oppdateringsplan",
+      "reason": "Database eller delt datatjeneste; krever egen konsistent databaseplan"
+    },
+    {
+      "app": "komodo-postgres-1",
+      "node": "pc8",
+      "ct": 110,
+      "category": "Egen oppdateringsplan",
+      "reason": "Database eller delt datatjeneste; krever egen konsistent databaseplan"
+    },
+    {
+      "app": "ntfy",
+      "node": "pc9",
+      "ct": 111,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "ct112-ntp",
+      "node": "pc7",
+      "ct": 112,
+      "category": "Ikke innmeldt",
+      "reason": "Avhengigheter eller brukerdata krever egen kontroll før automatisk oppdatering"
+    },
+    {
+      "app": "smokeping",
+      "node": "pc6",
+      "ct": 113,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "ntopng",
+      "node": "pc6",
+      "ct": 113,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "navidrome",
+      "node": "pc9",
+      "ct": 114,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "multi-scrobbler",
+      "node": "pc9",
+      "ct": 114,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "koito",
+      "node": "pc9",
+      "ct": 114,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "unifi-network-application",
+      "node": "pc7",
+      "ct": 115,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "tandoor",
+      "node": "pc9",
+      "ct": 116,
+      "category": "Egen oppdateringsplan",
+      "reason": "Personlige data, kommunikasjon eller aktiv tjeneste med viktige data"
+    },
+    {
+      "app": "tandoor-db",
+      "node": "pc9",
+      "ct": 116,
+      "category": "Egen oppdateringsplan",
+      "reason": "Personlige data, kommunikasjon eller aktiv tjeneste med viktige data"
+    },
+    {
+      "app": "mealie",
+      "node": "pc9",
+      "ct": 116,
+      "category": "Egen oppdateringsplan",
+      "reason": "Personlige data, kommunikasjon eller aktiv tjeneste med viktige data"
+    },
+    {
+      "app": "clickhouse",
+      "node": "pc6",
+      "ct": 117,
+      "category": "Egen oppdateringsplan",
+      "reason": "Database eller delt datatjeneste; krever egen konsistent databaseplan"
+    },
+    {
+      "app": "gitea",
+      "node": "pc6",
+      "ct": 118,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "speedtest-tracker",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Aktiv — tidligere pilot",
+      "reason": "Egen verifisert daglig oppdateringsløype"
+    },
+    {
+      "app": "nyheter",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Egen oppdateringsplan",
+      "reason": "Egenbygd app; ingen etablert offisiell imagekanal for generell oppdatering"
+    },
+    {
+      "app": "nettkart",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "netbox-worker",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "netbox-app",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "blackbox-exporter",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "uptime-kuma",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "dockctl",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Ikke innmeldt",
+      "reason": "Avhengigheter eller brukerdata krever egen kontroll før automatisk oppdatering"
+    },
+    {
+      "app": "alertmanager",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "prometheus",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "netbox-postgres",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Egen oppdateringsplan",
+      "reason": "Database eller delt datatjeneste; krever egen konsistent databaseplan"
+    },
+    {
+      "app": "netbox-redis",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Egen oppdateringsplan",
+      "reason": "Database eller delt datatjeneste; krever egen konsistent databaseplan"
+    },
+    {
+      "app": "stepca",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Ikke innmeldt",
+      "reason": "Avhengigheter eller brukerdata krever egen kontroll før automatisk oppdatering"
+    },
+    {
+      "app": "myspeed",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "diskspeed",
+      "node": "pc6",
+      "ct": 120,
+      "category": "Egen oppdateringsplan",
+      "reason": "Kjører privilegert med disk-/maskinvarefunksjoner"
+    },
+    {
+      "app": "songmirror-finpuss-vakt",
+      "node": "pc6",
+      "ct": 121,
+      "category": "Egen oppdateringsplan",
+      "reason": "Egenbygd app; ingen etablert offisiell imagekanal for generell oppdatering"
+    },
+    {
+      "app": "songmirror-toplister",
+      "node": "pc6",
+      "ct": 121,
+      "category": "Egen oppdateringsplan",
+      "reason": "Egenbygd app; ingen etablert offisiell imagekanal for generell oppdatering"
+    },
+    {
+      "app": "songmirror",
+      "node": "pc6",
+      "ct": 121,
+      "category": "Egen oppdateringsplan",
+      "reason": "Egenbygd app; ingen etablert offisiell imagekanal for generell oppdatering"
+    },
+    {
+      "app": "metube",
+      "node": "pc6",
+      "ct": 123,
+      "category": "Egen oppdateringsplan",
+      "reason": "Har skrivetilgang til delt medie-, backup- eller brukerlagring"
+    },
+    {
+      "app": "uisp",
+      "node": "pc7",
+      "ct": 124,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "netalertx",
+      "node": "pc8",
+      "ct": 126,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "smokeping-slave",
+      "node": "pc7",
+      "ct": 132,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "smokeping-slave",
+      "node": "pc8",
+      "ct": 133,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "smokeping-slave",
+      "node": "pc9",
+      "ct": 134,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "vmalert",
+      "node": "pc9",
+      "ct": 135,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "victorialogs",
+      "node": "pc9",
+      "ct": 135,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "alloy",
+      "node": "pc9",
+      "ct": 135,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "crafty",
+      "node": "pc6",
+      "ct": 143,
+      "category": "Egen oppdateringsplan",
+      "reason": "Personlige data, kommunikasjon eller aktiv tjeneste med viktige data"
+    },
+    {
+      "app": "grafana",
+      "node": "pc6",
+      "ct": 154,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "pinchflat",
+      "node": "pc6",
+      "ct": 172,
+      "category": "Egen oppdateringsplan",
+      "reason": "Har skrivetilgang til delt medie-, backup- eller brukerlagring"
+    },
+    {
+      "app": "matrix-cert",
+      "node": "pc6",
+      "ct": 180,
+      "category": "Egen oppdateringsplan",
+      "reason": "Personlige data, kommunikasjon eller aktiv tjeneste med viktige data"
+    },
+    {
+      "app": "synapse-caddy-1",
+      "node": "pc6",
+      "ct": 180,
+      "category": "Egen oppdateringsplan",
+      "reason": "Personlige data, kommunikasjon eller aktiv tjeneste med viktige data"
+    },
+    {
+      "app": "synapse-sliding-sync-1",
+      "node": "pc6",
+      "ct": 180,
+      "category": "Egen oppdateringsplan",
+      "reason": "Personlige data, kommunikasjon eller aktiv tjeneste med viktige data"
+    },
+    {
+      "app": "synapse-synapse-1",
+      "node": "pc6",
+      "ct": 180,
+      "category": "Egen oppdateringsplan",
+      "reason": "Personlige data, kommunikasjon eller aktiv tjeneste med viktige data"
+    },
+    {
+      "app": "synapse-postgres-1",
+      "node": "pc6",
+      "ct": 180,
+      "category": "Egen oppdateringsplan",
+      "reason": "Database eller delt datatjeneste; krever egen konsistent databaseplan"
+    },
+    {
+      "app": "readarr",
+      "node": "pc6",
+      "ct": 210,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "radarr",
+      "node": "pc6",
+      "ct": 210,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "bazarr",
+      "node": "pc6",
+      "ct": 210,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "sonarr",
+      "node": "pc6",
+      "ct": 210,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "prowlarr",
+      "node": "pc6",
+      "ct": 210,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "deluge",
+      "node": "pc6",
+      "ct": 210,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "kometa",
+      "node": "pc6",
+      "ct": 210,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "podgrab",
+      "node": "pc6",
+      "ct": 210,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "seerr",
+      "node": "pc6",
+      "ct": 210,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "cleanuparr",
+      "node": "pc6",
+      "ct": 210,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "flaresolverr",
+      "node": "pc6",
+      "ct": 210,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "tubearchivist",
+      "node": "pc6",
+      "ct": 215,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "tubearchivist-es",
+      "node": "pc6",
+      "ct": 215,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "tubearchivist-redis",
+      "node": "pc6",
+      "ct": 215,
+      "category": "Egen oppdateringsplan",
+      "reason": "Database eller delt datatjeneste; krever egen konsistent databaseplan"
+    },
+    {
+      "app": "alloy",
+      "node": "pc6",
+      "ct": 250,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "tunarr-ct250-nfs-health-exporter",
+      "node": "pc6",
+      "ct": 250,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "tunarr-ct250-nfs-health-session-checker",
+      "node": "pc6",
+      "ct": 250,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "tunarr-ct250-nfs-health-checker",
+      "node": "pc6",
+      "ct": 250,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "tunarr",
+      "node": "pc6",
+      "ct": 250,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "n8n-postgres",
+      "node": "pc8",
+      "ct": 310,
+      "category": "Egen oppdateringsplan",
+      "reason": "Database eller delt datatjeneste; krever egen konsistent databaseplan"
+    },
+    {
+      "app": "n8n-ferretdb",
+      "node": "pc8",
+      "ct": 310,
+      "category": "Egen oppdateringsplan",
+      "reason": "Database eller delt datatjeneste; krever egen konsistent databaseplan"
+    },
+    {
+      "app": "n8n",
+      "node": "pc8",
+      "ct": 310,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "dozzle",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Aktiv — tidligere pilot",
+      "reason": "Egen verifisert daglig oppdateringsløype"
+    },
+    {
+      "app": "litellm",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "krusader",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Egen oppdateringsplan",
+      "reason": "Har skrivetilgang til delt medie-, backup- eller brukerlagring"
+    },
+    {
+      "app": "qdirstat",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Egen oppdateringsplan",
+      "reason": "Har skrivetilgang til delt medie-, backup- eller brukerlagring"
+    },
+    {
+      "app": "authentik-postgres",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Egen oppdateringsplan",
+      "reason": "Database eller delt datatjeneste; krever egen konsistent databaseplan"
+    },
+    {
+      "app": "gatus",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "qdrant",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Egen oppdateringsplan",
+      "reason": "Database eller delt datatjeneste; krever egen konsistent databaseplan"
+    },
+    {
+      "app": "searxng",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "vaultwarden",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "healthchecks",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "beszel",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "authentik-redis",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Egen oppdateringsplan",
+      "reason": "Database eller delt datatjeneste; krever egen konsistent databaseplan"
+    },
+    {
+      "app": "netalertx",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "authentik-worker",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "authentik-server",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Driftskritisk",
+      "reason": "DNS, innlogging, nettverk, kontrollplan eller kartinfrastruktur"
+    },
+    {
+      "app": "diun",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "ersatztv",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Egen oppdateringsplan",
+      "reason": "Medieavspilling, bibliotek eller arbeidsflyt som skriver/bruker delt medielager"
+    },
+    {
+      "app": "it-tools",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "scrutiny",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Egen oppdateringsplan",
+      "reason": "Overvåking, logging eller varsling med operative avhengigheter"
+    },
+    {
+      "app": "kopia",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Driftskritisk",
+      "reason": "Backup-tjeneste; krever særskilt gjenopprettingsprøve"
+    },
+    {
+      "app": "watchtower",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Kontrollplan",
+      "reason": "Oppdateringskontroller: settes til bare overvåking for å unngå oppdatering uten backup"
+    },
+    {
+      "app": "grovemap",
+      "node": "pc6",
+      "ct": 340,
+      "category": "Lite kritisk",
+      "reason": "Kandidat i den avgrensede n8n-løypen; aktiveres etter bestått prøve"
+    },
+    {
+      "app": "pc6-ct400-vikunja-leantime-vikunja-1",
+      "node": "pc6",
+      "ct": 400,
+      "category": "Egen oppdateringsplan",
+      "reason": "Personlige data, kommunikasjon eller aktiv tjeneste med viktige data"
+    },
+    {
+      "app": "vikunja-leantime-vikunja-db-1",
+      "node": "pc6",
+      "ct": 400,
+      "category": "Egen oppdateringsplan",
+      "reason": "Personlige data, kommunikasjon eller aktiv tjeneste med viktige data"
+    },
+    {
+      "app": "pc6-ct400-vikunja-leantime-leantime-1",
+      "node": "pc6",
+      "ct": 400,
+      "category": "Egen oppdateringsplan",
+      "reason": "Personlige data, kommunikasjon eller aktiv tjeneste med viktige data"
+    },
+    {
+      "app": "pc6-ct400-vikunja-leantime-vikunja-db-1",
+      "node": "pc6",
+      "ct": 400,
+      "category": "Egen oppdateringsplan",
+      "reason": "Personlige data, kommunikasjon eller aktiv tjeneste med viktige data"
+    },
+    {
+      "app": "pc6-ct400-vikunja-leantime-leantime-db-1",
+      "node": "pc6",
+      "ct": 400,
+      "category": "Egen oppdateringsplan",
+      "reason": "Personlige data, kommunikasjon eller aktiv tjeneste med viktige data"
+    }
+  ]
+}
