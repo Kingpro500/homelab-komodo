@@ -30,7 +30,8 @@ try:
  assert engine.mounts_key(after)==engine.mounts_key(before) and engine.runtime_key(after)==engine.runtime_key(before)
  assert all(after['Config'].get(k)==before['Config'].get(k) for k in ['Cmd','Entrypoint','User','WorkingDir'])
  assert engine.witnesses(name)==w,'another container changed'
- run(['docker','exec',name,'/watchtower','--version'],15,backup/'version.log')
+ help_text=run(['docker','exec',name,'/watchtower','--help'],15,backup/'health-help.log')
+ assert any('--monitor-only' in line and '(default true)' in line for line in help_text.splitlines()),'monitor-only runtime parsing not confirmed'
  r.update(ok=True,status='MONITOR_ONLY_VERIFIED',image_before=old,image_after=old,monitor_only=True,others_unchanged=True)
 except Exception as e:
  r['error']=str(e) if isinstance(e,AssertionError) else type(e).__name__
