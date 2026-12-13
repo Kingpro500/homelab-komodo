@@ -11,19 +11,18 @@ class FakeResponse:
 
 class CollectorTests(unittest.TestCase):
     def test_exact_allowlist_before_per_server_calls(self):
-        self.assertEqual(vc.ALLOWED_SERVER_IDS, {"6abcbce68543c3aee6060079"})
         calls=[]
         def api(kind, payload):
             calls.append((kind, payload))
-            if payload[0] == "ListServers": return [{"id":"bad","connect_as":"pc7-ct999-bad"},{"id":"6abcbce68543c3aee6060079","connect_as":"pc7-ct130-hermes"}]
+            if payload[0] == "ListServers": return [{"id":"a","name":"pc7-ct999-bad"},{"id":"b","name":"pc7-ct130-hermes"}]
             if payload[0] == "ListDockerContainers": return [{"id":"ok","image":"library/nginx:1.2.3"}]
             return {"digest":"sha256:a"}
-        with patch.object(vc, "_verified_targets", return_value=[{"vmid":130,"hostname":"pc7-ct130-hermes","node":"pc7"}]), patch.object(vc, "_komodo", side_effect=api), patch.object(vc, "_upstream", return_value={"complete":True,"tags":["1.2.3"]}): vc.collect()
+        with patch.object(vc, "_proxmox", return_value=[]), patch.object(vc, "_verified_targets", return_value=[{"vmid":130,"hostname":"pc7-ct130-hermes","node":"pc7","connect_as":"pc7-ct130-hermes"}]), patch.object(vc, "_komodo", side_effect=api), patch.object(vc, "_upstream", return_value={"complete":True,"tags":["1.2.3"]}): vc.collect()
         self.assertEqual([x[1][0] for x in calls], ["ListServers","ListDockerContainers","InspectDockerContainer"])
 
     def test_forbidden_server_never_gets_periphery_calls(self):
         calls=[]
-        with patch.object(vc, "_komodo", side_effect=lambda kind, payload: calls.append(payload[0]) or []), patch.object(vc, "_verified_targets", return_value=[{"vmid":200,"hostname":"pc6-ct200-emby","node":"pc6"}]):
+        with patch.object(vc, "_proxmox", return_value=[]), patch.object(vc, "_komodo", side_effect=lambda kind, payload: calls.append(payload[0]) or []), patch.object(vc, "_verified_targets", return_value=[{"vmid":200,"hostname":"pc6-ct200-emby","node":"pc6"}]):
             result = vc.collect()
         self.assertEqual(calls, ["ListServers"])
         self.assertEqual(result["servers"], [])
@@ -88,9 +87,9 @@ class CollectorTests(unittest.TestCase):
 
     def test_guest_identity_is_exact_and_json_word_is_not_enough(self):
         target = {"vmid":130,"hostname":"pc7-ct130-hermes","connect_as":"pc7-ct130-hermes"}
-        self.assertTrue(vc._server_matches({"id":"6abcbce68543c3aee6060079","name":"pc7-ct130-hermes","description":"connect_as"}, target))
-        self.assertFalse(vc._server_matches({"id":"6abcbce68543c3aee6060079","name":"other","description":"pc7-ct130-hermes connect_as"}, target))
-        self.assertFalse(vc._server_matches({"id":"unknown","name":"pc7-ct130-hermes"}, target))
+        self.assertTrue(vc._server_matches({"id":"any-id","name":"pc7-ct130-hermes","description":"connect_as"}, target))
+        self.assertFalse(vc._server_matches({"id":"any-id","name":"other","description":"pc7-ct130-hermes connect_as"}, target))
+        self.assertTrue(vc._server_matches({"id":"unknown","name":"pc7-ct130-hermes"}, target))
 
     def test_forbidden_and_stopped_targets_are_excluded_before_guest_read(self):
         with patch.object(vc, "_proxmox", side_effect=[[{"node":"pc7"}], [{"vmid":200,"name":"pc7-ct200-emby","status":"running"},{"vmid":203,"name":"pc7-ct203-emby","status":"running"},{"vmid":130,"name":"pc7-ct130-hermes","status":"stopped"}]]), patch.object(vc, "_guest_connect_as") as guest:
@@ -105,9 +104,27 @@ class CollectorTests(unittest.TestCase):
 
     def test_partial_identity_failure_marks_only_unknown_without_periphery_call(self):
         calls=[]
-        with patch.object(vc, "_verified_targets", return_value=[{"vmid":130,"hostname":"pc7-ct130-hermes","connect_as":"pc7-ct130-hermes"}]), patch.object(vc, "_komodo", side_effect=lambda kind,payload: calls.append(payload[0]) or ([{"id":"unknown","name":"pc7-ct130-hermes"}] if payload[0]=="ListServers" else [])):
+        with patch.object(vc, "_proxmox", return_value=[]), patch.object(vc, "_verified_targets", return_value=[{"vmid":130,"hostname":"pc7-ct130-hermes","node":"pc7","connect_as":"pc7-ct130-hermes"}]), patch.object(vc, "_komodo", side_effect=lambda kind,payload: calls.append(payload[0]) or ([{"id":"unknown","name":"pc7-ct130-hermes"},{"id":"duplicate","name":"pc7-ct130-hermes"}] if payload[0]=="ListServers" else [])):
             result=vc.collect()
         self.assertEqual(calls, ["ListServers"])
         self.assertEqual(len(result["unknown_targets"]), 1)
+
+    def test_offline_node_skips_lxc_and_timeout_keeps_other_node(self):
+        calls=[]
+        def prox(kind, path):
+            calls.append(path)
+            if path == "nodes": return [{"node":"pc1","online":0,"status":"offline"},{"node":"pc7","online":1,"status":"online"}]
+            if path == "nodes/pc7/lxc": return []
+            raise TimeoutError(path)
+        with patch.object(vc, "_proxmox", side_effect=prox), patch.object(vc, "_komodo", return_value=[]):
+            r=vc.collect()
+        self.assertNotIn("nodes/pc1/lxc", calls); self.assertIn("nodes/pc7/lxc", calls)
+        self.assertEqual(r["nodes"][0]["status"], "offline")
+
+    def test_two_exact_server_matches_are_allowed_without_static_id(self):
+        targets=[{"vmid":130,"hostname":"pc7-ct130-hermes","node":"pc7","connect_as":"pc7-ct130-hermes"},{"vmid":310,"hostname":"pc8-ct310-n8n","node":"pc8","connect_as":"pc8-ct310-n8n"}]
+        with patch.object(vc, "_proxmox", return_value=[]), patch.object(vc, "_verified_targets", return_value=targets), patch.object(vc, "_komodo", side_effect=lambda k,p: [{"id":"one","name":"pc7-ct130-hermes"},{"id":"two","name":"pc8-ct310-n8n"}] if p[0]=="ListServers" else []):
+            r=vc.collect()
+        self.assertEqual({x["id"] for x in r["servers"]},{"one","two"})
 
 if __name__ == "__main__": unittest.main()
