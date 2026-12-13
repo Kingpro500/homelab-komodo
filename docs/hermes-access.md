@@ -64,3 +64,7 @@ SSH: `ssh -i ~/.ssh/id_ed25519_hermes -o IdentitiesOnly=yes -o BatchMode=yes roo
 ## Hermes-kø (lagt til 2026-11-14)
 - `~/.hermes/ko.env` (variabel `KO_TOKEN`, 0600): token for n8n-webhooken `hermes-ko`. Samme verdi ligger i n8n-credentialen `hermes-ko token`.
 - `hermes-ko.timer` kjører `~/.hermes/scripts/hermes_ko.py run` hvert 2. minutt som `hermes`, med `--yolo`. Se `pc7-ct130-hermes/hermes-ko/README.md`.
+
+
+### Dozzle oppdateringspilot
+Eksisterende n8n/Hermes-rute er avgrenset utvidet til fast Dozzle-operasjon på CT340. Bare apply/rehearse og numerisk execution-ID tillates; ingen vilkårlige kommandoer, ny port eller credential. Daglig06:15 Europe/Oslo etter verifisert backup/helse/rollback. Faktiske bevis329409,329413,329431 og trygg stopp beskrives i docs/ACCESS-RUNBOOK.md og automations/dozzle-update-pilot/README.md.

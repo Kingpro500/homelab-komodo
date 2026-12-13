@@ -534,3 +534,12 @@ Collector installeres fra `scripts/node-version-collector.py` og `scripts/node-v
 Dette oppsettet oppfrisker pakkelister og rapporterer versjoner/kandidater; det installerer eller oppgraderer ingen pakker eller apper. Publisering går utelukkende gjennom CT120 nettkart-publish, serialisert med en lås. Validator kaster feil ved ok:false, published:false, feil execution-ID eller SSH-feil.
 
 Tilbakeføring: deaktiver de nye workflowene via n8nAPI; gjenopprett helper fra forrige GitHub-kilde gjennom homelab-pr. Ingen credential-rotasjon, containerrestart eller endring av andre workflows er nødvendig.
+
+
+## Dozzle — avgrenset automatisk oppdatering, verifisert13.12.2026
+
+Kun CT340 på PC6, tjeneste dozzle i pc6-ct340-additional-services-v2. n8n workflow HeZ8w4RxaT3sfI9d har autentisert POST /webhook/dozzle-auto-update-pilot med body.mode apply eller rehearse. Samme eksisterende Homelab Audit Header og pc6 ct-ops (tvungen kommando) brukes; ingen ny credential, port eller generell shelltilgang. Fast SSH-allowlist: dozzle-update-pilot (rehearse|apply) <numerisk execution-ID>. Helper scripts/dozzle-update-pilot.py installeres root-only på PC6 og CT340 /usr/local/sbin.
+
+Daglig apply kl.06:15 Europe/Oslo, kun Dozzle. Før endring kreves fungerende app, verifisert beskyttet backup under CT340:/var/backups/dozzle-update-pilot og ingen Dozzle-avhengigheter/delte nettverksnavnerom. Bare compose pull dozzle og up --no-deps --pull never dozzle brukes. OCI/legacy backupidentitet og blobhash kontrolleres. Ved feil retagges originalt image, eventuelt lastes bildearkivet, og bare Dozzle gjenopprettes og helsesjekkes. Andre container-ID-er/starttider må være identiske. Beskyttede backupkonfigurasjoner og logger skal aldri publiseres.
+
+Faktiske bevis:329409 kontrollert avvisning etter ny v11.6.2, automatisk tilbakeføring til original v11.4.3 og god helse; n8n error er forventet.329413 success normal oppdatering v11.4.3→v11.6.2.329431 success i trigger-modus CURRENT_NOOP uten omstart. Alle resultater publisert automatisk i kartets appversjoner.html. Ingen andre apper har automatisk oppdatering fra denne piloten. Tilbakeføring av oppsettet: deaktiver bare workflow HeZ8w4RxaT3sfI9d; backup beholdes og øvrige versjonsjobber endres ikke.
