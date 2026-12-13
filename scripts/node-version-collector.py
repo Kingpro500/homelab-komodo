@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Bounded inventory and version checks; no application changes."""
+import concurrent.futures as cf
+import datetime as dt
+import html
+import json
+import os
+import re
+import shlex
+import subprocess as sp
+import sys
+import urllib.request
+import urllib.parse
+from pathlib import Path
+
+NODES={'pc6':'10.0.0.120','pc7':'10.0.0.107','pc8':'10.0.0.102','pc9':'10.0.0.103'}
+NODE,EID=sys.argv[1:]
+if NODE not in NODES or not EID.isdecimal():
+    raise SystemExit('invalid fixed node or execution ID')
+HERE=Path(__file__).resolve().parent
+PROJECTS=json.loads((HERE/'node-version-projects.json').read_text())
+def run(args,timeout=60,input=None):
+    p=sp.run(args,input=input,text=True,capture_output=True,timeout=timeout)
+    if p.returncode: raise RuntimeError('command failed: '+p.stderr[-250:])
+    return p.stdout
+def host(args,timeout=60):
+    return run(args if NODE=='pc6' else ['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','root@'+NODES[NODE],shlex.join(args)],timeout)
+PROBE=r'''
+printf 'NATIVE\n'
+printf 'Docker Engine|'; docker version --format '{{.Server.Version}}' 2>/dev/null || true
+printf '\nDocker Compose|'; docker compose version --short 2>/dev/null || true
+printf '\nKomodo Periphery|'; for f in /usr/local/bin/periphery /usr/bin/periphery /etc/komodo/periphery; do if [ -f "$f" ] && [ -x "$f" ]; then timeout 3 "$f" --version 2>/dev/null; break; fi; done
+printf '\nTailscale|'; tailscale version 2>/dev/null | head -1
+printf '\nAPT\n'; if command -v apt-get >/dev/null; then apt-get -s upgrade 2>&1; printf '\nAPT_EXIT:%s\n' "$?"; fi
+printf 'AGE\n'; find /var/lib/apt/lists -maxdepth 1 -type f -printf '%T@\n' 2>/dev/null | sort -nr | head -1
+printf 'DOCKER\n'; if command -v docker >/dev/null; then ids=$(docker ps -q); if [ -n "$ids" ]; then docker inspect --format '{{json .Name}} {{json .Config.Image}} {{json .Image}} {{json (index .Config.Labels "org.opencontainers.image.version")}} {{json (index .Config.Labels "org.label-schema.version")}}' $ids; fi; fi
+'''
+def guest(g):
+    ct=str(g['vmid']); result={'ct':ct,'name':g.get('name',''),'apps':[],'errors':[]}
+    try:
+        out=host(['pct','exec',ct,'--','sh','-c',PROBE],35)
+        native,rest=out.split('\nAPT\n',1)
+        apt,rest=rest.split('AGE\n',1)
+        age,docker=rest.split('DOCKER\n',1)
+        result['apt_candidates']=[x for x in apt.splitlines() if x.startswith('Inst ')]
+        result['apt_ok']='APT_EXIT:0' in apt
+        try: result['apt_list_age_days']=round((dt.datetime.now(dt.timezone.utc).timestamp()-float(age.strip()))/86400,1)
+        except ValueError: result['apt_list_age_days']=None
+        # Metadata age is explicit: cached simulations are never called fresh repository checks.
+        for line in native.splitlines():
+            name,sep,value=line.partition('|')
+            if sep and value.strip():
+                m=re.search(r'v?\d+\.\d+(?:\.[\w.+~-]+)?',value)
+                if m: result['apps'].append({'name':name,'version':m[0],'kind':'Systemtjeneste','image':'','project':{'Docker Engine':'moby/moby','Docker Compose':'docker/compose','Komodo Periphery':'moghtech/komodo','Tailscale':'tailscale/tailscale'}[name]})
+        dec=json.JSONDecoder()
+        for line in docker.splitlines():
+            vals=[]
+            while line.strip():
+                v,n=dec.raw_decode(line.lstrip()); vals.append(v); line=line.lstrip()[n:]
+            if len(vals)!=5: raise RuntimeError('invalid Docker metadata')
+            name,image,digest,label,schema=vals
+            repo=image.split('@')[0]; tag=repo.rsplit(':',1)[1] if ':' in repo.split('/')[-1] else ''
+            if tag: repo=repo.rsplit(':',1)[0]
+            version=label or schema or (tag if re.fullmatch(r'v?\d+\.\d+(?:\.[\w.+~-]+)?',tag) else 'Uavklart')
+            result['apps'].append({'name':name.lstrip('/'),'version':version,'kind':'Docker','image':image,'digest':digest,'project':PROJECTS.get(repo)})
+    except Exception as e: result['errors'].append(str(e)[:250])
+    return result
+def release(project):
+    url='https://github.com/'+project+'/releases/latest'
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Homelab-version-check'}),timeout=15) as r:
+            final=r.url
+        if '/releases/tag/' not in final: raise RuntimeError('no release redirect')
+        return {'latest':final.split('/releases/tag/')[-1],'source':final}
+    except Exception as e: return {'latest':'Uavklart','source':url,'error':str(e)[:120]}
+def get(url,headers={}):
+ q=urllib.request.Request(url,headers={'User-Agent':'Codex-readonly-version-audit',**headers})
+ with urllib.request.urlopen(q,timeout=22) as r:return json.load(r)
+def inspect(image):
+ try:
+  ref=image.split('@')[0];tag=ref.rsplit(':',1)[-1] if ':' in ref.split('/')[-1] else 'latest';repo=ref.rsplit(':',1)[0] if ':' in ref.split('/')[-1] else ref
+  if repo.startswith('ghcr.io/'):host='ghcr.io';repo=repo[8:];auth='https://ghcr.io/token?service=ghcr.io&scope=repository:'+repo+':pull'
+  elif repo.startswith('lscr.io/'):host='lscr.io';repo=repo[8:];auth='https://lscr.io/token?service=lscr.io&scope=repository:'+repo+':pull'
+  elif repo.startswith('docker.gitea.com/'):return dict(image=image,error='Eget registry; separat offisiell utgivelsessjekk')
+  else:
+   host='registry-1.docker.io';repo=repo.removeprefix('docker.io/');repo=('library/'+repo) if '/' not in repo else repo
+   auth='https://auth.docker.io/token?service=registry.docker.io&scope=repository:'+repo+':pull'
+  token=get(auth);headers={'Authorization':'Bearer '+(token.get('token') or token['access_token']),'Accept':'application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json'}
+  url='https://'+host+'/v2/'+repo+'/manifests/'
+  # Check the same deployed tag. No image pull or Docker state change.
+  m=get(url+tag,headers)
+  if 'manifests' in m:
+   choices=[x for x in m['manifests'] if x.get('platform',{}).get('architecture')=='amd64' and x.get('platform',{}).get('os')=='linux']
+   if not choices:return dict(image=image,error='Ingen linux/amd64-manifest')
+   m=get(url+choices[0]['digest'],headers)
+  digest=m['config']['digest'];cfg=get('https://'+host+'/v2/'+repo+'/blobs/'+digest,headers)
+  config=cfg.get('config',{});labels=config.get('Labels') or {};env={}
+  allowed={'PG_VERSION','PYTHON_VERSION','NODE_VERSION','NGINX_VERSION','REDIS_VERSION','MYSQL_VERSION','ELASTIC_VERSION','UNIFI_VERSION','VERSION','APP_VERSION'}
+  for item in config.get('Env',[]) or []:
+   k,_,v=item.partition('=')
+   if k in allowed and re.fullmatch(r'[v\d][\w.+~/-]*',v):env[k]=v
+  safe={k:labels[k] for k in ['org.opencontainers.image.version','org.opencontainers.image.revision','org.opencontainers.image.source','org.label-schema.version','build_version'] if k in labels}
+  return dict(image=image,remote_config=digest,labels=safe,versions=env,source=('https://hub.docker.com/r/'+repo if host=='registry-1.docker.io' else 'https://'+host+'/'+repo),tag=tag)
+ except Exception as e:return dict(image=image,error=str(e)[:150])
+
+def numbers(s):
+    m=re.search(r'\d+\.\d+(?:\.\d+)?',s)
+    return tuple(map(int,m[0].split('.'))) if m else None
+inv=json.loads(host(['pvesh','get','/cluster/resources','--type','vm','--output-format','json']))
+guests=[g for g in inv if g.get('node')==NODE and g.get('type')=='lxc' and g.get('status')=='running' and g['vmid'] not in (200,203)]
+with cf.ThreadPoolExecutor(max_workers=5) as ex: rows=list(ex.map(guest,guests))
+projects=sorted({a['project'] for r in rows for a in r['apps'] if a.get('project')})
+with cf.ThreadPoolExecutor(max_workers=6) as ex: releases=dict(zip(projects,ex.map(release,projects)))
+images=sorted({a['image'] for r in rows for a in r['apps'] if a['image']})
+with cf.ThreadPoolExecutor(max_workers=6) as ex: registries=dict(zip(images,ex.map(inspect,images)))
+for r in rows:
+    for a in r['apps']:
+        if a['image']:
+            reg=registries[a['image']]
+            a['registry_error']=reg.get('error','')
+            a['image_update']=bool(reg.get('remote_config') and reg['remote_config']!=a.get('digest'))
+            a['registry_checked']=bool(reg.get('remote_config'))
+        a.update(releases.get(a.get('project'),{'latest':'Uavklart','source':''}))
+        v,n=numbers(a['version']),numbers(a['latest'])
+        a['status']='outdated' if a.get('image_update') or (v and n and n>v) else 'current' if v and n and n==v and not re.search(r'(alpha|beta|rc|dev)',a['version'],re.I) else 'unknown'
+record={'node':NODE,'execution_id':EID,'checked':dt.datetime.now(dt.timezone.utc).isoformat(),'expected_ct':len(guests),'checked_ct':len(rows),'docker_count':sum(a['kind']=='Docker' for r in rows for a in r['apps']),'rows':rows,'errors':[f"CT{r['ct']}: {e}" for r in rows for e in r['errors']]}
+payload=json.dumps(record,ensure_ascii=False)
+publish_code=r'''
+import sys,json,re,html,subprocess,urllib.request
+from pathlib import Path
+r=json.loads(sys.stdin.read()); node=r['node']; eid=r['execution_id']; esc=lambda x:html.escape(str(x),quote=True)
+repo=Path('/opt/moved-services/nettkart-repo'); source=repo/'docs/network-map/appversjoner.html'
+def git(*a): return subprocess.check_output(['git','-C',str(repo),*a],text=True).strip()
+if git('status','--short'): raise SystemExit('map source dirty')
+s=source.read_text(); tid='automatic-versions-'+node
+apps={(str(g['ct']),a['name']):a for g in r['rows'] for a in g['apps']}
+def update(m):
+ row=m[0]; cells=re.findall(r'<td>(.*?)</td>',row,re.S)
+ if len(cells)!=7:return row
+ plain=lambda x:html.unescape(re.sub('<[^>]+>','',x.split('<small>')[0])).strip()
+ place=re.match(re.escape(node)+r' / (\d+)',plain(cells[1]))
+ if not place:return row
+ a=apps.get((place[1],plain(cells[0])))
+ if not a:return row
+ color='v-new' if a['status']=='outdated' else 'v-current' if a['status']=='current' else 'v-unknown'
+ cells[2]='<span class="v-installed">'+esc(a['version'])+'</span>'
+ cells[3]='<a class="'+color+'" href="'+esc(a['source'])+'">'+esc(a['latest'])+'</a>' if a['source'] else esc(a['latest'])
+ cells[4]={'outdated':'Utdatert','current':'Siste kontrollerte utgave','unknown':'Uavklart'}[a['status']]
+ cells[6]=re.sub(r'<p>Automatisk kontroll .*?</p>','',cells[6],flags=re.S)
+ cells[6]+='<p>Automatisk kontroll '+esc(r['checked'])+' · n8n '+esc(eid)+'. Image-metadata eller eksplisitt tag; nyeste fra utgiver. Risiko vurderes separat.</p>'
+ row=re.sub(r'data-status="[^"]*"','data-status="'+a['status']+'"',row,count=1)
+ return row[:row.index('<td>')]+''.join('<td>'+c+'</td>' for c in cells)+'</tr>'
+# Touch only matching rows; keep security cells intact.
+s=re.sub(r'<tr\b[^>]*>.*?</tr>',update,s,flags=re.S)
+body=''
+for g in r['rows']:
+ age=g.get('apt_list_age_days'); apt=str(len(g.get('apt_candidates',[]))) if g.get('apt_ok') else 'Uavklart'
+ body+='<tr><td>CT'+esc(g['ct'])+' '+esc(g['name'])+'</td><td>'+esc(apt)+' APT-kandidater</td><td>Pakkelister: '+esc(age)+' døgn (lokal simulering)</td><td>'+esc('; '.join(g['errors']))+'</td></tr>'
+ for a in g['apps']:
+  color='red' if a['status']=='outdated' else 'green' if a['status']=='current' else 'inherit'
+  body+='<tr><td>'+esc(a['name'])+'</td><td>'+esc(a['version'])+'</td><td><a style="color:'+color+'" href="'+esc(a['source'])+'">'+esc(a['latest'])+'</a></td><td>'+esc(a.get('image',''))+' '+esc('Nyere image for samme tag' if a.get('image_update') else 'Registry lest' if a.get('registry_checked') else a.get('registry_error',''))+'</td></tr>'
+block='<section id="'+tid+'" data-execution-id="'+esc(eid)+'"><h2>Automatisk versjonskontroll '+esc(node)+'</h2><p>n8n '+esc(eid)+' · '+esc(r['checked'])+' · '+str(r['checked_ct'])+'/'+str(r['expected_ct'])+' kjørende CT · '+str(r['docker_count'])+' Docker-containere. Uavklart betyr ikke oppdatert. Ingen apper endret.</p><table><thead><tr><th>App / CT</th><th>Installert / kandidater</th><th>Nyeste / listealder</th><th>Image / feil</th></tr></thead><tbody>'+body+'</tbody></table></section>'
+pat=r'<section id="'+tid+r'"[^>]*>.*?</section>'
+if re.search(pat,s,re.S): s=re.sub(pat,lambda m:block,s,flags=re.S)
+else:s=s.replace('</main>',block+'</main>') if '</main>' in s else s.replace('</body>',block+'</body>')
+source.write_text(s)
+subprocess.run(['/usr/local/sbin/nettkart-publish','Automatisk versjonskontroll '+node+' n8n '+eid,'--av','codex'],check=True,stdout=sys.stderr)
+with urllib.request.urlopen('http://10.0.0.124:3020/appversjoner.html',timeout=10) as f: live=f.read().decode()
+if 'id="'+tid+'" data-execution-id="'+eid+'"' not in live:raise SystemExit('fresh published ID missing')
+print(json.dumps({'ok':not r['errors'],'published':True,'published_execution_id':eid,'expected_ct':r['expected_ct'],'checked_ct':r['checked_ct'],'docker_count':r['docker_count'],'errors':r['errors']},ensure_ascii=False))
+'''
+try:
+    out=run(['pct','exec','120','--','python3','-c',publish_code],120,payload)
+    print(out.strip())
+except Exception as e:
+    print(json.dumps({'ok':False,'published':False,'published_execution_id':EID,'error':str(e)[:300]}))
+    sys.exit(1)

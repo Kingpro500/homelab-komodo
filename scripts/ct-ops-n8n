@@ -31,7 +31,7 @@ try:
         r = subprocess.run(["/usr/local/sbin/ct101-pilot", parts[1]], capture_output=True, text=True, timeout=200)
         out = r.stdout.strip() or json.dumps({"ok": False, "status": "FEILET", "error": r.stderr[-1000:]}, ensure_ascii=False)
     elif parts[0] == "node-version-check":
-        r = subprocess.run(["/usr/local/sbin/pc6-node-version-collector", parts[2]], capture_output=True, text=True, timeout=1500)
+        r = subprocess.run(["/usr/local/sbin/node-version-collector.py", "pc6", parts[2]], capture_output=True, text=True, timeout=1500)
         out = r.stdout.strip() or json.dumps({"ok": False, "published": False, "published_execution_id": parts[2], "errors": [r.stderr[-1000:]]}, ensure_ascii=False)
     else:
         r = subprocess.run(["/usr/local/sbin/ct-ops", *parts], capture_output=True, text=True, timeout=1500)
