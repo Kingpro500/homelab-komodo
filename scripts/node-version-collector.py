@@ -143,7 +143,7 @@ def update(m):
  a=apps.get((place[1],plain(cells[0])))
  if not a:return row
  color='v-new' if a['status']=='outdated' else 'v-current' if a['status']=='current' else 'v-unknown'
- cells[2]='<span class="v-installed">'+esc(a['version'])+'</span>'
+ cells[2]='<span class="'+('v-current' if a['status']=='current' else 'v-installed')+'">'+esc(a['version'])+'</span>'
  cells[3]='<a class="'+color+'" href="'+esc(a['source'])+'">'+esc(a['latest'])+'</a>' if a['source'] else esc(a['latest'])
  cells[4]={'outdated':'Utdatert','current':'Siste kontrollerte utgave','unknown':'Uavklart'}[a['status']]
  cells[6]=re.sub(r'<p>Automatisk kontroll .*?</p>','',cells[6],flags=re.S)
@@ -152,6 +152,17 @@ def update(m):
  return row[:row.index('<td>')]+''.join('<td>'+c+'</td>' for c in cells)+'</tr>'
 # Touch only matching rows; keep security cells intact.
 s=re.sub(r'<tr\b[^>]*>.*?</tr>',update,s,flags=re.S)
+
+main=re.search(r'<table id="versions">.*?</table>',s,re.S)
+if main:
+ active=re.findall(r'<tr\b(?=[^>]*data-state="running")[^>]*>.*?</tr>',main[0],re.S)
+ outdated=sum('data-status="outdated"' in x for x in active)
+ current=sum('data-status="current"' in x for x in active)
+ s=re.sub(r'(<b class="v-new">)\d+(</b>aktive med nyere utgave)',lambda m:m[1]+str(outdated)+m[2],s)
+ s=re.sub(r'(<b class="v-current">)\d+(</b>aktive på siste kontrollerte)',lambda m:m[1]+str(current)+m[2],s)
+ s=re.sub(r'<p>Aktive oppføringer med nyere utgave:.*?</p>','<p>Antall over beregnes fra versjonstabellen ved hver automatisk publisering. Samme app på flere CT-er telles per installasjon.</p>',s,flags=re.S)
+s=s.replace('Dette er en datert kontroll, utført direkte uten Hermes-jobber og n8n.','Grunnkontrollen suppleres nå av automatiske n8n-kontroller. Ferskt tidspunkt, kjørings-ID og dekning vises per node nedenfor. Andre oppføringer beholder tidspunktet fra grunnkontrollen.')
+
 body=''
 for g in r['rows']:
  age=g.get('apt_list_age_days'); apt=str(len(g.get('apt_candidates',[]))) if g.get('apt_ok') else 'Uavklart'
