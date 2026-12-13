@@ -38,6 +38,13 @@ def one(app,mode,eid):
   target=next(g for g in placement if g.get('type')=='lxc' and g.get('vmid')==p['ct'])
   assert target['node']==p['node'] and target['status']=='running','guest placement or running state changed'
   ctops('mark',p);mark=True
+  # Install only the reviewed fixed guest engine after the CT is visibly marked.
+  installer='import json,sys;from pathlib import Path;d=json.load(sys.stdin);[(Path("/usr/local/sbin")/k).write_text(v) for k,v in d.items()];[(Path("/usr/local/sbin")/k).chmod(0o700 if k.endswith(".py") else 0o600) for k in d]'
+  installargs=['pct','exec',str(p['ct']),'--','python3','-c',installer]
+  if p['node']!='pc6':installargs=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','root@'+NODES[p['node']],shlex.join(installargs)]
+  payload={k:Path(__file__).with_name(k).read_text() for k in ['low-app-update-engine.py','low-app-profiles.json']}
+  installed=sp.run(installargs,input=json.dumps(payload),text=True,capture_output=True,timeout=30)
+  assert installed.returncode==0,'fixed guest helper installation failed'
   args=['pct','exec',str(p['ct']),'--','python3','/usr/local/sbin/low-app-update-engine.py',app,mode,eid]
   if p['node']!='pc6':args=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','root@'+NODES[p['node']],shlex.join(args)]
   result=sp.run(args,text=True,capture_output=True,timeout=900)
