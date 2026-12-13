@@ -170,7 +170,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const rows=['PC6','PC7','PC8','PC9'].map(n=>$('Valider '+n).first().json); if(rows.some(r=>r.ok!==true||r.published!==true||Number(r.checked_ct)!==Number(r.expected_ct)))throw new Error('Ufullstendig nodedekning'); return [{json:{ok:true,published:true,published_execution_id:$execution.id,checked_ct:rows.reduce((s,r)=>s+Number(r.checked_ct),0),expected_ct:rows.reduce((s,r)=>s+Number(r.expected_ct),0),docker_count:rows.reduce((s,r)=>s+Number(r.docker_count),0),nodes:rows}}];"
+        "jsCode": "const rows=['PC6','PC7','PC8','PC9'].map(n=>$('Valider '+n).first().json); if(rows.some(r=>r.ok!==true||r.published!==true||Number(r.checked_ct)!==Number(r.expected_ct)))throw new Error('Ufullstendig nodedekning'); return [{json:{ok:true,published:true,published_execution_id:$execution.id,checked_ct:rows.reduce((s,r)=>s+Number(r.checked_ct),0),expected_ct:rows.reduce((s,r)=>s+Number(r.expected_ct),0),apt_fresh_ct:rows.reduce((s,r)=>s+Number(r.apt_fresh_ct||0),0),warnings:rows.flatMap(r=>r.warnings||[]),docker_count:rows.reduce((s,r)=>s+Number(r.docker_count),0),nodes:rows}}];"
       }
     }
   ],
