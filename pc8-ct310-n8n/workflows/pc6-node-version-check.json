@@ -1,0 +1,12 @@
+{
+  "name":"PC6 versjonsvakt",
+  "active":false,
+  "nodes":[
+    {"id":"pc6-webhook","name":"Autentisert webhook","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[0,0],"parameters":{"httpMethod":"POST","path":"pc6-node-version-check","responseMode":"lastNode","authentication":"headerAuth","options":{}},"credentials":{"httpHeaderAuth":{"id":"TcgXN7shgc4X7U8w","name":"Homelab Audit Header"}}},
+    {"id":"pc6-schedule","name":"Daglig 05:45 Europe Oslo","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[0,220],"parameters":{"rule":{"interval":[{"field":"cronExpression","expression":"45 5 * * *"}]}}},
+    {"id":"pc6-ssh","name":"PC6 allowlist sjekk","type":"n8n-nodes-base.ssh","typeVersion":1,"position":[300,100],"parameters":{"authentication":"privateKey","command":"={{ 'node-version-check pc6 ' + $execution.id }}","cwd":"/"},"credentials":{"sshPrivateKey":{"id":"vs4L7BphbF71Q7Or","name":"pc6 ct-ops (tvungen kommando)"}}},
+    {"id":"pc6-validate","name":"Valider publisering","type":"n8n-nodes-base.code","typeVersion":2,"position":[560,100],"parameters":{"jsCode":"let r; try { r=JSON.parse(String($json.stdout||'')); } catch(e) { throw new Error('Ugyldig node-version-check JSON: '+String($json.stdout||$json.stderr)); } if(r.ok!==true || r.published!==true || String(r.published_execution_id)!==String($execution.id)) throw new Error('PC6 versjonsvakt validering feilet: '+JSON.stringify(r)); return [{json:{...r,n8n_execution_id:$execution.id}}];"}}
+  ],
+  "connections":{"Autentisert webhook":{"main":[[{"node":"PC6 allowlist sjekk","type":"main","index":0}]]},"Daglig 05:45 Europe Oslo":{"main":[[{"node":"PC6 allowlist sjekk","type":"main","index":0}]]},"PC6 allowlist sjekk":{"main":[[{"node":"Valider publisering","type":"main","index":0}]]}},
+  "settings":{"timezone":"Europe/Oslo"}
+}
