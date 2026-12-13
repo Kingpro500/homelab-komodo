@@ -1,0 +1,119 @@
+{
+  "name": "Speedtest Tracker autooppdateringspilot",
+  "nodes": [
+    {
+      "id": "speedtest-webhook",
+      "name": "Autentisert Speedtest Tracker-forespørsel",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "speedtest-auto-update-pilot",
+        "responseMode": "onReceived",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "TcgXN7shgc4X7U8w",
+          "name": "Homelab Audit Header"
+        }
+      }
+    },
+    {
+      "id": "validate-mode",
+      "name": "Valider modus",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const mode=$json.body?.mode; if(mode!==\"rehearse\" && mode!==\"apply\") throw new Error(\"mode må være rehearse eller apply\"); return [{json:{mode}}];"
+      }
+    },
+    {
+      "id": "pc6-ssh-dozzle",
+      "name": "PC6 SSH – Speedtest Tracker pilot",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ 'speedtest-update-pilot ' + $json.mode + ' ' + $execution.id }}",
+        "cwd": "/",
+        "timeout": 600
+      },
+      "credentials": {
+        "sshPrivateKey": {
+          "id": "vs4L7BphbF71Q7Or",
+          "name": "pc6 ct-ops (tvungen kommando)"
+        }
+      }
+    },
+    {
+      "id": "validate-result",
+      "name": "Valider pilotresultat",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const stdout=String($json.stdout||\"\").split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean); let r; try { r=JSON.parse(stdout.at(-1)||\"\"); } catch(e) { throw new Error(\"Ugyldig Speedtest Tracker-pilot-JSON: \"+String(stdout.at(-1)||$json.stderr)); } const sshCode=$json.code ?? $json.exitCode ?? 0; if(sshCode!==0 || r.ok!==true || r.published!==true || String(r.execution_id)!==String($execution.id)) throw new Error(\"Speedtest Tracker-pilot validering feilet: \"+JSON.stringify({sshCode,result:r})); return [{json:{...r,n8n_execution_id:$execution.id}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Autentisert Speedtest Tracker-forespørsel": {
+      "main": [
+        [
+          {
+            "node": "Valider modus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider modus": {
+      "main": [
+        [
+          {
+            "node": "PC6 SSH – Speedtest Tracker pilot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PC6 SSH – Speedtest Tracker pilot": {
+      "main": [
+        [
+          {
+            "node": "Valider pilotresultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "Europe/Oslo"
+  },
+  "versionId": "speedtest-update-pilot-source-v1",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
