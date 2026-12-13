@@ -43,7 +43,8 @@ release_url=$(curl -fsSLI --max-time 30 https://github.com/pi-hole/docker-pi-hol
 release_tag=${release_url##*/}
 [[ -n "$release_tag" && "$release_tag" != "$release_url" ]] || { json_error 'fant ikke utgiverrelease-redirect'; exit 0; }
 
-export EXECUTION_ID IMAGE LIST_AGE_DAYS RELEASE_TAG UPGRADE_SUMMARY="$upgrade"
+export EXECUTION_ID IMAGE LIST_AGE_DAYS RELEASE_TAG
+export UPGRADE_SUMMARY="$upgrade"
 record=$(python3 - <<'PY'
 import json, os
 print(json.dumps({
