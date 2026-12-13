@@ -52,6 +52,7 @@ def sql_health(paths):
 
 def version(p,v):
  label=v['Config'].get('Labels',{}).get('org.opencontainers.image.version')
+ if p['id']=='diun':return run(p['health_command'],15).strip()
  if p['id']=='grafana':return json.load(urllib.request.urlopen(p['url'],timeout=8))['version']
  if p['id']=='flaresolverr':return json.load(urllib.request.urlopen(p['url'],timeout=8))['version']
  if label and label not in ['latest','']:return label
@@ -63,7 +64,9 @@ def version(p,v):
 def health(p):
  v=inspect(p['name']);assert v['State']['Running'],'target stopped'
  if v['State'].get('Health',{}).get('Status')=='unhealthy':raise RuntimeError('Docker health is unhealthy')
- if p.get('url'):
+ if p.get('health_command'):
+  text=run(p['health_command'],15).strip();assert p['health_contains'] in text,'CLI health identity mismatch';h={'cli_version':text}
+ elif p.get('url'):
   with urllib.request.urlopen(p['url'],timeout=8) as response:
    body=response.read();assert response.status==200 and len(body)>0,'HTTP health failed'
    if p.get('contains'):assert p['contains'].encode().lower() in body.lower(),'application identity failed'
@@ -72,8 +75,8 @@ def health(p):
  else:
   processes=run(['docker','top',p['name'],'-eo','pid,comm'],10)
   assert 'perl' in processes.lower() or 'smokeping' in processes.lower(),'Smokeping process missing'
-  result=run(['docker','exec',p['name'],'sh','-c','test -d /data && test -f /config/Targets && /usr/bin/perl -MSmokeping -e "print $Smokeping::VERSION"'],15).strip()
-  assert re.fullmatch(r'[0-9.]+',result),'Smokeping module health failed'
+  result=run(['docker','exec',p['name'],'sh','-c','test -d /data && test -f /config/Targets && smokeping --version'],15).strip()
+  assert re.search(r'[0-9]+\.[0-9]+',result),'Smokeping module health failed'
   h={'smokeping_process':True,'module_version':result}
  if p['id'].startswith('smokeping-'):
   run(['docker','exec',p['name'],'sh','-c','f=$(find /data -type f -name "*.rrd" -print -quit); test -n "$f" && rrdtool info "$f" >/dev/null'],15)
@@ -101,7 +104,30 @@ def check_policy(p,before,svc,config):
  assert mounts_key(before)==sorted(tuple(x) for x in p['mounts']),'mount inventory changed'
  assert svc['image'].removeprefix('docker.io/')==p['image'].removeprefix('docker.io/') and not svc.get('build'),'compose image changed'
  env=dict(e.split('=',1) for e in before['Config'].get('Env',[]) if '=' in e)
- assert all(env.get(k)==str(v) for k,v in (svc.get('environment') or {}).items() if v is not None),'running environment differs from source'
+ image_config=json.loads(run(['docker','image','inspect',before['Image']]))[0]['Config']
+ expected=dict(e.split('=',1) for e in image_config.get('Env',[]) if '=' in e)
+ for k,v in (svc.get('environment') or {}).items():
+  if v is None:expected.pop(k,None)
+  else:expected[k]=str(v)
+ assert env==expected,'complete running environment differs from image and compose source'
+ for source_key,config_key in [('user','User'),('working_dir','WorkingDir')]:
+  intended=svc[source_key] if source_key in svc else image_config.get(config_key)
+  assert str(intended or '')==str(before['Config'].get(config_key) or ''),'running identity or working directory differs from source'
+ for source_key,host_key in [('privileged','Privileged'),('read_only','ReadonlyRootfs')]:
+  assert bool(svc.get(source_key,False))==bool(before['HostConfig'].get(host_key,False)),'compose would change privileged or filesystem access'
+ actual_ports=sorted((k,b.get('HostIp',''),str(b['HostPort'])) for k,bs in (before['HostConfig'].get('PortBindings') or {}).items() for b in bs)
+ source_ports=sorted((str(b['target'])+'/'+b.get('protocol','tcp'),b.get('host_ip',''),str(b['published'])) for b in svc.get('ports',[]))
+ assert source_ports==actual_ports,'compose would change published ports'
+ actual_mounts={m['Destination']:m for m in before['Mounts']}
+ for m in svc.get('volumes',[]):
+  a=actual_mounts.get(m['target']);assert a is not None,'compose adds a data mount'
+  assert bool(a['RW'])!=bool(m.get('read_only',False)) and a['Type']==m['type'],'compose changes mount access'
+  if m['type']=='bind':assert m['source']==a['Source'],'compose changes bind source'
+  elif m.get('source'):
+   definition=config.get('volumes',{}).get(m['source'],{}) or {};volume_name=definition.get('name',p['project']+'_'+m['source'])
+   assert volume_name==a.get('Name'),'compose changes named volume'
+ image_volumes=set((image_config.get('Volumes') or {}).keys());defined={m['target'] for m in svc.get('volumes',[])}
+ assert set(actual_mounts)-defined<=image_volumes,'compose omits an existing application mount' 
  assert not svc.get('network_mode'),'custom network namespace requires separate plan'
  for name,x in config['services'].items():
   if name!=p['service']:
@@ -210,12 +236,21 @@ def guest(app,mode,eid):
     if candidate_started:
      run(['docker','stop','--time','30',p['name']],45,backup/'stop-rollback.log')
      assert len(snapshots)==len(p['rw']),'missing verified data backup'
+     prepared=[];journal=[]
      for i,(src,archive,t) in enumerate(snapshots):
       staging=backup/('restore-'+str(i));staging.mkdir(mode=0o700)
       run(['tar','--acls','--xattrs','--numeric-owner','-xpf',str(archive),'-C',str(staging)],180,backup/('restore-'+str(i)+'.log'))
       assert tree(staging/src.name)==t,'staged restored data differs'
-      src.rename(backup/('candidate-data-'+str(i)));(staging/src.name).rename(src)
-      assert tree(src)==t,'restored data differs'
+      prepared.append((src,staging/src.name,backup/('candidate-data-'+str(i)),t))
+     try:
+      for src,staged,quarantine,t in prepared:
+       src.rename(quarantine);journal.append((src,staged,quarantine))
+       staged.rename(src);assert tree(src)==t,'restored data differs'
+     except Exception:
+      for src,staged,quarantine in reversed(journal):
+       if src.exists():src.rename(staged)
+       quarantine.rename(src)
+      raise
      r['rollback']['data_restored']=True;r['rollback']['restored_tree_verified']=True
     assert {f:digest_file(f) for f in p['compose']}==source_hash,'compose changed; automatic recreation blocked'
     run(command+['up','-d','--no-deps','--force-recreate','--pull','never',p['service']],90,backup/'rollback.log')

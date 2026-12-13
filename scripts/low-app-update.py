@@ -27,7 +27,12 @@ def one(app,mode,eid):
   assert rb,'verified rehearsal proof missing'
   good=[r for r in h if r.get('ok') and r.get('mode')=='apply' and r.get('published') and int(r['execution_id'])>int(rb[-1]['execution_id'])]
   assert good,'verified apply after rehearsal missing'
-  enrolled[app]={'rehearsal':rb[-1]['execution_id'],'apply':good[-1]['execution_id'],'enabled_execution':eid};save('enrolled.json',enrolled);publish(eid)
+  previous=dict(enrolled)
+  enrolled[app]={'rehearsal':rb[-1]['execution_id'],'apply':good[-1]['execution_id'],'enabled_execution':eid,'rehearsal_proof':rb[-1]};save('enrolled.json',enrolled)
+  try:publish(eid)
+  except Exception:
+   save('enrolled.json',previous)
+   raise
   return {'ok':True,'published':True,'profile':app,'execution_id':eid,'status':'DAILY_ENABLED','proof':enrolled[app]}
  if mode=='apply' and app in enrolled:
   pass

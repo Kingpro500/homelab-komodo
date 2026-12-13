@@ -435,5 +435,42 @@
     ],
     "url": "http://127.0.0.1:8080/",
     "contains": "GroveMap"
+  },
+  "diun": {
+    "id": "diun",
+    "ct": 340,
+    "node": "pc6",
+    "name": "diun",
+    "service": "diun",
+    "image": "crazymax/diun:latest",
+    "project": "pc6-ct340-additional-services-v2",
+    "compose": [
+      "/opt/komodo/repos/homelab-komodo/pc6-ct340-additional-services/docker-compose.yml"
+    ],
+    "rw": [
+      "/opt/diun"
+    ],
+    "mounts": [
+      [
+        "/opt/diun",
+        "/data",
+        true,
+        "bind"
+      ],
+      [
+        "/var/run/docker.sock",
+        "/var/run/docker.sock",
+        false,
+        "bind"
+      ]
+    ],
+    "health_command": [
+      "docker",
+      "exec",
+      "diun",
+      "diun",
+      "--version"
+    ],
+    "health_contains": "v4."
   }
 }
