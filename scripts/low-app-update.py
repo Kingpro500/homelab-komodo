@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""PC6 serial coordinator; fixed profiles only, no arbitrary commands accepted."""
+import fcntl,json,os,shlex,subprocess as sp,sys,time,urllib.request
+from pathlib import Path
+PROFILES=json.loads(Path(__file__).with_name('low-app-profiles.json').read_text());NODES={'pc6':'10.0.0.120','pc7':'10.0.0.107','pc8':'10.0.0.102','pc9':'10.0.0.103'}
+STATE=Path('/var/lib/low-app-update');STATE.mkdir(mode=0o700,exist_ok=True)
+def load(n,default):
+ p=STATE/n;return json.loads(p.read_text()) if p.exists() else default
+def save(n,x):
+ p=STATE/n;tmp=p.with_suffix('.tmp');tmp.write_text(json.dumps(x,indent=2));tmp.chmod(0o600);tmp.replace(p)
+def ctops(action,p):
+ data={'action':action,'vmid':p['ct'],'av':'codex','text':'Avgrenset appoppdatering: '+p['id']+'; backup, helse og tilbakeføring'}
+ req=urllib.request.Request('http://10.0.0.119:5678/webhook/ct-ops',data=json.dumps(data).encode(),headers={'Content-Type':'application/json'})
+ r=json.load(urllib.request.urlopen(req,timeout=90));assert r.get('ok') is True,'ct-ops '+action+' failed';return r
+
+def publish(eid):
+ data={'execution_id':eid,'profiles':PROFILES,'history':load('history.json',{}),'enrolled':load('enrolled.json',{})}
+ pub=Path(__file__).with_name('low-app-map-publish.py').read_text()
+ p=sp.run(['flock','-w','90','/run/lock/node-version-publish.lock','pct','exec','120','--','python3','-c',pub],input=json.dumps(data),text=True,capture_output=True,timeout=150)
+ assert p.returncode==0 and p.stdout.strip().endswith('published'),'map publication failed'
+ return True
+
+def one(app,mode,eid):
+ p=PROFILES[app];history=load('history.json',{});enrolled=load('enrolled.json',{});mark=False
+ if mode=='enable':
+  h=history.get(app,[]);rb=[r for r in h if r.get('status')=='ROLLBACK_REHEARSAL_PASSED' and r.get('rollback',{}).get('success') and r.get('image_backup_verified') and r.get('data_backup_verified') and r.get('published')]
+  assert rb,'verified rehearsal proof missing'
+  good=[r for r in h if r.get('ok') and r.get('mode')=='apply' and r.get('published') and int(r['execution_id'])>int(rb[-1]['execution_id'])]
+  assert good,'verified apply after rehearsal missing'
+  enrolled[app]={'rehearsal':rb[-1]['execution_id'],'apply':good[-1]['execution_id'],'enabled_execution':eid};save('enrolled.json',enrolled);publish(eid)
+  return {'ok':True,'published':True,'profile':app,'execution_id':eid,'status':'DAILY_ENABLED','proof':enrolled[app]}
+ if mode=='apply' and app in enrolled:
+  pass
+ drift=json.load(urllib.request.urlopen('http://10.0.0.135:9118/drift',timeout=15));assert drift.get('level')!='kritisk','red drift blocks new work'
+ r={'ok':False,'published':False,'profile':app,'execution_id':eid,'mode':mode,'status':'TRANSPORT_FAILED'}
+ try:
+  placement=json.loads(sp.check_output(['pvesh','get','/cluster/resources','--type','vm','--output-format','json'],text=True))
+  target=next(g for g in placement if g.get('type')=='lxc' and g.get('vmid')==p['ct'])
+  assert target['node']==p['node'] and target['status']=='running','guest placement or running state changed'
+  ctops('mark',p);mark=True
+  args=['pct','exec',str(p['ct']),'--','python3','/usr/local/sbin/low-app-update-engine.py',app,mode,eid]
+  if p['node']!='pc6':args=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','root@'+NODES[p['node']],shlex.join(args)]
+  result=sp.run(args,text=True,capture_output=True,timeout=900)
+  r=json.loads(result.stdout.strip().splitlines()[-1]);assert str(r.get('execution_id'))==eid,'guest result identity mismatch'
+  h=history.setdefault(app,[]);h.append(r.copy());history[app]=h[-24:];save('history.json',history)
+  publish(eid);r['published']=True;r['published_execution_id']=eid
+  history[app][-1]=r.copy();save('history.json',history)
+ except Exception as e:r.update(ok=False,published=False,error=str(e) if isinstance(e,AssertionError) else 'Coordinator transport or publication failed')
+ finally:
+  if mark and (r.get('ok') or r.get('rollback',{}).get('success') or not r.get('changed',False) and r.get('status') not in ['ROLLBACK_FAILED','TRANSPORT_FAILED']):
+   try:
+    status=ctops('unmark',p);r['ct_status']={k:status.get(k) for k in ['status','kvalitetssjekk','ok']}
+   except Exception:r.update(ok=False,error='ct-ops unmark failed; work mark retained')
+ save('last-result.json',r);return r
+
+def main():
+ os.umask(0o077);app,mode,eid=sys.argv[1:];assert eid.isdecimal() and (app in PROFILES and mode in ['rehearse','apply','enable'] or app=='all' and mode in ['daily','plan'])
+ lock=open('/run/lock/low-app-update-coordinator.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ if mode=='plan':publish(eid);r={'ok':True,'published':True,'execution_id':eid,'status':'PLAN_PUBLISHED'}
+ elif mode=='daily':
+  approved=load('enrolled.json',{});assert approved,'no app has passed enrollment tests';out=[]
+  for key in PROFILES:
+   if key in approved:
+    try:out.append(one(key,'apply',eid))
+    except Exception:out.append({'profile':key,'ok':False,'published':False,'status':'COORDINATOR_FAILED'})
+  r={'ok':all(x.get('ok') and x.get('published') for x in out),'published':all(x.get('published') for x in out),'execution_id':eid,'status':'DAILY_FINISHED','results':out}
+ else:r=one(app,mode,eid)
+ print(json.dumps(r))
+if __name__=='__main__':
+ try:main()
+ except Exception as e:print(json.dumps({'ok':False,'published':False,'status':'COORDINATOR_PREFLIGHT_FAILED','error':str(e) if isinstance(e,AssertionError) else type(e).__name__}))

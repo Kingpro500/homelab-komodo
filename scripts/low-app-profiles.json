@@ -1,0 +1,383 @@
+{
+  "smokeping-113": {
+    "id": "smokeping-113",
+    "ct": 113,
+    "node": "pc6",
+    "name": "smokeping",
+    "service": "smokeping",
+    "image": "lscr.io/linuxserver/smokeping:latest",
+    "project": "pc9-ct113-ntopng",
+    "compose": [
+      "/etc/komodo/stacks/pc9-ct113-ntopng/pc9-ct113-ntopng/docker-compose.yml"
+    ],
+    "rw": [
+      "/opt/smokeping/config",
+      "/opt/smokeping/data",
+      "/etc/komodo/stacks/pc9-ct113-ntopng/pc9-ct113-ntopng/smokeping/Slaves",
+      "/etc/komodo/stacks/pc9-ct113-ntopng/pc9-ct113-ntopng/smokeping/Targets"
+    ],
+    "mounts": [
+      [
+        "/etc/komodo/stacks/pc9-ct113-ntopng/pc9-ct113-ntopng/smokeping/Slaves",
+        "/config/Slaves",
+        true,
+        "bind"
+      ],
+      [
+        "/etc/komodo/stacks/pc9-ct113-ntopng/pc9-ct113-ntopng/smokeping/Targets",
+        "/config/Targets",
+        true,
+        "bind"
+      ],
+      [
+        "/opt/smokeping/config",
+        "/config",
+        true,
+        "bind"
+      ],
+      [
+        "/opt/smokeping/data",
+        "/data",
+        true,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:3001/smokeping/smokeping.cgi",
+    "contains": "SmokePing"
+  },
+  "multi-scrobbler": {
+    "id": "multi-scrobbler",
+    "ct": 114,
+    "node": "pc9",
+    "name": "multi-scrobbler",
+    "service": "multi-scrobbler",
+    "image": "foxxmd/multi-scrobbler:latest",
+    "project": "scrobbling",
+    "compose": [
+      "/etc/komodo/repos/homelab-komodo/pc9-ct114-scrobbling/docker-compose.yml"
+    ],
+    "rw": [
+      "/opt/scrobbling/multi-scrobbler/config"
+    ],
+    "mounts": [
+      [
+        "/opt/scrobbling/multi-scrobbler/config",
+        "/config",
+        true,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:9078/",
+    "contains": "Multi"
+  },
+  "koito": {
+    "id": "koito",
+    "ct": 114,
+    "node": "pc9",
+    "name": "koito",
+    "service": "koito",
+    "image": "gabehf/koito:latest",
+    "project": "scrobbling",
+    "compose": [
+      "/etc/komodo/repos/homelab-komodo/pc9-ct114-scrobbling/docker-compose.yml"
+    ],
+    "rw": [
+      "/opt/scrobbling/koito"
+    ],
+    "mounts": [
+      [
+        "/opt/scrobbling/koito",
+        "/etc/koito",
+        true,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:4110/",
+    "contains": "Koito"
+  },
+  "myspeed": {
+    "id": "myspeed",
+    "ct": 120,
+    "node": "pc6",
+    "name": "myspeed",
+    "service": "myspeed",
+    "image": "germannewsmaker/myspeed:latest",
+    "project": "pc6-ct120-network-tests",
+    "compose": [
+      "/opt/komodo/stacks/pc6-ct120-network-tests/pc6-ct104-network-tests/docker-compose.yml"
+    ],
+    "rw": [
+      "/opt/myspeed"
+    ],
+    "mounts": [
+      [
+        "/opt/myspeed",
+        "/myspeed/data",
+        true,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:5216/",
+    "contains": "MySpeed"
+  },
+  "smokeping-132": {
+    "id": "smokeping-132",
+    "ct": 132,
+    "node": "pc7",
+    "name": "smokeping-slave",
+    "service": "smokeping",
+    "image": "lscr.io/linuxserver/smokeping:latest",
+    "project": "pc7-ct132-smokeping",
+    "compose": [
+      "/etc/komodo/stacks/pc7-ct132-smokeping/pc7-ct132-smokeping/docker-compose.yml"
+    ],
+    "rw": [
+      "/var/lib/docker/volumes/06b331d2fe87b90efbe5fb988055d347f850839b16d1a46d135829a9b81a30b6/_data",
+      "/var/lib/docker/volumes/2b96ee48f3d5abbea887279564dc6819c39787fc302dcf8c70c29b966be5a2d0/_data"
+    ],
+    "mounts": [
+      [
+        "/var/lib/docker/volumes/06b331d2fe87b90efbe5fb988055d347f850839b16d1a46d135829a9b81a30b6/_data",
+        "/config",
+        true,
+        "volume"
+      ],
+      [
+        "/var/lib/docker/volumes/2b96ee48f3d5abbea887279564dc6819c39787fc302dcf8c70c29b966be5a2d0/_data",
+        "/data",
+        true,
+        "volume"
+      ]
+    ]
+  },
+  "smokeping-133": {
+    "id": "smokeping-133",
+    "ct": 133,
+    "node": "pc8",
+    "name": "smokeping-slave",
+    "service": "smokeping",
+    "image": "lscr.io/linuxserver/smokeping:latest",
+    "project": "pc8-ct133-smokeping",
+    "compose": [
+      "/etc/komodo/stacks/pc8-ct133-smokeping/pc8-ct133-smokeping/docker-compose.yml"
+    ],
+    "rw": [
+      "/var/lib/docker/volumes/e799968413cec385e642df7ce295f316732140fd9cbe0b339c6a43ab61b080fb/_data",
+      "/var/lib/docker/volumes/8f11651e9c128a7692b745a0a02d8d475b4f86930d72242a1526461e120b484c/_data"
+    ],
+    "mounts": [
+      [
+        "/var/lib/docker/volumes/8f11651e9c128a7692b745a0a02d8d475b4f86930d72242a1526461e120b484c/_data",
+        "/data",
+        true,
+        "volume"
+      ],
+      [
+        "/var/lib/docker/volumes/e799968413cec385e642df7ce295f316732140fd9cbe0b339c6a43ab61b080fb/_data",
+        "/config",
+        true,
+        "volume"
+      ]
+    ]
+  },
+  "smokeping-134": {
+    "id": "smokeping-134",
+    "ct": 134,
+    "node": "pc9",
+    "name": "smokeping-slave",
+    "service": "smokeping",
+    "image": "lscr.io/linuxserver/smokeping:latest",
+    "project": "pc9-ct134-smokeping",
+    "compose": [
+      "/etc/komodo/stacks/pc9-ct134-smokeping/pc9-ct134-smokeping/docker-compose.yml"
+    ],
+    "rw": [
+      "/var/lib/docker/volumes/0f86a12e99424d7d8f750af58035e0a3de19189194f29bfbb7d656326007201c/_data",
+      "/var/lib/docker/volumes/845c5821879d8d9f2696bb3b9e97c5b53f3160e3811587b598804740598be94e/_data"
+    ],
+    "mounts": [
+      [
+        "/var/lib/docker/volumes/0f86a12e99424d7d8f750af58035e0a3de19189194f29bfbb7d656326007201c/_data",
+        "/config",
+        true,
+        "volume"
+      ],
+      [
+        "/var/lib/docker/volumes/845c5821879d8d9f2696bb3b9e97c5b53f3160e3811587b598804740598be94e/_data",
+        "/data",
+        true,
+        "volume"
+      ]
+    ]
+  },
+  "grafana": {
+    "id": "grafana",
+    "ct": 154,
+    "node": "pc6",
+    "name": "grafana",
+    "service": "grafana",
+    "image": "docker.io/grafana/grafana:latest",
+    "project": "dashboards",
+    "compose": [
+      "/etc/komodo/repos/homelab-komodo/pc6-ct154-dashboards/docker-compose.yml"
+    ],
+    "rw": [
+      "/opt/grafana/data"
+    ],
+    "mounts": [
+      [
+        "/etc/komodo/repos/homelab-komodo/pc6-ct154-dashboards/provisioning/dashboards",
+        "/etc/grafana/provisioning/dashboards",
+        false,
+        "bind"
+      ],
+      [
+        "/etc/komodo/repos/homelab-komodo/pc6-ct154-dashboards/provisioning/datasources",
+        "/etc/grafana/provisioning/datasources",
+        false,
+        "bind"
+      ],
+      [
+        "/opt/grafana/data",
+        "/var/lib/grafana",
+        true,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:3000/api/health",
+    "contains": "database"
+  },
+  "flaresolverr": {
+    "id": "flaresolverr",
+    "ct": 210,
+    "node": "pc6",
+    "name": "flaresolverr",
+    "service": "flaresolverr",
+    "image": "ghcr.io/flaresolverr/flaresolverr:latest",
+    "project": "pc6-ct109-media-automation",
+    "compose": [
+      "/opt/komodo/stacks/pc6-ct109-media-automation/pc6-ct109-media-automation/docker-compose.yml"
+    ],
+    "rw": [
+      "/var/lib/docker/volumes/e5e9bf060e98653e38003ed63c4a0a5f3f1fc31c0ac21da94ff2a9be5e58b94b/_data"
+    ],
+    "mounts": [
+      [
+        "/var/lib/docker/volumes/e5e9bf060e98653e38003ed63c4a0a5f3f1fc31c0ac21da94ff2a9be5e58b94b/_data",
+        "/config",
+        true,
+        "volume"
+      ]
+    ],
+    "url": "http://127.0.0.1:8191/",
+    "contains": "FlareSolverr is ready"
+  },
+  "searxng": {
+    "id": "searxng",
+    "ct": 340,
+    "node": "pc6",
+    "name": "searxng",
+    "service": "searxng",
+    "image": "searxng/searxng:latest",
+    "project": "pc6-ct340-additional-services-v2",
+    "compose": [
+      "/opt/komodo/repos/homelab-komodo/pc6-ct340-additional-services/docker-compose.yml"
+    ],
+    "rw": [
+      "/opt/searxng",
+      "/opt/searxng-data"
+    ],
+    "mounts": [
+      [
+        "/opt/searxng",
+        "/etc/searxng",
+        true,
+        "bind"
+      ],
+      [
+        "/opt/searxng-data",
+        "/var/cache/searxng",
+        true,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:8082/healthz",
+    "contains": "OK"
+  },
+  "beszel": {
+    "id": "beszel",
+    "ct": 340,
+    "node": "pc6",
+    "name": "beszel",
+    "service": "beszel",
+    "image": "henrygd/beszel:latest",
+    "project": "pc6-ct340-additional-services-v2",
+    "compose": [
+      "/opt/komodo/repos/homelab-komodo/pc6-ct340-additional-services/docker-compose.yml"
+    ],
+    "rw": [
+      "/opt/beszel/data"
+    ],
+    "mounts": [
+      [
+        "/opt/beszel/data",
+        "/beszel_data",
+        true,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:8090/api/health",
+    "contains": "healthy"
+  },
+  "it-tools": {
+    "id": "it-tools",
+    "ct": 340,
+    "node": "pc6",
+    "name": "it-tools",
+    "service": "it-tools",
+    "image": "corentinth/it-tools:latest",
+    "project": "pc6-ct340-additional-services-v2",
+    "compose": [
+      "/opt/komodo/repos/homelab-komodo/pc6-ct340-additional-services/docker-compose.yml"
+    ],
+    "rw": [],
+    "mounts": [],
+    "url": "http://127.0.0.1:8099/",
+    "contains": "IT"
+  },
+  "grovemap": {
+    "id": "grovemap",
+    "ct": 340,
+    "node": "pc6",
+    "name": "grovemap",
+    "service": "grovemap",
+    "image": "ghcr.io/robsmallridge/grovemap:latest",
+    "project": "pc6-ct340-grovemap",
+    "compose": [
+      "/opt/komodo/stacks/pc6-ct340-grovemap/pc6-ct340-grovemap/docker-compose.yml"
+    ],
+    "rw": [],
+    "mounts": [
+      [
+        "/backups",
+        "/data/backups",
+        false,
+        "bind"
+      ],
+      [
+        "/media",
+        "/data/media",
+        false,
+        "bind"
+      ],
+      [
+        "/photos",
+        "/data/photos",
+        false,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:8080/",
+    "contains": "GroveMap"
+  }
+}

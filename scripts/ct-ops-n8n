@@ -8,7 +8,7 @@ V = r"\d{3,6}"
 ALLOWED = [r"audit", r"nightly", r"verify " + V, r"migrate %s pc\d+-ct%s-[a-z0-9-]{1,40}" % (V, V), r"map-check (?:all|%s(?: %s){0,99})" % (V, V), r"map-fix %s(?: %s){0,99}" % (V, V),
            r"mark %s [a-z0-9-]{2,20} [A-Za-z0-9æøåÆØÅ«» .,:/()→-]{3,140}" % V, r"unmark " + V,
            r"plan-rename %s [a-z0-9][a-z0-9-]{0,39}(?: --start-stop)?(?: --running-stacks)?" % V, r"apply p\d{3,6}-[0-9a-f]{10}", r"ct101-pilot \d+", r"node-version-check (?:pc6|pc7|pc8|pc9) \d+",
-           r"dozzle-update-pilot (?:rehearse|apply) \d+", r"speedtest-update-pilot (?:rehearse|apply) \d+", r"low-app-update [a-z0-9-]{2,24} (?:rehearse|apply) \d+"]
+           r"dozzle-update-pilot (?:rehearse|apply) \d+", r"speedtest-update-pilot (?:rehearse|apply) \d+", r"low-app-update all (?:daily|plan) \d+", r"low-app-update (?:it-tools|grovemap|searxng|beszel|myspeed|flaresolverr|koito|multi-scrobbler|grafana|smokeping-113|smokeping-132|smokeping-133|smokeping-134) (?:rehearse|apply|enable) \d+"]
 raw = os.environ.get("SSH_ORIGINAL_COMMAND", "")
 cmd = re.sub(r"^\s*cd\s+\S+\s*(?:;|&&)\s*", "", raw).strip()
 try:
@@ -34,20 +34,15 @@ try:
     elif parts[0] == "node-version-check":
         r = subprocess.run(["/usr/local/sbin/node-version-collector.py", parts[1], parts[2]], capture_output=True, text=True, timeout=1500)
         out = r.stdout.strip() or json.dumps({"ok": False, "published": False, "published_execution_id": parts[2], "errors": [r.stderr[-1000:]]}, ensure_ascii=False)
+    elif parts[0] == "low-app-update":
+        r = subprocess.run(["python3", "/usr/local/sbin/low-app-update.py", parts[1], parts[2], parts[3]], capture_output=True, text=True, timeout=3600)
+        out = r.stdout.strip() or json.dumps({"ok":False,"published":False,"execution_id":parts[3],"error":"Low-app coordinator returned no result"})
     elif parts[0] == "speedtest-update-pilot":
         r = subprocess.run(["python3", "/usr/local/sbin/speedtest-update-pilot.py", parts[1], parts[2]], capture_output=True, text=True, timeout=600)
         out = r.stdout.strip() or json.dumps({"ok": False, "published": False, "execution_id": parts[2], "error": "Speedtest helper did not return a result"})
     elif parts[0] == "dozzle-update-pilot":
         r = subprocess.run(["python3", "/usr/local/sbin/dozzle-update-pilot.py", parts[1], parts[2]], capture_output=True, text=True, timeout=450)
         out = r.stdout.strip() or json.dumps({"ok": False, "published": False, "execution_id": parts[2], "error": r.stderr[-1000:]}, ensure_ascii=False)
-    elif parts[0] == "low-app-update":
-        # Fixed profile dispatch; engine is installed in each approved target CT.
-        profiles = {"it-tools":340,"grovemap":340,"searxng":340,"beszel":340,"myspeed":120,"flaresolverr":210,"koito":114,"multi-scrobbler":114,"grafana":154,"smokeping-113":113,"smokeping-132":132,"smokeping-133":133,"smokeping-134":134}
-        ct = profiles.get(parts[1])
-        if ct is None: out = json.dumps({"ok":False,"published":False,"status":"AVVIST","error":"profil ikke allowlistet"})
-        else:
-            r = subprocess.run(["pct","exec",str(ct),"--","python3","/usr/local/sbin/low-app-update-engine.py",parts[1],parts[2],parts[3]],capture_output=True,text=True,timeout=1800)
-            out = r.stdout.strip() or json.dumps({"ok":False,"published":False,"execution_id":parts[3],"error":r.stderr[-1000:]},ensure_ascii=False)
     else:
         r = subprocess.run(["/usr/local/sbin/ct-ops", *parts], capture_output=True, text=True, timeout=1500)
         out = r.stdout.strip() or json.dumps({"ok": False, "status": "FEILET", "error": "ct-ops ga ingen utdata: " + r.stderr.strip()[-300:]}, ensure_ascii=False)
