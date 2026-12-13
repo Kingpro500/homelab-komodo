@@ -71,6 +71,39 @@
       "parameters": {
         "jsCode": "const stdout=String($json.stdout||\"\").split(String.fromCharCode(10)).map(s=>s.trim()).filter(Boolean); let r; try { r=JSON.parse(stdout.at(-1)||\"\"); } catch(e) { throw new Error(\"Ugyldig Speedtest Tracker-pilot-JSON: \"+String(stdout.at(-1)||$json.stderr)); } const sshCode=$json.code ?? $json.exitCode ?? 0; if(sshCode!==0 || r.ok!==true || r.published!==true || String(r.execution_id)!==String($execution.id)) throw new Error(\"Speedtest Tracker-pilot validering feilet: \"+JSON.stringify({sshCode,result:r})); return [{json:{...r,n8n_execution_id:$execution.id}}];"
       }
+    },
+    {
+      "id": "speedtest-daily",
+      "name": "Daglig Speedtest 06:35",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "35 6 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "speedtest-scheduled-apply",
+      "name": "Fast apply fra Speedtest-tidsplan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        220
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{body:{mode:'apply'}}}];"
+      }
     }
   ],
   "connections": {
@@ -101,6 +134,28 @@
         [
           {
             "node": "Valider pilotresultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daglig Speedtest 06:35": {
+      "main": [
+        [
+          {
+            "node": "Fast apply fra Speedtest-tidsplan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fast apply fra Speedtest-tidsplan": {
+      "main": [
+        [
+          {
+            "node": "Valider Speedtest-modus",
             "type": "main",
             "index": 0
           }
