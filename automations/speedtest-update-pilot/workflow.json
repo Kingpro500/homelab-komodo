@@ -26,7 +26,7 @@
     },
     {
       "id": "validate-mode",
-      "name": "Valider modus",
+      "name": "Valider Speedtest-modus",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -38,7 +38,7 @@
       }
     },
     {
-      "id": "pc6-ssh-dozzle",
+      "id": "pc6-ssh-speedtest",
       "name": "PC6 SSH – Speedtest Tracker pilot",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
@@ -69,7 +69,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const stdout=String($json.stdout||\"\").split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean); let r; try { r=JSON.parse(stdout.at(-1)||\"\"); } catch(e) { throw new Error(\"Ugyldig Speedtest Tracker-pilot-JSON: \"+String(stdout.at(-1)||$json.stderr)); } const sshCode=$json.code ?? $json.exitCode ?? 0; if(sshCode!==0 || r.ok!==true || r.published!==true || String(r.execution_id)!==String($execution.id)) throw new Error(\"Speedtest Tracker-pilot validering feilet: \"+JSON.stringify({sshCode,result:r})); return [{json:{...r,n8n_execution_id:$execution.id}}];"
+        "jsCode": "const stdout=String($json.stdout||\"\").split(String.fromCharCode(10)).map(s=>s.trim()).filter(Boolean); let r; try { r=JSON.parse(stdout.at(-1)||\"\"); } catch(e) { throw new Error(\"Ugyldig Speedtest Tracker-pilot-JSON: \"+String(stdout.at(-1)||$json.stderr)); } const sshCode=$json.code ?? $json.exitCode ?? 0; if(sshCode!==0 || r.ok!==true || r.published!==true || String(r.execution_id)!==String($execution.id)) throw new Error(\"Speedtest Tracker-pilot validering feilet: \"+JSON.stringify({sshCode,result:r})); return [{json:{...r,n8n_execution_id:$execution.id}}];"
       }
     }
   ],
@@ -78,14 +78,14 @@
       "main": [
         [
           {
-            "node": "Valider modus",
+            "node": "Valider Speedtest-modus",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Valider modus": {
+    "Valider Speedtest-modus": {
       "main": [
         [
           {
