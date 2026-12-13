@@ -79,6 +79,11 @@ def guest(mode,eid,expected):
             command(['docker','image','save','-o',str(tmp),old_image],90,backup/'image-save.log');tmp.chmod(0o600);tmp.replace(image_backup)
         assert image_backup.stat().st_size>1000000,'image backup is empty'
         command(['tar','-tf',str(image_backup)],30,backup/'image-backup-content.log')
+        import tarfile
+        with tarfile.open(image_backup) as archive:
+            manifest=json.load(archive.extractfile('manifest.json'))
+            config_bytes=archive.extractfile(manifest[0]['Config']).read()
+            assert 'sha256:'+hashlib.sha256(config_bytes).hexdigest()==old_image,'backup image identity mismatch'
         r['image_backup']=str(image_backup);r['backup_verified']=True
         stage='pull';command(compose+['pull',NAME],120,backup/'pull.log')
         candidate=json.loads(command(['docker','image','inspect',IMAGE]))[0]['Id'];r['candidate_image']=candidate
@@ -150,7 +155,11 @@ def update(m):
  c[3]='<a class="'+('v-current' if current else 'v-new')+'" href="https://github.com/amir20/dozzle/releases/tag/'+esc(latest)+'">'+esc(latest)+'</a>'
  c[4]='Siste kontrollerte utgave' if current else 'Utdatert'
  c[6]=re.sub(r'<p>Dozzle oppdateringspilot.*?</p>','',c[6],flags=re.S)+'<p>Dozzle oppdateringspilot: n8n '+esc(eid)+', direkte appversjonskommando og helsesjekk. Risiko vurderes separat.</p>'
+ if r.get('status')=='UPDATED':
+  c[5]=re.sub(r'<span class="risk-[^"]*">.*?</span>','<span class="risk-unknown">Uavklart etter oppdatering</span>',c[5],count=1,flags=re.S)
+  c[5]=re.sub(r'<p>Dozzle sikkerhetsstatus.*?</p>','',c[5],flags=re.S)+'<p>Dozzle sikkerhetsstatus: tidligere pakkevarsler og risikovurdering må kontrolleres mot ny appversjon. Ingen risiko er automatisk friskmeldt.</p>'
  prefix=re.sub(r'data-status="[^"]*"','data-status="'+('current' if current else 'outdated')+'"',row[:row.index('<td>')])
+ if r.get('status')=='UPDATED':prefix=re.sub(r'data-risk="[^"]*"','data-risk="unknown"',prefix)
  return prefix+''.join('<td>'+x+'</td>' for x in c)+'</tr>'
 s=re.sub(r'<tr\b[^>]*>.*?</tr>',update,s,flags=re.S)
 main=re.search(r'<table id="versions">.*?</table>',s,re.S)
@@ -159,6 +168,7 @@ if main:
  for cls,status,label in [('v-new','outdated','aktive med nyere utgave'),('v-current','current','aktive på siste kontrollerte')]:
   count=sum('data-status="'+status+'"' in row for row in active)
   s=re.sub(r'(<b class="'+cls+r'">)\d+(</b>'+label+')',lambda m:m[1]+str(count)+m[2],s)
+s=s.replace('Ingen apper er oppdatert, startet på nytt eller installert.','Versjonskontrollen installerer ingen oppdateringer. En separat Dozzle-pilot utfører avgrenset oppdatering med backup, helsesjekk og automatisk tilbakeføring; resultat vises øverst.')
 p.write_text(s)
 subprocess.run(['/usr/local/sbin/nettkart-publish','Dozzle oppdateringspilot '+r['status']+' n8n '+eid,'--av','hermes'],check=True,stdout=sys.stderr)
 with urllib.request.urlopen('http://10.0.0.124:3020/appversjoner.html',timeout=10) as response:live=response.read().decode()
@@ -173,11 +183,13 @@ def main():
         assert mode in ['rehearse','apply'] and eid.isdecimal() and re.fullmatch(r'v\d+\.\d+\.\d+',expected)
         r=guest(mode,eid,expected);print(json.dumps(r));return
     mode,eid=sys.argv[1:];assert mode in ['rehearse','apply'] and eid.isdecimal()
+    operation_lock=open('/run/lock/dozzle-update-orchestrator.lock','w');fcntl.flock(operation_lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     with urllib.request.urlopen('https://github.com/amir20/dozzle/releases/latest',timeout=15) as response:expected=response.url.rsplit('/',1)[1]
     assert re.fullmatch(r'v\d+\.\d+\.\d+',expected),'latest official version unavailable'
     p=sp.run(['pct','exec',CT,'--','python3','/usr/local/sbin/dozzle-update-pilot.py','--guest',mode,eid,expected],text=True,capture_output=True,timeout=360)
     try:r=json.loads(p.stdout.strip().splitlines()[-1])
     except Exception:r={'ok':False,'execution_id':eid,'mode':mode,'status':'HELPER_FAILED','expected_version':expected,'error':'guest helper did not return valid JSON'}
+    r.setdefault('execution_id',eid);r.setdefault('mode',mode);r.setdefault('expected_version',expected)
     state=Path('/var/lib/dozzle-update-pilot');state.mkdir(mode=0o700,exist_ok=True)
     history_file=state/'history.json';history=json.loads(history_file.read_text()) if history_file.exists() else []
     history.append(r.copy());history=history[-8:];history_file.write_text(json.dumps(history,indent=2));history_file.chmod(0o600)

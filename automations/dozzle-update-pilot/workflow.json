@@ -6,7 +6,10 @@
       "name": "Autentisert Dozzle-forespørsel",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [0, 0],
+      "position": [
+        0,
+        0
+      ],
       "parameters": {
         "httpMethod": "POST",
         "path": "dozzle-auto-update-pilot",
@@ -26,7 +29,10 @@
       "name": "Valider modus",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [260, 0],
+      "position": [
+        260,
+        0
+      ],
       "parameters": {
         "jsCode": "const mode=$json.body?.mode; if(mode!==\"rehearse\" && mode!==\"apply\") throw new Error(\"mode må være rehearse eller apply\"); return [{json:{mode}}];"
       }
@@ -36,7 +42,10 @@
       "name": "PC6 SSH – Dozzle pilot",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
-      "position": [520, 0],
+      "position": [
+        520,
+        0
+      ],
       "parameters": {
         "authentication": "privateKey",
         "command": "={{ 'dozzle-update-pilot ' + $json.mode + ' ' + $execution.id }}",
@@ -55,19 +64,56 @@
       "name": "Valider pilotresultat",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [800, 0],
+      "position": [
+        800,
+        0
+      ],
       "parameters": {
         "jsCode": "const stdout=String($json.stdout||\"\").split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean); let r; try { r=JSON.parse(stdout.at(-1)||\"\"); } catch(e) { throw new Error(\"Ugyldig Dozzle-pilot-JSON: \"+String(stdout.at(-1)||$json.stderr)); } const sshCode=$json.code ?? $json.exitCode ?? 0; if(sshCode!==0 || r.ok!==true || r.published!==true || String(r.execution_id)!==String($execution.id)) throw new Error(\"Dozzle-pilot validering feilet: \"+JSON.stringify({sshCode,result:r})); return [{json:{...r,n8n_execution_id:$execution.id}}];"
       }
     }
   ],
   "connections": {
-    "Autentisert Dozzle-forespørsel": {"main": [[{"node": "Valider modus", "type": "main", "index": 0}]]},
-    "Valider modus": {"main": [[{"node": "PC6 SSH – Dozzle pilot", "type": "main", "index": 0}]]},
-    "PC6 SSH – Dozzle pilot": {"main": [[{"node": "Valider pilotresultat", "type": "main", "index": 0}]]}
+    "Autentisert Dozzle-forespørsel": {
+      "main": [
+        [
+          {
+            "node": "Valider modus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider modus": {
+      "main": [
+        [
+          {
+            "node": "PC6 SSH – Dozzle pilot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PC6 SSH – Dozzle pilot": {
+      "main": [
+        [
+          {
+            "node": "Valider pilotresultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
   "active": false,
-  "settings": {},
+  "settings": {
+    "timezone": "Europe/Oslo"
+  },
   "versionId": "dozzle-update-pilot-source-v1",
-  "meta": {"templateCredsSetupCompleted": true}
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
 }
