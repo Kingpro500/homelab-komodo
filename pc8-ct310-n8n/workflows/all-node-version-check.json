@@ -1,0 +1,281 @@
+{
+  "name": "Alle noder – versjonssjekk på forespørsel",
+  "nodes": [
+    {
+      "id": "all-webhook",
+      "name": "Samlet autentisert forespørsel",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "all-node-version-check",
+        "responseMode": "onReceived",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "TcgXN7shgc4X7U8w",
+          "name": "Homelab Audit Header"
+        }
+      }
+    },
+    {
+      "id": "pc6-ssh-all",
+      "name": "PC6 SSH",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ 'node-version-check pc6 ' + $execution.id }}",
+        "cwd": "/"
+      },
+      "credentials": {
+        "sshPrivateKey": {
+          "id": "vs4L7BphbF71Q7Or",
+          "name": "pc6 ct-ops (tvungen kommando)"
+        }
+      }
+    },
+    {
+      "id": "pc6-validate-all",
+      "name": "Valider PC6",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const stdout=String($json.stdout||'').split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean); let r; try { r=JSON.parse(stdout.at(-1)||''); } catch(e) { throw new Error('Ugyldig node-version-check JSON: '+String(stdout.at(-1)||$json.stderr)); } const sshCode=$json.code ?? $json.exitCode ?? 0; if(sshCode!==0 || r.ok!==true || r.published!==true || String(r.published_execution_id)!==String($execution.id)) throw new Error('PC6 versjonsvakt validering feilet: '+JSON.stringify({sshCode,result:r})); return [{json:{...r,n8n_execution_id:$execution.id}}];"
+      }
+    },
+    {
+      "id": "pc7-ssh-all",
+      "name": "PC7 SSH",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ 'node-version-check pc7 ' + $execution.id }}",
+        "cwd": "/"
+      },
+      "credentials": {
+        "sshPrivateKey": {
+          "id": "vs4L7BphbF71Q7Or",
+          "name": "pc6 ct-ops (tvungen kommando)"
+        }
+      }
+    },
+    {
+      "id": "pc7-validate-all",
+      "name": "Valider PC7",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1050,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const stdout=String($json.stdout||'').split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean); let r; try { r=JSON.parse(stdout.at(-1)||''); } catch(e) { throw new Error('Ugyldig node-version-check JSON: '+String(stdout.at(-1)||$json.stderr)); } const sshCode=$json.code ?? $json.exitCode ?? 0; if(sshCode!==0 || r.ok!==true || r.published!==true || String(r.published_execution_id)!==String($execution.id)) throw new Error('PC6 versjonsvakt validering feilet: '+JSON.stringify({sshCode,result:r})); return [{json:{...r,n8n_execution_id:$execution.id}}];"
+      }
+    },
+    {
+      "id": "pc8-ssh-all",
+      "name": "PC8 SSH",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        0
+      ],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ 'node-version-check pc8 ' + $execution.id }}",
+        "cwd": "/"
+      },
+      "credentials": {
+        "sshPrivateKey": {
+          "id": "vs4L7BphbF71Q7Or",
+          "name": "pc6 ct-ops (tvungen kommando)"
+        }
+      }
+    },
+    {
+      "id": "pc8-validate-all",
+      "name": "Valider PC8",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1550,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const stdout=String($json.stdout||'').split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean); let r; try { r=JSON.parse(stdout.at(-1)||''); } catch(e) { throw new Error('Ugyldig node-version-check JSON: '+String(stdout.at(-1)||$json.stderr)); } const sshCode=$json.code ?? $json.exitCode ?? 0; if(sshCode!==0 || r.ok!==true || r.published!==true || String(r.published_execution_id)!==String($execution.id)) throw new Error('PC6 versjonsvakt validering feilet: '+JSON.stringify({sshCode,result:r})); return [{json:{...r,n8n_execution_id:$execution.id}}];"
+      }
+    },
+    {
+      "id": "pc9-ssh-all",
+      "name": "PC9 SSH",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        0
+      ],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ 'node-version-check pc9 ' + $execution.id }}",
+        "cwd": "/"
+      },
+      "credentials": {
+        "sshPrivateKey": {
+          "id": "vs4L7BphbF71Q7Or",
+          "name": "pc6 ct-ops (tvungen kommando)"
+        }
+      }
+    },
+    {
+      "id": "pc9-validate-all",
+      "name": "Valider PC9",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2050,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const stdout=String($json.stdout||'').split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean); let r; try { r=JSON.parse(stdout.at(-1)||''); } catch(e) { throw new Error('Ugyldig node-version-check JSON: '+String(stdout.at(-1)||$json.stderr)); } const sshCode=$json.code ?? $json.exitCode ?? 0; if(sshCode!==0 || r.ok!==true || r.published!==true || String(r.published_execution_id)!==String($execution.id)) throw new Error('PC6 versjonsvakt validering feilet: '+JSON.stringify({sshCode,result:r})); return [{json:{...r,n8n_execution_id:$execution.id}}];"
+      }
+    },
+    {
+      "id": "all-result",
+      "name": "Samlet resultat",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows=['PC6','PC7','PC8','PC9'].map(n=>$('Valider '+n).first().json); if(rows.some(r=>r.ok!==true||r.published!==true||Number(r.checked_ct)!==Number(r.expected_ct)))throw new Error('Ufullstendig nodedekning'); return [{json:{ok:true,published:true,published_execution_id:$execution.id,checked_ct:rows.reduce((s,r)=>s+Number(r.checked_ct),0),expected_ct:rows.reduce((s,r)=>s+Number(r.expected_ct),0),docker_count:rows.reduce((s,r)=>s+Number(r.docker_count),0),nodes:rows}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Samlet autentisert forespørsel": {
+      "main": [
+        [
+          {
+            "node": "PC6 SSH",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PC6 SSH": {
+      "main": [
+        [
+          {
+            "node": "Valider PC6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider PC6": {
+      "main": [
+        [
+          {
+            "node": "PC7 SSH",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PC7 SSH": {
+      "main": [
+        [
+          {
+            "node": "Valider PC7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider PC7": {
+      "main": [
+        [
+          {
+            "node": "PC8 SSH",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PC8 SSH": {
+      "main": [
+        [
+          {
+            "node": "Valider PC8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider PC8": {
+      "main": [
+        [
+          {
+            "node": "PC9 SSH",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PC9 SSH": {
+      "main": [
+        [
+          {
+            "node": "Valider PC9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider PC9": {
+      "main": [
+        [
+          {
+            "node": "Samlet resultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Oslo"
+  }
+}
