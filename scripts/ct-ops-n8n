@@ -24,6 +24,9 @@ try:
     if parts[0] == "migrate":
         r = subprocess.run(["/usr/local/sbin/ct-periphery-migrate", *parts[1:]], capture_output=True, text=True, timeout=1500)
         out = json.dumps({"ok": r.returncode == 0, "status": "FERDIG" if r.returncode == 0 else "FEILET", "stdout": r.stdout[-6000:], "error": r.stderr[-1000:]}, ensure_ascii=False)
+    elif parts[0] == "ct101-pilot":
+        r = subprocess.run(["/usr/local/sbin/ct101-pilot"], capture_output=True, text=True, timeout=200)
+        out = r.stdout.strip() or json.dumps({"ok": False, "status": "FEILET", "error": r.stderr[-1000:]}, ensure_ascii=False)
     else:
         r = subprocess.run(["/usr/local/sbin/ct-ops", *parts], capture_output=True, text=True, timeout=1500)
         out = r.stdout.strip() or json.dumps({"ok": False, "status": "FEILET", "error": "ct-ops ga ingen utdata: " + r.stderr.strip()[-300:]}, ensure_ascii=False)
