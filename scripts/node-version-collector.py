@@ -25,6 +25,13 @@ def run(args,timeout=60,input=None):
     return p.stdout
 def host(args,timeout=60):
     return run(args if NODE=='pc6' else ['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','root@'+NODES[NODE],shlex.join(args)],timeout)
+
+BINARY_COMMANDS={'postgres': ['postgres', '--version'], 'redis': ['redis-server', '--version'], 'nginx': ['nginx', '-v'], 'prometheus': ['/bin/prometheus', '--version'], 'alertmanager': ['/bin/alertmanager', '--version'], 'blackbox-exporter': ['/bin/blackbox_exporter', '--version'], 'node-exporter': ['/bin/node_exporter', '--version'], 'grafana': ['grafana', 'server', '-v'], 'alloy': ['alloy', '--version'], 'clickhouse-server': ['clickhouse', '--version'], 'kopia': ['kopia', '--version'], 'mysql': ['mysqld', '--version'], 'step-ca': ['step-ca', 'version'], 'ntopng': ['ntopng', '--version'], 'uptime-kuma': ['node', '-p', 'require("/app/package.json").version'], 'myspeed': ['node', '-p', 'require("/myspeed/package.json").version'], 'watchtower': ['/watchtower', '--version'], 'komodo-core': ['core', '--version'], 'komodo-periphery': ['periphery', '--version'], 'n8n': ['n8n', '--version']}
+try:
+    BASELINE=json.loads(run(["pct","exec","120","--","python3","-c","import subprocess,re,html,json\ns=subprocess.check_output(['git','-C','/opt/moved-services/nettkart-repo','show','70dddd4:docs/network-map/appversjoner.html'],text=True)\nout={}\nplain=lambda x:html.unescape(re.sub('<[^>]*>','',x.split('<small>')[0])).strip()\nfor row in re.findall(r'<tr\\b[^>]*>.*?</tr>',s,re.S):\n c=re.findall(r'<td>(.*?)</td>',row,re.S)\n if len(c)!=7 or '<small>Docker</small>' not in c[0]:continue\n place=re.fullmatch(r'(pc[0-9]+) / ([0-9]+)',plain(c[1]));d=re.search(r'sha256:[0-9a-f]{64}',c[6]);v=plain(c[2])\n if place and d and re.search(r'[0-9]+\\.[0-9]+',v) and v not in ['20.04','22.04','24.04']:\n  out[place[1]+'/'+place[2]+'/'+plain(c[0])]={'version':v,'digest':d[0]}\nprint(json.dumps(out))\n"],15))
+except Exception:
+    BASELINE={}
+
 PROBE=r'''
 printf 'NATIVE\n'
 printf 'Docker Engine|'; docker version --format '{{.Server.Version}}' 2>/dev/null || true
@@ -33,7 +40,7 @@ printf '\nKomodo Periphery|'; for f in /usr/local/bin/periphery /usr/bin/periphe
 printf '\nTailscale|'; tailscale version 2>/dev/null | head -1
 printf '\nAPT\n'; if command -v apt-get >/dev/null; then timeout 25 apt-get update -qq >/dev/null 2>&1; printf '\nAPT_REFRESH_EXIT:%s\n' "$?"; apt-get -s upgrade 2>&1; printf '\nAPT_EXIT:%s\n' "$?"; fi
 printf 'AGE\n'; find /var/lib/apt/lists -maxdepth 1 -type f -printf '%T@\n' 2>/dev/null | sort -nr | head -1
-printf 'DOCKER\n'; if command -v docker >/dev/null; then ids=$(docker ps -q); if [ -n "$ids" ]; then docker inspect --format '{{json .Name}} {{json .Config.Image}} {{json .Image}} {{json (index .Config.Labels "org.opencontainers.image.version")}} {{json (index .Config.Labels "org.label-schema.version")}}' $ids; fi; fi
+printf 'DOCKER\n'; if command -v docker >/dev/null; then ids=$(docker ps -q); if [ -n "$ids" ]; then docker inspect --format '{{json .Name}} {{json .Config.Image}} {{json .Image}} {{json (index .Config.Labels "org.opencontainers.image.version")}} {{json (index .Config.Labels "org.label-schema.version")}}' $ids; printf '\nIMAGEDIGESTS\n'; image_ids=$(docker inspect --format '{{.Image}}' $ids | sort -u); docker image inspect --format '{{json .Id}} {{json .RepoDigests}}' $image_ids; fi; fi
 '''
 def guest(g):
     ct=str(g['vmid']); result={'ct':ct,'name':g.get('name',''),'apps':[],'errors':[]}
@@ -55,6 +62,11 @@ def guest(g):
                 m=re.search(r'v?\d+\.\d+(?:\.[\w.+~-]+)?',value)
                 if m: result['apps'].append({'name':name,'version':m[0],'kind':'Systemtjeneste','image':'','project':{'Docker Engine':'moby/moby','Docker Compose':'docker/compose','Komodo Periphery':'moghtech/komodo','Tailscale':'tailscale/tailscale'}[name]})
         dec=json.JSONDecoder()
+        docker,_,image_lines=docker.partition('\nIMAGEDIGESTS\n')
+        image_digests={}
+        for line in image_lines.splitlines():
+            if not line.strip():continue
+            key,end=dec.raw_decode(line.lstrip()); image_digests[key]=json.loads(line.lstrip()[end:]) or []
         for line in docker.splitlines():
             vals=[]
             while line.strip():
@@ -64,7 +76,24 @@ def guest(g):
             repo=image.split('@')[0]; tag=repo.rsplit(':',1)[1] if ':' in repo.split('/')[-1] else ''
             if tag: repo=repo.rsplit(':',1)[0]
             version=label or schema or (tag if re.fullmatch(r'v?\d+\.\d+(?:\.[\w.+~-]+)?',tag) else 'Uavklart')
-            result['apps'].append({'name':name.lstrip('/'),'version':version,'kind':'Docker','image':image,'digest':digest,'project':PROJECTS.get(repo)})
+            name=name.lstrip('/')
+            evidence='Image-metadata eller eksplisitt tag'
+            if version in ['20.04','22.04','24.04'] or not re.search(r'\d+\.\d+',str(version)):version='Uavklart'
+            project=PROJECTS.get(repo)
+            if repo in ['node','python','alpine']:
+                version='Appversjon uavklart (runtime/baseimage)';project=None
+            else:
+                cmd=BINARY_COMMANDS.get(repo.rsplit('/',1)[-1])
+                if cmd:
+                    try:
+                        actual=host(['pct','exec',ct,'--','sh','-c',shlex.join(['docker','exec',name,*cmd])+' 2>&1'],10)
+                        match=re.search(r'(?<!\w)v?\d+\.\d+(?:\.[\w+~.-]+)?',actual)
+                        if match:version=match[0];evidence='Direkte appversjonskommando'
+                    except Exception:pass
+                old=BASELINE.get(NODE+'/'+ct+'/'+name)
+                if version=='Uavklart' and old and old['digest']==digest:
+                    version=old['version'];evidence='Tidligere direkte kontroll; uendret kryptografisk image-digest'
+            result['apps'].append({'name':name,'version':version,'kind':'Docker','image':image,'digest':digest,'repo_digests':image_digests.get(digest,[]),'project':project,'version_evidence':evidence})
     except Exception as e: result['errors'].append(str(e)[:250])
     return result
 def release(project):
@@ -81,29 +110,31 @@ def get(url,headers={}):
 def inspect(image):
  try:
   ref=image.split('@')[0];tag=ref.rsplit(':',1)[-1] if ':' in ref.split('/')[-1] else 'latest';repo=ref.rsplit(':',1)[0] if ':' in ref.split('/')[-1] else ref
-  if repo.startswith('ghcr.io/'):host='ghcr.io';repo=repo[8:];auth='https://ghcr.io/token?service=ghcr.io&scope=repository:'+repo+':pull'
-  elif repo.startswith('lscr.io/'):host='lscr.io';repo=repo[8:];auth='https://lscr.io/token?service=lscr.io&scope=repository:'+repo+':pull'
-  elif repo.startswith('docker.gitea.com/'):return dict(image=image,error='Eget registry; separat offisiell utgivelsessjekk')
-  else:
-   host='registry-1.docker.io';repo=repo.removeprefix('docker.io/');repo=('library/'+repo) if '/' not in repo else repo
-   auth='https://auth.docker.io/token?service=registry.docker.io&scope=repository:'+repo+':pull'
-  token=get(auth);headers={'Authorization':'Bearer '+(token.get('token') or token['access_token']),'Accept':'application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json'}
-  url='https://'+host+'/v2/'+repo+'/manifests/'
-  # Check the same deployed tag. No image pull or Docker state change.
-  m=get(url+tag,headers)
-  if 'manifests' in m:
-   choices=[x for x in m['manifests'] if x.get('platform',{}).get('architecture')=='amd64' and x.get('platform',{}).get('os')=='linux']
-   if not choices:return dict(image=image,error='Ingen linux/amd64-manifest')
-   m=get(url+choices[0]['digest'],headers)
-  digest=m['config']['digest'];cfg=get('https://'+host+'/v2/'+repo+'/blobs/'+digest,headers)
-  config=cfg.get('config',{});labels=config.get('Labels') or {};env={}
-  allowed={'PG_VERSION','PYTHON_VERSION','NODE_VERSION','NGINX_VERSION','REDIS_VERSION','MYSQL_VERSION','ELASTIC_VERSION','UNIFI_VERSION','VERSION','APP_VERSION'}
-  for item in config.get('Env',[]) or []:
-   k,_,v=item.partition('=')
-   if k in allowed and re.fullmatch(r'[v\d][\w.+~/-]*',v):env[k]=v
-  safe={k:labels[k] for k in ['org.opencontainers.image.version','org.opencontainers.image.revision','org.opencontainers.image.source','org.label-schema.version','build_version'] if k in labels}
-  return dict(image=image,remote_config=digest,labels=safe,versions=env,source=('https://hub.docker.com/r/'+repo if host=='registry-1.docker.io' else 'https://'+host+'/'+repo),tag=tag)
- except Exception as e:return dict(image=image,error=str(e)[:150])
+  host=None
+  for registry in ['ghcr.io','lscr.io','docker.gitea.com']:
+   if repo.startswith(registry+'/'):host=registry;repo=repo[len(registry)+1:];break
+  if host is None:
+   repo=repo.removeprefix('docker.io/');repo=('library/'+repo) if '/' not in repo else repo
+   url='https://hub.docker.com/v2/repositories/'+repo+'/tags/'+urllib.parse.quote(tag,safe='')
+   info=get(url)
+   return {'image':image,'remote_manifest':info.get('digest'),'source':url,'remote_updated':info.get('last_updated'),'tag':tag}
+  url='https://'+host+'/v2/'+repo+'/manifests/'+urllib.parse.quote(tag,safe='')
+  headers={'Accept':'application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json'}
+  try:
+   with urllib.request.urlopen(urllib.request.Request(url,headers=headers,method='HEAD'),timeout=12) as response:
+    return {'image':image,'remote_manifest':response.headers.get('Docker-Content-Digest'),'source':url,'tag':tag}
+  except urllib.error.HTTPError as error:
+   if error.code!=401:raise
+   challenge=error.headers.get('WWW-Authenticate','')
+  parts=dict(re.findall(r'(realm|service|scope)="([^"]+)"',challenge))
+  realm=parts['realm']; parsed=urllib.parse.urlparse(realm)
+  if parsed.scheme!='https' or parsed.hostname not in [host,'ghcr.io','auth.docker.io']:raise ValueError('unsupported public registry auth realm')
+  token=get(realm+'?'+urllib.parse.urlencode({k:v for k,v in parts.items() if k!='realm'}))
+  headers['Authorization']='Bearer '+(token.get('token') or token['access_token'])
+  with urllib.request.urlopen(urllib.request.Request(url,headers=headers,method='HEAD'),timeout=12) as response:
+   return {'image':image,'remote_manifest':response.headers.get('Docker-Content-Digest'),'source':url,'tag':tag}
+ except Exception as error:return {'image':image,'error':str(error)[:150]}
+
 
 def numbers(s):
     m=re.search(r'\d+\.\d+(?:\.\d+)?',s)
@@ -120,8 +151,8 @@ for r in rows:
         if a['image']:
             reg=registries[a['image']]
             a['registry_error']=reg.get('error','')
-            a['image_update']=bool(reg.get('remote_config') and reg['remote_config']!=a.get('digest'))
-            a['registry_checked']=bool(reg.get('remote_config'))
+            a['image_update']=bool(reg.get('remote_manifest') and a.get('repo_digests') and reg['remote_manifest'] not in [x.split('@')[-1] for x in a['repo_digests']])
+            a['registry_checked']=bool(reg.get('remote_manifest'))
         a.update(releases.get(a.get('project'),{'latest':'Uavklart','source':''}))
         v,n=numbers(a['version']),numbers(a['latest'])
         a['status']='outdated' if v and n and n>v else 'current' if v and n and n==v and not a.get('image_update') and not re.search(r'(alpha|beta|rc|dev)',a['version'],re.I) else 'unknown'
@@ -148,7 +179,8 @@ def update(m):
  cells[2]='<span class="'+('v-current' if a['status']=='current' else 'v-installed')+'">'+esc(a['version'])+'</span>'
  cells[3]='<a class="'+color+'" href="'+esc(a['source'])+'">'+esc(a['latest'])+'</a>' if a['source'] else esc(a['latest'])
  cells[4]={'outdated':'Utdatert','current':'Siste kontrollerte utgave','unknown':'Uavklart'}[a['status']]
- cells[6]=re.sub(r'<p>Automatisk kontroll .*?</p>','',cells[6],flags=re.S)
+ cells[6]=re.sub(r'<p>(?:Automatisk kontroll .*?|Direkte appversjonskommando|Tidligere direkte kontroll; uendret kryptografisk image-digest|Image-metadata eller eksplisitt tag|Direkte lokal versjonskontroll)</p>','',cells[6],flags=re.S)
+ cells[6]+='<p>'+esc(a.get('version_evidence','Direkte lokal versjonskontroll'))+'</p>'
  cells[6]+='<p>Automatisk kontroll '+esc(r['checked'])+' · n8n '+esc(eid)+'. Image-metadata eller eksplisitt tag; nyeste fra utgiver. Risiko vurderes separat.</p>'
  row=re.sub(r'data-status="[^"]*"','data-status="'+a['status']+'"',row,count=1)
  return row[:row.index('<td>')]+''.join('<td>'+c+'</td>' for c in cells)+'</tr>'
