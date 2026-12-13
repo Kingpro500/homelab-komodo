@@ -83,7 +83,18 @@ def guest(mode,eid,expected):
         with tarfile.open(image_backup) as archive:
             manifest=json.load(archive.extractfile('manifest.json'))
             config_bytes=archive.extractfile(manifest[0]['Config']).read()
-            assert 'sha256:'+hashlib.sha256(config_bytes).hexdigest()==old_image,'backup image identity mismatch'
+            config_identity='sha256:'+hashlib.sha256(config_bytes).hexdigest()==old_image
+            root_name='blobs/sha256/'+old_image.split(':')[1]
+            root_identity=False
+            if root_name in archive.getnames():
+                root_identity='sha256:'+hashlib.sha256(archive.extractfile(root_name).read()).hexdigest()==old_image
+                index=json.load(archive.extractfile('index.json'))
+                root_identity=root_identity and any(x['digest']==old_image for x in index.get('manifests',[]))
+            assert config_identity or root_identity,'backup image identity mismatch'
+            for member in archive.getmembers():
+                if member.isfile() and re.fullmatch(r'blobs/sha256/[0-9a-f]{64}',member.name):
+                    assert hashlib.sha256(archive.extractfile(member).read()).hexdigest()==member.name.rsplit('/',1)[1],'archive content checksum mismatch'
+        command(['docker','image','tag',old_image,'codex-backup/dozzle:'+old_image.split(':')[1][:16]],20,backup/'retain-image.log')
         r['image_backup']=str(image_backup);r['backup_verified']=True
         stage='pull';command(compose+['pull',NAME],120,backup/'pull.log')
         candidate=json.loads(command(['docker','image','inspect',IMAGE]))[0]['Id'];r['candidate_image']=candidate
@@ -109,6 +120,8 @@ def guest(mode,eid,expected):
         if changed and old_image:
             r['rollback']['attempted']=True
             try:
+                try:command(['docker','image','inspect',old_image],10)
+                except Exception:command(['docker','image','load','-i',str(image_backup)],90,backup/'restore-image-archive.log')
                 command(['docker','image','tag',old_image,IMAGE],20,backup/'rollback-tag.log')
                 command(compose+['up','-d','--no-deps','--pull','never',NAME],60,backup/'rollback.log')
                 r['post_health']=await_health();current=inspect();r['version_after']=version();r['image_after']=current['Image']
