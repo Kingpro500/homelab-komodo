@@ -411,7 +411,11 @@
     "mounts": [],
     "url": "http://127.0.0.1:8099/",
     "contains": "IT",
-    "release_repo": "CorentinTh/it-tools"
+    "release_repo": "CorentinTh/it-tools",
+    "known_image_versions": {
+      "sha256:8b8128748339583ca951af03dfe02a9a4d7363f61a216226fc28030731a5a61f": "2024.10.22-7ca5933"
+    },
+    "version_evidence_url": "https://hub.docker.com/v2/repositories/corentinth/it-tools/tags/2024.10.22-7ca5933"
   },
   "grovemap": {
     "id": "grovemap",

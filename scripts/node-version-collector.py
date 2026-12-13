@@ -93,6 +93,10 @@ def guest(g):
                 old=BASELINE.get(NODE+'/'+ct+'/'+name)
                 if old and old['digest']==digest and evidence!='Direkte appversjonskommando':
                     version=old['version'];evidence='Tidligere direkte kontroll; uendret kryptografisk image-digest'
+            # Publisher's release tag and latest tag independently expose this exact OCI index.
+            # Evidence: https://hub.docker.com/v2/repositories/corentinth/it-tools/tags/2024.10.22-7ca5933 (2026-12-13).
+            if repo=='corentinth/it-tools' and digest=='sha256:8b8128748339583ca951af03dfe02a9a4d7363f61a216226fc28030731a5a61f':
+                version='2024.10.22-7ca5933';evidence='Utgiverens versjonstag har identisk kryptografisk OCI-index som kjørende image'
             result['apps'].append({'name':name,'version':version,'kind':'Docker','image':image,'digest':digest,'repo_digests':image_digests.get(digest,[]),'project':project,'version_evidence':evidence})
     except Exception as e: result['errors'].append(str(e)[:250])
     return result
