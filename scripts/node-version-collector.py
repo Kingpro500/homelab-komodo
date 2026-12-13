@@ -180,7 +180,7 @@ source.write_text(s)
 subprocess.run(['/usr/local/sbin/nettkart-publish','Automatisk versjonskontroll '+node+' n8n '+eid,'--av','codex'],check=True,stdout=sys.stderr)
 with urllib.request.urlopen('http://10.0.0.124:3020/appversjoner.html',timeout=10) as f: live=f.read().decode()
 if 'id="'+tid+'" data-execution-id="'+eid+'"' not in live:raise SystemExit('fresh published ID missing')
-print(json.dumps({'ok':not r['errors'],'published':True,'published_execution_id':eid,'expected_ct':r['expected_ct'],'checked_ct':r['checked_ct'],'docker_count':r['docker_count'],'errors':r['errors']},ensure_ascii=False))
+print(json.dumps({'ok':not r['errors'],'published':True,'published_execution_id':eid,'expected_ct':r['expected_ct'],'checked_ct':r['checked_ct'],'docker_count':r['docker_count'],'apt_fresh_ct':sum(bool(g.get('apt_refresh_ok')) for g in r['rows']),'warnings':['CT'+g['ct']+': '+w for g in r['rows'] for w in g.get('warnings',[])],'errors':r['errors']},ensure_ascii=False))
 '''
 try:
     out=run(['flock','-w','90','/run/lock/node-version-publish.lock','pct','exec','120','--','python3','-c',publish_code],210,payload)
