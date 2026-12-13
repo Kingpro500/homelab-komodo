@@ -1,0 +1,12 @@
+{
+  "name":"PC7 versjonsvakt",
+  "active":false,
+  "nodes":[
+    {"id":"pc7-webhook","name":"Autentisert webhook","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[0,0],"parameters":{"httpMethod":"POST","path":"pc7-node-version-check","responseMode":"lastNode","authentication":"headerAuth","options":{}},"credentials":{"httpHeaderAuth":{"id":"TcgXN7shgc4X7U8w","name":"Homelab Audit Header"}}},
+    {"id":"pc7-schedule","name":"Daglig 05:50 Europe Oslo","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[0,220],"parameters":{"rule":{"interval":[{"field":"cronExpression","expression":"50 5 * * *"}]}}},
+    {"id":"pc7-ssh","name":"PC7 allowlist sjekk","type":"n8n-nodes-base.ssh","typeVersion":1,"position":[300,100],"parameters":{"authentication":"privateKey","command":"={{ 'node-version-check pc7 ' + $execution.id }}","cwd":"/"},"credentials":{"sshPrivateKey":{"id":"vs4L7BphbF71Q7Or","name":"pc6 ct-ops (tvungen kommando)"}}},
+    {"id":"pc7-validate","name":"Valider publisering","type":"n8n-nodes-base.code","typeVersion":2,"position":[560,100],"parameters":{"jsCode":"const stdout=String($json.stdout||'').split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean); let r; try { r=JSON.parse(stdout.at(-1)||''); } catch(e) { throw new Error('Ugyldig node-version-check JSON: '+String(stdout.at(-1)||$json.stderr)); } const sshCode=$json.code ?? $json.exitCode ?? 0; if(sshCode!==0 || r.ok!==true || r.published!==true || String(r.published_execution_id)!==String($execution.id)) throw new Error('PC7 versjonsvakt validering feilet: '+JSON.stringify({sshCode,result:r})); return [{json:{...r,n8n_execution_id:$execution.id}}];"}}
+  ],
+  "connections":{"Autentisert webhook":{"main":[[{"node":"PC7 allowlist sjekk","type":"main","index":0}]]},"Daglig 05:50 Europe Oslo":{"main":[[{"node":"PC7 allowlist sjekk","type":"main","index":0}]]},"PC7 allowlist sjekk":{"main":[[{"node":"Valider publisering","type":"main","index":0}]]}},
+  "settings":{"timezone":"Europe/Oslo"}
+}
