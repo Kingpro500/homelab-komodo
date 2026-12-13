@@ -14,7 +14,7 @@ def ctops(action,p):
  r=json.load(urllib.request.urlopen(req,timeout=90));assert r.get('ok') is True,'ct-ops '+action+' failed';return r
 
 def publish(eid):
- data={'execution_id':eid,'profiles':PROFILES,'history':load('history.json',{}),'enrolled':load('enrolled.json',{}),'watchtower':load('watchtower-control.json',{})}
+ data={'execution_id':eid,'profiles':PROFILES,'history':load('history.json',{}),'enrolled':load('enrolled.json',{}),'watchtower':load('watchtower-control.json',{}),'scope':json.loads(Path(__file__).with_name('low-app-scope.json').read_text())}
  pub=Path(__file__).with_name('low-app-map-publish.py').read_text()
  p=sp.run(['flock','-w','90','/run/lock/node-version-publish.lock','pct','exec','120','--','python3','-c',pub],input=json.dumps(data),text=True,capture_output=True,timeout=150)
  assert p.returncode==0 and p.stdout.strip().endswith('published'),'map publication failed'
