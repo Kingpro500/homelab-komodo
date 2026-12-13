@@ -1,0 +1,21 @@
+{
+  "name":"Lavkritiske apper – seriell kontrollert oppdatering",
+  "nodes":[
+    {"id":"manual","name":"Autentisert manuell per-app","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[0,0],"parameters":{"httpMethod":"POST","path":"low-app-auto-update","responseMode":"lastNode","authentication":"headerAuth"},"credentials":{"httpHeaderAuth":{"id":"TcgXN7shgc4X7U8w","name":"Homelab Audit Header"}}},
+    {"id":"schedule","name":"Daglig 07:00 Europe/Oslo","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[0,260],"parameters":{"rule":{"interval":[{"field":"cronExpression","expression":"0 7 * * *"}]}}},
+    {"id":"prepare","name":"Fast allowlist og seriell kø","type":"n8n-nodes-base.code","typeVersion":2,"position":[300,120],"parameters":{"jsCode":"const b=$json.body||{}; const allowed=['it-tools','grovemap','searxng','beszel','myspeed','flaresolverr','koito','multi-scrobbler','grafana','smokeping-113','smokeping-132','smokeping-133','smokeping-134']; const mode=b.mode||'apply'; if(!['rehearse','apply'].includes(mode)) throw new Error('mode må være rehearse eller apply'); const p=b.profile? [b.profile] : allowed; if(p.some(x=>!allowed.includes(x))) throw new Error('profil ikke allowlistet'); return p.map(profile=>({json:{profile,mode,requested_execution_id:String($execution.id)}}));"}},
+    {"id":"batch","name":"Én app om gangen","type":"n8n-nodes-base.splitInBatches","typeVersion":3,"position":[560,120],"parameters":{"batchSize":1}},
+    {"id":"ssh","name":"PC6 tvungen low-app allowlist","type":"n8n-nodes-base.ssh","typeVersion":1,"position":[820,120],"parameters":{"authentication":"privateKey","command":"={{ 'low-app-update ' + $json.profile + ' ' + $json.mode + ' ' + $json.requested_execution_id }}","cwd":"/","timeout":1800},"credentials":{"sshPrivateKey":{"id":"vs4L7BphbF71Q7Or","name":"pc6 ct-ops (tvungen kommando)"}}},
+    {"id":"validate","name":"Krev sann og publisert proof","type":"n8n-nodes-base.code","typeVersion":2,"position":[1080,120],"parameters":{"jsCode":"const lines=String($json.stdout||'').trim().split(/\\r?\\n/); let r; try{r=JSON.parse(lines.at(-1));}catch(e){throw new Error('engine svarte ikke JSON: '+String($json.stderr||'').slice(-500));} if(r.ok!==true||r.published!==true||String(r.execution_id)!==String($execution.id)) throw new Error('app failed or unpublished: '+JSON.stringify(r)); return [{json:r}];"}},
+    {"id":"response","name":"Samlet resultat","type":"n8n-nodes-base.respondToWebhook","typeVersion":1.1,"position":[1340,120],"parameters":{"respondWith":"json","responseBody":"={{ {ok:true, execution_id:$execution.id, results:$input.all().map(x=>x.json)} }}"}}
+  ],
+  "connections":{
+    "Autentisert manuell per-app":{"main":[[{"node":"Fast allowlist og seriell kø","type":"main","index":0}]]},
+    "Daglig 07:00 Europe/Oslo":{"main":[[{"node":"Fast allowlist og seriell kø","type":"main","index":0}]]},
+    "Fast allowlist og seriell kø":{"main":[[{"node":"Én app om gangen","type":"main","index":0}]]},
+    "Én app om gangen":{"main":[[{"node":"PC6 tvungen low-app allowlist","type":"main","index":0}],[{"node":"Samlet resultat","type":"main","index":0}]]},
+    "PC6 tvungen low-app allowlist":{"main":[[{"node":"Krev sann og publisert proof","type":"main","index":0}]]},
+    "Krev sann og publisert proof":{"main":[[{"node":"Én app om gangen","type":"main","index":0}]]}
+  },
+  "active":false,"settings":{"timezone":"Europe/Oslo"},"versionId":"low-app-auto-update-v1","meta":{"templateCredsSetupCompleted":true}
+}
