@@ -543,3 +543,14 @@ Kun CT340 på PC6, tjeneste dozzle i pc6-ct340-additional-services-v2. n8n workf
 Daglig apply kl.06:15 Europe/Oslo, kun Dozzle. Før endring kreves fungerende app, verifisert beskyttet backup under CT340:/var/backups/dozzle-update-pilot og ingen Dozzle-avhengigheter/delte nettverksnavnerom. Bare compose pull dozzle og up --no-deps --pull never dozzle brukes. OCI/legacy backupidentitet og blobhash kontrolleres. Ved feil retagges originalt image, eventuelt lastes bildearkivet, og bare Dozzle gjenopprettes og helsesjekkes. Andre container-ID-er/starttider må være identiske. Beskyttede backupkonfigurasjoner og logger skal aldri publiseres.
 
 Faktiske bevis:329409 kontrollert avvisning etter ny v11.6.2, automatisk tilbakeføring til original v11.4.3 og god helse; n8n error er forventet.329413 success normal oppdatering v11.4.3→v11.6.2.329431 success i trigger-modus CURRENT_NOOP uten omstart. Alle resultater publisert automatisk i kartets appversjoner.html. Ingen andre apper har automatisk oppdatering fra denne piloten. Tilbakeføring av oppsettet: deaktiver bare workflow HeZ8w4RxaT3sfI9d; backup beholdes og øvrige versjonsjobber endres ikke.
+
+
+## Speedtest Tracker — avgrenset automatisk oppdatering, verifisert13.12.2026
+
+Kun speedtest-tracker på CT120/PC6, prosjekt pc6-ct120-monitoring. Eksisterende n8n/Hermes-rute og samme credentials som Dozzle; ny fast allowlist speedtest-update-pilot (rehearse|apply) <numerisk execution-ID>. Root-only scripts/speedtest-update-pilot.py på PC6 og CT120. Ingen ny port, nøkkel eller generell shelltilgang.
+
+Workflow dWq4SNCldjI95WaM, autentisert POST /webhook/speedtest-auto-update-pilot med body.mode apply/rehearse. Daglig apply06:35 Europe/Oslo, kun denne appen. Image lscr.io/linuxserver/speedtest-tracker:latest følger apputgiverens Docker-dokumentasjon. Backup under CT120:/var/backups/speedtest-update-pilot inneholder konfigurasjon, verifisert OCI/legacy image og konsistent offline tar av /opt/speedtest-tracker. Aldri publiser backupinnhold eller logger. Gamle data flyttes til beskyttet karantene ved tilbakeføring; verifisert snapshot pakkes ut i staging og kontrolleres før data og gammelt image gjenopprettes. Ingen appdata slettes automatisk. Minst2GiB ledig plass og kontrollert backupbudsjett gjelder.
+
+Faktiske bevis:329572 kontrollert avvisning etter frisk v1.15.3, gjenopprettet v1.15.1-image og eksakt opprinnelig filtre. SQLite-integritetOK og1464måleresultater bevart; n8nerrorforventet.329584success normalv1.15.1→v1.15.3 med image- og databackup og god helse.329594success i trigger-modus CURRENT_NOOP, uten endret container-ID/image-ID/starttid. Andre containere uendret. Resultater publisert automatisk i appversjoner.html#speedtest-auto-update-pilot.
+
+Tilbakeføring av selve oppsettet: deaktiver kun workflow dWq4SNCldjI95WaM. Dozzle og de øvrige versjonsjobbene beholdes uendret. Kode og prosedyre: automations/speedtest-update-pilot/README.md.

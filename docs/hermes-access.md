@@ -68,3 +68,7 @@ SSH: `ssh -i ~/.ssh/id_ed25519_hermes -o IdentitiesOnly=yes -o BatchMode=yes roo
 
 ### Dozzle oppdateringspilot
 Eksisterende n8n/Hermes-rute er avgrenset utvidet til fast Dozzle-operasjon på CT340. Bare apply/rehearse og numerisk execution-ID tillates; ingen vilkårlige kommandoer, ny port eller credential. Daglig06:15 Europe/Oslo etter verifisert backup/helse/rollback. Faktiske bevis329409,329413,329431 og trygg stopp beskrives i docs/ACCESS-RUNBOOK.md og automations/dozzle-update-pilot/README.md.
+
+
+### Speedtest Tracker oppdateringspilot
+Samme eksisterende autentiserte n8n/Hermes-rute, snevert utvidet til kun speedtest-update-pilot apply/rehearse med numerisk execution-ID på CT120. Daglig06:35 Europe/Oslo etter verifisert image+data-backup, helse og faktisk gjenoppretting. Ingen ny credential, port eller generell shell. Faktiske bevis329572/329584/329594 og trygg stopp beskrives i docs/ACCESS-RUNBOOK.md.

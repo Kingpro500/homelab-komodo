@@ -10,3 +10,8 @@ Kilder: https://docs.speedtest-tracker.dev/other/health-check og https://docs.sp
 
 
 Faktisk verifisering13.12.2026:329572 kontrollert oppdatering tilv1.15.3 og vellykket automatisk gjenoppretting avv1.15.1-image og eksakt gammelt datasett.1464resultater bevart,integritetOK,andrecontainereuendret; n8nerrorerforventet.329584successnormaloppdateringv1.15.1→v1.15.3medkonsistentdatabackup,SQLiteintegritetog1464resultater. DagligapplybegrenseskuntilSpeedtestTracker06:35Europe/Osloetterbeståttprøve. Dozzleogandrejobberendresikke.
+
+
+Tidsplan faktisk verifisert:329594 success/trigger CURRENT_NOOP, identisk container-ID/image-ID/starttidspunkt. Permanent cron35 6 * * * i Europe/Oslo, aktiv. Ekstern autentiseringskontroll HTTP403 uten header. Beskyttet samlet bevis ligger i Hermes state/speedtest-auto-update-pilot-proof.json.
+
+Arbeidsprosess: La Hermes lage utkast separat før én aktør redigerer og committer i den felles klonen. En lokal timeout på Hermes-klienten beviser ikke at underliggende verktøykjøring er avsluttet; kontroller at kildearbeidet er ferdig før parallell redigering.
