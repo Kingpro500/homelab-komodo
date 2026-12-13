@@ -71,6 +71,10 @@ def update(m):
   cells[4]='Siste kontrollerte versjon/image' if current else 'Utdatert' if state=='outdated' else 'Appversjon ikke bekreftet; imagekanal kontrollert'
   if r.get('image_before') and r.get('image_after'):cells[6]=cells[6].replace(esc(r['image_before']),esc(r['image_after']))
   cells[6]=cells[6].replace('Nytt image finnes for samme tag.','Imagekanal kontrollert av separat appoppdateringsløype.')
+  if p.get('version_evidence_url') and r.get('image_after') in p.get('known_image_versions',{}):
+   cells[6]=cells[6].replace('Versjonsnummer ikke bekreftet','Utgiverens versjonstag og kjørende image har identisk OCI-index')
+   cells[6]=re.sub(r'Installasjonen inneholder ikke et bekreftet utgivelsesnummer.*?Ingen versjon er gjettet\.', 'Versjonen er bekreftet gjennom utgiverens kryptografisk identiske image-tag.',cells[6],flags=re.I|re.S)
+   cells[6]=re.sub(r'<p>Versjonstagbevis.*?</p>','',cells[6],flags=re.S)+'<p>Versjonstagbevis: <a href="'+esc(p['version_evidence_url'])+'">Offisiell versjonstag med identisk OCI-index</a>.</p>' 
   cells[6]=re.sub(r'<p>Automatisk appkontroll .*?</p>','',cells[6],flags=re.S)+'<p>Automatisk appkontroll '+esc(app)+': n8n '+esc(r['execution_id'])+', imageidentitet og apphelse verifisert. '+('Ingen nyere image; ingen omstart.' if r['status']=='CURRENT_NOOP' else 'Backup og tilbakeføring spores i tabellen øverst.')+'</p>'
   prefix=row[:row.index('<td>')]
   prefix=re.sub(r'data-status="[^"]*"','data-status="'+state+'"',prefix)

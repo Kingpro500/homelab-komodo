@@ -40,10 +40,11 @@ def latest_release(p):
  return {'release_checked':False}
 
 def one(app,mode,eid):
+ mark=False
  p=PROFILES[app];history=load('history.json',{});enrolled=load('enrolled.json',{})
  if app in enrolled and not enrolled[app].get('rehearsal_proof'):
   saved=next((r for r in history.get(app,[]) if r.get('execution_id')==enrolled[app]['rehearsal'] and r.get('status')=='ROLLBACK_REHEARSAL_PASSED' and r.get('published')),None)
-  if saved:enrolled[app]['rehearsal_proof']=saved;save('enrolled.json',enrolled);mark=False
+  if saved:enrolled[app]['rehearsal_proof']=saved;save('enrolled.json',enrolled)
  if mode=='enable':
   h=history.get(app,[]);rb=[r for r in h if r.get('status')=='ROLLBACK_REHEARSAL_PASSED' and r.get('rollback',{}).get('success') and r.get('image_backup_verified') and r.get('data_backup_verified') and r.get('published')]
   assert rb,'verified rehearsal proof missing'
