@@ -20,6 +20,14 @@ def publish(eid):
  assert p.returncode==0 and p.stdout.strip().endswith('published'),'map publication failed'
  return True
 
+def latest_release(p):
+ try:
+  with urllib.request.urlopen('https://github.com/'+p['release_repo']+'/releases/latest',timeout=12) as response:
+   url=response.url
+  if '/releases/tag/' in url:return {'latest_release':url.rsplit('/',1)[-1],'release_url':url,'release_checked':True}
+ except Exception:pass
+ return {'release_checked':False}
+
 def one(app,mode,eid):
  p=PROFILES[app];history=load('history.json',{});enrolled=load('enrolled.json',{});mark=False
  if mode=='enable':
@@ -60,6 +68,7 @@ def one(app,mode,eid):
   if p['node']!='pc6':args=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','root@'+NODES[p['node']],shlex.join(args)]
   result=sp.run(args,text=True,capture_output=True,timeout=900)
   r=json.loads(result.stdout.strip().splitlines()[-1]);assert str(r.get('execution_id'))==eid,'guest result identity mismatch'
+  r.update(latest_release(p))
   h=history.setdefault(app,[]);h.append(r.copy());history[app]=h[-24:];save('history.json',history)
   publish(eid);r['published']=True;r['published_execution_id']=eid
   history[app][-1]=r.copy();save('history.json',history)

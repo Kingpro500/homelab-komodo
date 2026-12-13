@@ -43,7 +43,8 @@
       ]
     ],
     "url": "http://127.0.0.1:3001/smokeping/smokeping.cgi",
-    "contains": "SmokePing"
+    "contains": "SmokePing",
+    "release_repo": "oetiker/SmokePing"
   },
   "multi-scrobbler": {
     "id": "multi-scrobbler",
@@ -68,7 +69,8 @@
       ]
     ],
     "url": "http://127.0.0.1:9078/",
-    "contains": "Multi"
+    "contains": "Multi",
+    "release_repo": "foxxmd/multi-scrobbler"
   },
   "koito": {
     "id": "koito",
@@ -93,7 +95,8 @@
       ]
     ],
     "url": "http://127.0.0.1:4110/",
-    "contains": "Koito"
+    "contains": "Koito",
+    "release_repo": "gabehf/Koito"
   },
   "myspeed": {
     "id": "myspeed",
@@ -143,7 +146,8 @@
           "external": true
         }
       }
-    }
+    },
+    "release_repo": "gnmyt/myspeed"
   },
   "smokeping-132": {
     "id": "smokeping-132",
@@ -173,7 +177,8 @@
         true,
         "volume"
       ]
-    ]
+    ],
+    "release_repo": "oetiker/SmokePing"
   },
   "smokeping-133": {
     "id": "smokeping-133",
@@ -203,7 +208,8 @@
         true,
         "volume"
       ]
-    ]
+    ],
+    "release_repo": "oetiker/SmokePing"
   },
   "smokeping-134": {
     "id": "smokeping-134",
@@ -233,7 +239,8 @@
         true,
         "volume"
       ]
-    ]
+    ],
+    "release_repo": "oetiker/SmokePing"
   },
   "grafana": {
     "id": "grafana",
@@ -270,7 +277,8 @@
       ]
     ],
     "url": "http://127.0.0.1:3000/api/health",
-    "contains": "database"
+    "contains": "database",
+    "release_repo": "grafana/grafana"
   },
   "flaresolverr": {
     "id": "flaresolverr",
@@ -326,7 +334,8 @@
           "external": true
         }
       }
-    }
+    },
+    "release_repo": "FlareSolverr/FlareSolverr"
   },
   "searxng": {
     "id": "searxng",
@@ -358,7 +367,8 @@
       ]
     ],
     "url": "http://127.0.0.1:8082/healthz",
-    "contains": "OK"
+    "contains": "OK",
+    "release_repo": "searxng/searxng"
   },
   "beszel": {
     "id": "beszel",
@@ -383,7 +393,8 @@
       ]
     ],
     "url": "http://127.0.0.1:8090/api/health",
-    "contains": "healthy"
+    "contains": "healthy",
+    "release_repo": "henrygd/beszel"
   },
   "it-tools": {
     "id": "it-tools",
@@ -399,7 +410,8 @@
     "rw": [],
     "mounts": [],
     "url": "http://127.0.0.1:8099/",
-    "contains": "IT"
+    "contains": "IT",
+    "release_repo": "CorentinTh/it-tools"
   },
   "grovemap": {
     "id": "grovemap",
@@ -434,7 +446,8 @@
       ]
     ],
     "url": "http://127.0.0.1:8080/",
-    "contains": "GroveMap"
+    "contains": "GroveMap",
+    "release_repo": "robsmallridge/GroveMap"
   },
   "diun": {
     "id": "diun",
@@ -471,6 +484,7 @@
       "diun",
       "--version"
     ],
-    "health_contains": "v4."
+    "health_contains": "v4.",
+    "release_repo": "crazy-max/diun"
   }
 }
