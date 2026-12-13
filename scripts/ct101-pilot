@@ -117,7 +117,7 @@ if status() != "M docs/network-map/appversjoner.html":
 PY
 REMOTE_PY
 
-/usr/local/sbin/nettkart-publish "Rett CT101 pilot execution status" --av hermes
+pct exec "$MAP_CT_ID" -- "$PUBLISH" "Rett CT101 pilot execution status" --av hermes
 
 pct exec "$MAP_CT_ID" -- env EXECUTION_ID="$execution_id" MAP_SOURCE="$MAP_SOURCE" sh -s <<'REMOTE_VERIFY'
 set -eu
