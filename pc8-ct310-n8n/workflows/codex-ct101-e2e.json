@@ -1,11 +1,124 @@
 {
   "name": "CT101 og Pi-hole – automatisk publiseringsprøve",
   "nodes": [
-    {"id":"ct101-webhook","name":"Autentisert forespørsel","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[0,0],"webhookId":"ct101-pilot","parameters":{"httpMethod":"POST","path":"ct101-pilot","responseMode":"lastNode","authentication":"headerAuth","options":{}},"credentials":{"httpHeaderAuth":{"id":"TcgXN7shgc4X7U8w","name":"Homelab Audit Header"}}},
-    {"id":"ct101-schedule","name":"Daglig 05:40 Europe Oslo","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[0,220],"parameters":{"rule":{"interval":[{"field":"minutes","minutesInterval":1}]}}},
-    {"id":"ct101-ssh","name":"Fast CT101 pilotoperasjon","type":"n8n-nodes-base.ssh","typeVersion":1,"position":[280,100],"parameters":{"authentication":"privateKey","command":"ct101-pilot","cwd":"/"},"credentials":{"sshPrivateKey":{"id":"vs4L7BphbF71Q7Or","name":"pc6 ct-ops (tvungen kommando)"}}},
-    {"id":"ct101-result","name":"Resultat med execution ID","type":"n8n-nodes-base.code","typeVersion":2,"position":[520,100],"parameters":{"jsCode":"let r; try { r=JSON.parse($json.stdout); } catch(e) { r={ok:false,status:'FEILET',error:String($json.stderr||$json.stdout||e)}; } return [{json:{...r,n8n_execution_id:$execution.id}}];"}}
+    {
+      "id": "ct101-webhook",
+      "name": "Autentisert forespørsel",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ct101-pilot",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ct101-pilot",
+        "responseMode": "lastNode",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "TcgXN7shgc4X7U8w",
+          "name": "Homelab Audit Header"
+        }
+      }
+    },
+    {
+      "id": "ct101-schedule",
+      "name": "Daglig 05:40 Europe Oslo",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 5,
+              "triggerAtMinute": 40
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ct101-ssh",
+      "name": "Fast CT101 pilotoperasjon",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        280,
+        100
+      ],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "ct101-pilot",
+        "cwd": "/"
+      },
+      "credentials": {
+        "sshPrivateKey": {
+          "id": "vs4L7BphbF71Q7Or",
+          "name": "pc6 ct-ops (tvungen kommando)"
+        }
+      }
+    },
+    {
+      "id": "ct101-result",
+      "name": "Resultat med execution ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        100
+      ],
+      "parameters": {
+        "jsCode": "let r; try { r=JSON.parse($json.stdout); } catch(e) { r={ok:false,status:'FEILET',error:String($json.stderr||$json.stdout||e)}; } return [{json:{...r,n8n_execution_id:$execution.id}}];"
+      }
+    }
   ],
-  "connections":{"Autentisert forespørsel":{"main":[[{"node":"Fast CT101 pilotoperasjon","type":"main","index":0}]]},"Daglig 05:40 Europe Oslo":{"main":[[{"node":"Fast CT101 pilotoperasjon","type":"main","index":0}]]},"Fast CT101 pilotoperasjon":{"main":[[{"node":"Resultat med execution ID","type":"main","index":0}]]}},
-  "settings":{"timezone":"Europe/Oslo"},"active":false,"id":"CodexCT101E2E01"
+  "connections": {
+    "Autentisert forespørsel": {
+      "main": [
+        [
+          {
+            "node": "Fast CT101 pilotoperasjon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daglig 05:40 Europe Oslo": {
+      "main": [
+        [
+          {
+            "node": "Fast CT101 pilotoperasjon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fast CT101 pilotoperasjon": {
+      "main": [
+        [
+          {
+            "node": "Resultat med execution ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Oslo"
+  },
+  "active": false,
+  "id": "CodexCT101E2E01"
 }

@@ -19,7 +19,7 @@ import re
 p=Path('/opt/moved-services/nettkart-repo/docs/network-map/nettverkskart.html')
 s=p.read_text()
 marker='CT101 pilot: '+'''$release_tag'''+', image '+'''$image'''+', apt lists age '+'''$list_age_days'''+ ' d; risk pilot'
-s=re.sub(r'(<div class="vm-frame" data-vmid="101">[\\s\\S]*?<td>DNS1</td>)',r'\1'.replace('DNS1','DNS1 · '+marker),s,count=1)
+s=s.replace('<td>DNS1</td>','<td>DNS1 · '+marker+'</td>',1)
 p.write_text(s)
 PY
 /usr/local/sbin/nettkart-publish 'CT101 pilot result' --av hermes
