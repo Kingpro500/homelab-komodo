@@ -510,3 +510,27 @@ Header Auth `X-Ko-Token`). Tokenet ligger i CT130 `/home/hermes/.hermes/ko.env` 
 `hermes-ko-general.timer`, samt de dokumenterte read-only-lane-timerne) henter oppgavene og kjører Hermes med `--yolo`.
 Bruk og nødstopp: [pc7-ct130-hermes/hermes-ko/README.md](../pc7-ct130-hermes/hermes-ko/README.md).
 Lagt til 14. november 2026.
+
+
+## n8n — daglig versjonssjekk og publisering (13. desember 2026)
+
+Fast kontrollrute: n8n CT310 -> eksisterende credential `pc6 ct-ops (tvungen kommando)` -> PC6 `ct-ops-n8n` -> allowlist `node-version-check pc6|pc7|pc8|pc9 <numerisk execution-ID>`. Ingen generell shell eller ny port. PC6 bruker eksisterende administrativ SSH-rute for PC7–PC9.
+
+Daglige aktive workflows, Europe/Oslo:
+
+| Node | Workflow-ID | Tid | Faktisk forespørsel / schedule-test |
+| --- | --- | --- | --- |
+| PC6 | 1oSFCyP72bbiUhqA | 05:45 | 328614 / 328621 |
+| PC7 | IGMJIyMNVwGt054n | 05:50 | 328649 / 328661 |
+| PC8 | G0FE1Ap3twlaS3Sn | 05:55 | 328665 / 328669 |
+| PC9 | vhp9QMCNV4augPSQ | 06:00 | 328679 / 328686 |
+
+Samlet autentisert forespørsel: workflow `T7985afsXnO0OcFQ`, POST `/webhook/all-node-version-check`. Eksisterende n8n-credential `Homelab Audit Header`; aldri legg headerverdien i kart, URL eller dokumentasjon. Webhook svarer straks; ferdigstatus krever n8n `success`, full forventet CT-dekning og identisk execution-ID i alle fire `automatic-versions-pcN`-avsnitt på appversjoner.html. Uautentisert POST er kontrollert til HTTP403.
+
+Samlet faktisk kjøring328698: success,47/47kjørendeCT,115Docker-containere,oppfriskning avAPTmetadata47/47,ingen innsamlingsvarsler. CT200/203 er uttrykkelig ekskludert; stoppede CT-er startes aldri.
+
+Collector installeres fra `scripts/node-version-collector.py` og `scripts/node-version-projects.json` på PC6 /usr/local/sbin. Appversjon leses med fast versjonskommando der tilgjengelig; tidligere direkte kontroll kan gjenbrukes bare ved identisk immutable image-digest. Historisk bekreftet grunnlag finnes i Gitea-kartcommit70dddd4; kartdata kopieres ikke til GitHub. Baseimageversjon er ikke appversjon. DockerHub-tagmetadata og offentlige registryHEAD brukes uten imagepull. Uavklarte oppslag er aldri bevis på siste versjon. Eksisterende sikkerhetsgrader beholdes.
+
+Dette oppsettet oppfrisker pakkelister og rapporterer versjoner/kandidater; det installerer eller oppgraderer ingen pakker eller apper. Publisering går utelukkende gjennom CT120 nettkart-publish, serialisert med en lås. Validator kaster feil ved ok:false, published:false, feil execution-ID eller SSH-feil.
+
+Tilbakeføring: deaktiver de nye workflowene via n8nAPI; gjenopprett helper fra forrige GitHub-kilde gjennom homelab-pr. Ingen credential-rotasjon, containerrestart eller endring av andre workflows er nødvendig.
