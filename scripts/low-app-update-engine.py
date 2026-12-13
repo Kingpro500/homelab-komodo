@@ -51,6 +51,7 @@ def sql_health(paths):
  return out
 
 def version(p,v):
+ if v['Image'] in p.get('known_image_versions',{}):return p['known_image_versions'][v['Image']]
  label=v['Config'].get('Labels',{}).get('org.opencontainers.image.version')
  if p['id']=='diun':return run(p['health_command'],15).strip()
  if p['id']=='grafana':return json.load(urllib.request.urlopen(p['url'],timeout=8))['version']
