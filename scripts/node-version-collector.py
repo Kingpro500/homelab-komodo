@@ -28,7 +28,7 @@ def host(args,timeout=60):
 
 BINARY_COMMANDS={'postgres': ['postgres', '--version'], 'redis': ['redis-server', '--version'], 'nginx': ['nginx', '-v'], 'prometheus': ['/bin/prometheus', '--version'], 'alertmanager': ['/bin/alertmanager', '--version'], 'blackbox-exporter': ['/bin/blackbox_exporter', '--version'], 'node-exporter': ['/bin/node_exporter', '--version'], 'grafana': ['grafana', 'server', '-v'], 'alloy': ['alloy', '--version'], 'clickhouse-server': ['clickhouse', '--version'], 'kopia': ['kopia', '--version'], 'mysql': ['mysqld', '--version'], 'step-ca': ['step-ca', 'version'], 'ntopng': ['ntopng', '--version'], 'uptime-kuma': ['node', '-p', 'require("/app/package.json").version'], 'myspeed': ['node', '-p', 'require("/myspeed/package.json").version'], 'watchtower': ['/watchtower', '--version'], 'komodo-core': ['core', '--version'], 'komodo-periphery': ['periphery', '--version'], 'n8n': ['n8n', '--version']}
 try:
-    BASELINE=json.loads(run(["pct","exec","120","--","python3","-c","import subprocess,re,html,json\ns=subprocess.check_output(['git','-C','/opt/moved-services/nettkart-repo','show','70dddd4:docs/network-map/appversjoner.html'],text=True)\nout={}\nplain=lambda x:html.unescape(re.sub('<[^>]*>','',x.split('<small>')[0])).strip()\nfor row in re.findall(r'<tr\\b[^>]*>.*?</tr>',s,re.S):\n c=re.findall(r'<td>(.*?)</td>',row,re.S)\n if len(c)!=7 or '<small>Docker</small>' not in c[0]:continue\n place=re.fullmatch(r'(pc[0-9]+) / ([0-9]+)',plain(c[1]));d=re.search(r'sha256:[0-9a-f]{64}',c[6]);v=plain(c[2])\n if place and d and re.search(r'[0-9]+\\.[0-9]+',v) and v not in ['20.04','22.04','24.04']:\n  out[place[1]+'/'+place[2]+'/'+plain(c[0])]={'version':v,'digest':d[0]}\nprint(json.dumps(out))\n"],15))
+    BASELINE=json.loads(run(["pct","exec","120","--","python3","-c","import subprocess,re,html,json\ns=subprocess.check_output(['git','-C','/opt/moved-services/nettkart-repo','show','70dddd4:docs/network-map/appversjoner.html'],text=True)\nout={}\nplain=lambda x:html.unescape(re.sub('<[^>]*>','',x.split('<small>')[0])).strip()\nfor row in re.findall(r'<tr\\b[^>]*>.*?</tr>',s,re.S):\n c=re.findall(r'<td>(.*?)</td>',row,re.S)\n if len(c)!=7 or '<small>Docker</small>' not in c[0]:continue\n place=re.fullmatch(r'(pc[0-9]+) / ([0-9]+)',plain(c[1]));d=re.search(r'sha256:[0-9a-f]{64}',c[6]);v=plain(c[2])\n if place and d and re.search(r'[0-9]',v) and v not in ['20.04','22.04','24.04']:\n  out[place[1]+'/'+place[2]+'/'+plain(c[0])]={'version':v,'digest':d[0]}\nprint(json.dumps(out))\n"],15))
 except Exception:
     BASELINE={}
 
@@ -91,7 +91,7 @@ def guest(g):
                         if match:version=match[0];evidence='Direkte appversjonskommando'
                     except Exception:pass
                 old=BASELINE.get(NODE+'/'+ct+'/'+name)
-                if version=='Uavklart' and old and old['digest']==digest:
+                if old and old['digest']==digest and evidence!='Direkte appversjonskommando':
                     version=old['version'];evidence='Tidligere direkte kontroll; uendret kryptografisk image-digest'
             result['apps'].append({'name':name,'version':version,'kind':'Docker','image':image,'digest':digest,'repo_digests':image_digests.get(digest,[]),'project':project,'version_evidence':evidence})
     except Exception as e: result['errors'].append(str(e)[:250])
