@@ -122,7 +122,7 @@ for r in rows:
             a['registry_checked']=bool(reg.get('remote_config'))
         a.update(releases.get(a.get('project'),{'latest':'Uavklart','source':''}))
         v,n=numbers(a['version']),numbers(a['latest'])
-        a['status']='outdated' if a.get('image_update') or (v and n and n>v) else 'current' if v and n and n==v and not re.search(r'(alpha|beta|rc|dev)',a['version'],re.I) else 'unknown'
+        a['status']='outdated' if v and n and n>v else 'current' if v and n and n==v and not a.get('image_update') and not re.search(r'(alpha|beta|rc|dev)',a['version'],re.I) else 'unknown'
 record={'node':NODE,'execution_id':EID,'checked':dt.datetime.now(dt.timezone.utc).isoformat(),'expected_ct':len(guests),'checked_ct':len(rows),'docker_count':sum(a['kind']=='Docker' for r in rows for a in r['apps']),'rows':rows,'errors':[f"CT{r['ct']}: {e}" for r in rows for e in r['errors']]}
 payload=json.dumps(record,ensure_ascii=False)
 publish_code=r'''
@@ -169,7 +169,7 @@ for g in r['rows']:
  body+='<tr><td>CT'+esc(g['ct'])+' '+esc(g['name'])+'</td><td>'+esc(apt)+' APT-kandidater</td><td>Pakkelister: '+esc(age)+' døgn (lokal simulering)</td><td>'+esc('; '.join(g['errors']))+'</td></tr>'
  for a in g['apps']:
   color='red' if a['status']=='outdated' else 'green' if a['status']=='current' else 'inherit'
-  body+='<tr><td>'+esc(a['name'])+'</td><td>'+esc(a['version'])+'</td><td><a style="color:'+color+'" href="'+esc(a['source'])+'">'+esc(a['latest'])+'</a></td><td>'+esc(a.get('image',''))+' '+esc('Nyere image for samme tag' if a.get('image_update') else 'Registry lest' if a.get('registry_checked') else a.get('registry_error',''))+'</td></tr>'
+  body+='<tr><td>'+esc(a['name'])+'</td><td>'+esc(a['version'])+'</td><td><a style="color:'+color+'" href="'+esc(a['source'])+'">'+esc(a['latest'])+'</a></td><td>'+esc(a.get('image',''))+' '+esc('Avvikende image for samme tag; alder må bekreftes' if a.get('image_update') else 'Registry lest' if a.get('registry_checked') else a.get('registry_error',''))+'</td></tr>'
 block='<section id="'+tid+'" data-execution-id="'+esc(eid)+'"><h2>Automatisk versjonskontroll '+esc(node)+'</h2><p>n8n '+esc(eid)+' · '+esc(r['checked'])+' · '+str(r['checked_ct'])+'/'+str(r['expected_ct'])+' kjørende CT · '+str(r['docker_count'])+' Docker-containere. Uavklart betyr ikke oppdatert. Ingen apper endret.</p><table><thead><tr><th>App / CT</th><th>Installert / kandidater</th><th>Nyeste / listealder</th><th>Image / feil</th></tr></thead><tbody>'+body+'</tbody></table></section>'
 pat=r'<section id="'+tid+r'"[^>]*>.*?</section>'
 if re.search(pat,s,re.S): s=re.sub(pat,lambda m:block,s,flags=re.S)
