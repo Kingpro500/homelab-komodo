@@ -554,3 +554,12 @@ Workflow dWq4SNCldjI95WaM, autentisert POST /webhook/speedtest-auto-update-pilot
 Faktiske bevis:329572 kontrollert avvisning etter frisk v1.15.3, gjenopprettet v1.15.1-image og eksakt opprinnelig filtre. SQLite-integritetOK og1464måleresultater bevart; n8nerrorforventet.329584success normalv1.15.1→v1.15.3 med image- og databackup og god helse.329594success i trigger-modus CURRENT_NOOP, uten endret container-ID/image-ID/starttid. Andre containere uendret. Resultater publisert automatisk i appversjoner.html#speedtest-auto-update-pilot.
 
 Tilbakeføring av selve oppsettet: deaktiver kun workflow dWq4SNCldjI95WaM. Dozzle og de øvrige versjonsjobbene beholdes uendret. Kode og prosedyre: automations/speedtest-update-pilot/README.md.
+
+
+## Low-critical app update route — verified 13 December 2026
+
+- n8n workflow `6W6tj02t4cm4cFfv`, daily 07:00 Europe/Oslo; authenticated POST `/webhook/low-app-auto-update` on the existing CT310 n8n endpoint. Reuses the protected Homelab Audit Header credential; never print/export its value into documentation.
+- Fixed body fields: allowlisted `app` plus `mode` (`rehearse`, `apply`, `enable`); `all/daily` runs enrolled profiles serially. `watchtower/monitor` can only set the existing controller to monitor-only.
+- PC6 forced SSH wrapper calls `/usr/local/sbin/low-app-update.py`; only versioned profiles select node, running CT, Compose service and mounts. Guest engine `/usr/local/sbin/low-app-update-engine.py`; private archives `/var/backups/low-app-update/<profile>`, directories 0700/files 0600.
+- Enrollment and safe execution history: PC6 `/var/lib/low-app-update`. CT130 proof `/home/hermes/.hermes/state/low-app-auto-update-proof.json` (0600). Actual schedule test `330283` verified 14/14 publication and health.
+- Public status is only the officially published `appversjoner.html#low-app-auto-update`; all writes use CT120's `nettkart-publish`. Existing administrative transport/access rules still apply. This route grants no wildcard updates or authorization to modify excluded infrastructure.
