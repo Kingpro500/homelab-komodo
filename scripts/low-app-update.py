@@ -92,6 +92,8 @@ def one(app,mode,eid):
    try:
     status=ctops('unmark',p);r['ct_status']={k:status.get(k) for k in ['status','kvalitetssjekk','ok']}
    except Exception:r.update(ok=False,error='ct-ops unmark failed; work mark retained')
+ if app in history and history[app] and history[app][-1].get('execution_id')==eid:
+  history[app][-1]=r.copy();save('history.json',history)
  save('last-result.json',r);return r
 
 def main():
@@ -110,4 +112,4 @@ def main():
  print(json.dumps(r))
 if __name__=='__main__':
  try:main()
- except Exception as e:print(json.dumps({'ok':False,'published':False,'status':'COORDINATOR_PREFLIGHT_FAILED','error':str(e) if isinstance(e,AssertionError) else type(e).__name__}))
+ except Exception as e:print(json.dumps({'ok':False,'published':False,'profile':sys.argv[1] if len(sys.argv)>1 else None,'mode':sys.argv[2] if len(sys.argv)>2 else None,'execution_id':sys.argv[3] if len(sys.argv)>3 and sys.argv[3].isdecimal() else None,'status':'COORDINATOR_PREFLIGHT_FAILED','error':str(e) if isinstance(e,AssertionError) else type(e).__name__}))
