@@ -146,6 +146,17 @@ projects=sorted({a['project'] for r in rows for a in r['apps'] if a.get('project
 with cf.ThreadPoolExecutor(max_workers=6) as ex: releases=dict(zip(projects,ex.map(release,projects)))
 images=sorted({a['image'] for r in rows for a in r['apps'] if a['image']})
 with cf.ThreadPoolExecutor(max_workers=6) as ex: registries=dict(zip(images,ex.map(inspect,images)))
+official_versions={}
+for official_repo in ['postgres','mysql']:
+    if not any(image.split(':')[0].removeprefix('docker.io/').removeprefix('library/')==official_repo for image in images):continue
+    source='https://hub.docker.com/_/'+official_repo
+    try:
+        tags=get('https://hub.docker.com/v2/repositories/library/'+official_repo+'/tags?page_size=100&ordering=last_updated')['results']
+        versions=[tag['name'] for tag in tags if re.fullmatch(r'\d+\.\d+(?:\.\d+)?',tag['name'])]
+        if not versions:raise ValueError('no numeric stable official tags')
+        official_versions[official_repo]={'latest':max(versions,key=numbers),'source':source}
+    except Exception as error:official_versions[official_repo]={'latest':'Uavklart','source':source,'error':str(error)[:120]}
+
 for r in rows:
     for a in r['apps']:
         if a['image']:
@@ -154,8 +165,10 @@ for r in rows:
             a['image_update']=bool(reg.get('remote_manifest') and a.get('repo_digests') and reg['remote_manifest'] not in [x.split('@')[-1] for x in a['repo_digests']])
             a['registry_checked']=bool(reg.get('remote_manifest'))
         a.update(releases.get(a.get('project'),{'latest':'Uavklart','source':''}))
+        official_repo=a['image'].split(':')[0].removeprefix('docker.io/').removeprefix('library/')
+        if official_repo in official_versions:a.update(official_versions[official_repo])
         v,n=numbers(a['version']),numbers(a['latest'])
-        a['status']='outdated' if v and n and n>v else 'current' if v and n and n==v and not a.get('image_update') and not re.search(r'(alpha|beta|rc|dev)',a['version'],re.I) else 'unknown'
+        a['status']='outdated' if v and n and n>v else 'current' if v and n and n==v and not a.get('image_update') and not re.search(r'(alpha|beta|rc|dev|modif|dirty|nightly|snapshot)',a['version'],re.I) else 'unknown'
 record={'node':NODE,'execution_id':EID,'checked':dt.datetime.now(dt.timezone.utc).isoformat(),'expected_ct':len(guests),'checked_ct':len(rows),'docker_count':sum(a['kind']=='Docker' for r in rows for a in r['apps']),'rows':rows,'errors':[f"CT{r['ct']}: {e}" for r in rows for e in r['errors']]}
 payload=json.dumps(record,ensure_ascii=False)
 publish_code=r'''
