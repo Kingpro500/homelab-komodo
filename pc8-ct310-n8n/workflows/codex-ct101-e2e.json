@@ -57,7 +57,7 @@
       ],
       "parameters": {
         "authentication": "privateKey",
-        "command": "ct101-pilot",
+        "command": "ct101-pilot {{$execution.id}}",
         "cwd": "/"
       },
       "credentials": {
@@ -77,7 +77,7 @@
         100
       ],
       "parameters": {
-        "jsCode": "let r; try { r=JSON.parse($json.stdout); } catch(e) { r={ok:false,status:'FEILET',error:String($json.stderr||$json.stdout||e)}; } return [{json:{...r,n8n_execution_id:$execution.id}}];"
+        "jsCode": "let r; try { r=JSON.parse($json.stdout); } catch(e) { throw new Error('Ugyldig ct101-pilot JSON stdout: '+String($json.stderr||$json.stdout||e)); } if (r.ok !== true || r.published !== true || String(r.published_execution_id) !== String($execution.id)) { throw new Error('ct101-pilot validering feilet: '+JSON.stringify(r)); } return [{json:{...r,n8n_execution_id:$execution.id}}];"
       }
     }
   ],

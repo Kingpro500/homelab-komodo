@@ -7,7 +7,7 @@ import json, os, re, subprocess, sys, time
 V = r"\d{3,6}"
 ALLOWED = [r"audit", r"nightly", r"verify " + V, r"migrate %s pc\d+-ct%s-[a-z0-9-]{1,40}" % (V, V), r"map-check (?:all|%s(?: %s){0,99})" % (V, V), r"map-fix %s(?: %s){0,99}" % (V, V),
            r"mark %s [a-z0-9-]{2,20} [A-Za-z0-9æøåÆØÅ«» .,:/()→-]{3,140}" % V, r"unmark " + V,
-           r"plan-rename %s [a-z0-9][a-z0-9-]{0,39}(?: --start-stop)?(?: --running-stacks)?" % V, r"apply p\d{3,6}-[0-9a-f]{10}", r"ct101-pilot"]
+           r"plan-rename %s [a-z0-9][a-z0-9-]{0,39}(?: --start-stop)?(?: --running-stacks)?" % V, r"apply p\d{3,6}-[0-9a-f]{10}", r"ct101-pilot \d+"]
 raw = os.environ.get("SSH_ORIGINAL_COMMAND", "")
 cmd = re.sub(r"^\s*cd\s+\S+\s*(?:;|&&)\s*", "", raw).strip()
 try:
@@ -25,7 +25,10 @@ try:
         r = subprocess.run(["/usr/local/sbin/ct-periphery-migrate", *parts[1:]], capture_output=True, text=True, timeout=1500)
         out = json.dumps({"ok": r.returncode == 0, "status": "FERDIG" if r.returncode == 0 else "FEILET", "stdout": r.stdout[-6000:], "error": r.stderr[-1000:]}, ensure_ascii=False)
     elif parts[0] == "ct101-pilot":
-        r = subprocess.run(["/usr/local/sbin/ct101-pilot"], capture_output=True, text=True, timeout=200)
+        if len(parts) != 2 or not parts[1].isdigit():
+            print(json.dumps({"ok": False, "status": "AVVIST", "error": "ct101-pilot krever numerisk n8n execution ID"}, ensure_ascii=False))
+            sys.exit(0)
+        r = subprocess.run(["/usr/local/sbin/ct101-pilot", parts[1]], capture_output=True, text=True, timeout=200)
         out = r.stdout.strip() or json.dumps({"ok": False, "status": "FEILET", "error": r.stderr[-1000:]}, ensure_ascii=False)
     else:
         r = subprocess.run(["/usr/local/sbin/ct-ops", *parts], capture_output=True, text=True, timeout=1500)
