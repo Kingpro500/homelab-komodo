@@ -104,7 +104,7 @@
     "image": "germannewsmaker/myspeed:latest",
     "project": "pc6-ct120-network-tests",
     "compose": [
-      "/opt/komodo/stacks/pc6-ct120-network-tests/pc6-ct104-network-tests/docker-compose.yml"
+      "/opt/low-app-update/myspeed/compose.json"
     ],
     "rw": [
       "/opt/myspeed"
@@ -118,7 +118,32 @@
       ]
     ],
     "url": "http://127.0.0.1:5216/",
-    "contains": "MySpeed"
+    "contains": "MySpeed",
+    "managed_compose": {
+      "services": {
+        "myspeed": {
+          "image": "germannewsmaker/myspeed:latest",
+          "container_name": "myspeed",
+          "environment": {
+            "TZ": "Europe/Oslo"
+          },
+          "user": "",
+          "volumes": [
+            "/opt/myspeed:/myspeed/data"
+          ],
+          "ports": [
+            "5216:5216"
+          ],
+          "restart": "unless-stopped"
+        }
+      },
+      "networks": {
+        "default": {
+          "name": "pc6-ct120-network-tests_default",
+          "external": true
+        }
+      }
+    }
   },
   "smokeping-132": {
     "id": "smokeping-132",
@@ -256,7 +281,7 @@
     "image": "ghcr.io/flaresolverr/flaresolverr:latest",
     "project": "pc6-ct109-media-automation",
     "compose": [
-      "/opt/komodo/stacks/pc6-ct109-media-automation/pc6-ct109-media-automation/docker-compose.yml"
+      "/opt/low-app-update/flaresolverr/compose.json"
     ],
     "rw": [
       "/var/lib/docker/volumes/e5e9bf060e98653e38003ed63c4a0a5f3f1fc31c0ac21da94ff2a9be5e58b94b/_data"
@@ -270,7 +295,38 @@
       ]
     ],
     "url": "http://127.0.0.1:8191/",
-    "contains": "FlareSolverr is ready"
+    "contains": "FlareSolverr is ready",
+    "managed_compose": {
+      "services": {
+        "flaresolverr": {
+          "image": "ghcr.io/flaresolverr/flaresolverr:latest",
+          "container_name": "flaresolverr",
+          "environment": {
+            "TZ": "Europe/Oslo",
+            "LOG_LEVEL": "info"
+          },
+          "volumes": [
+            "existing-config:/config"
+          ],
+          "ports": [
+            "8191:8191"
+          ],
+          "restart": "unless-stopped"
+        }
+      },
+      "volumes": {
+        "existing-config": {
+          "name": "e5e9bf060e98653e38003ed63c4a0a5f3f1fc31c0ac21da94ff2a9be5e58b94b",
+          "external": true
+        }
+      },
+      "networks": {
+        "default": {
+          "name": "pc6-ct109-media-automation_default",
+          "external": true
+        }
+      }
+    }
   },
   "searxng": {
     "id": "searxng",

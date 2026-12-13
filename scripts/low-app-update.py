@@ -45,6 +45,12 @@ def one(app,mode,eid):
   payload={k:Path(__file__).with_name(k).read_text() for k in ['low-app-update-engine.py','low-app-profiles.json']}
   installed=sp.run(installargs,input=json.dumps(payload),text=True,capture_output=True,timeout=30)
   assert installed.returncode==0,'fixed guest helper installation failed'
+  if p.get('managed_compose'):
+   managed='import json,sys;from pathlib import Path;d=json.load(sys.stdin);p=Path(d["path"]);p.parent.mkdir(mode=0o700,parents=True,exist_ok=True);p.write_text(json.dumps(d["compose"],indent=2));p.chmod(0o600)'
+   installargs=['pct','exec',str(p['ct']),'--','python3','-c',managed]
+   if p['node']!='pc6':installargs=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','root@'+NODES[p['node']],shlex.join(installargs)]
+   configured=sp.run(installargs,input=json.dumps({'path':p['compose'][0],'compose':p['managed_compose']}),text=True,capture_output=True,timeout=30)
+   assert configured.returncode==0,'allowlisted standalone source installation failed' 
   args=['pct','exec',str(p['ct']),'--','python3','/usr/local/sbin/low-app-update-engine.py',app,mode,eid]
   if p['node']!='pc6':args=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','root@'+NODES[p['node']],shlex.join(args)]
   result=sp.run(args,text=True,capture_output=True,timeout=900)

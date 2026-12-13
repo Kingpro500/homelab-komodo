@@ -95,11 +95,11 @@ def check_policy(p,before,svc,config):
   assert not any(re.match(r'\s*alerts\s*=\s*\S',l) for l in text.splitlines() if not l.lstrip().startswith('#')),'active Smokeping target alerts exclude automatic update'
 
  assert before['State']['Running'],'preexisting stopped target'
- assert before['Config']['Image']==p['image'],'unexpected target image'
+ assert before['Config']['Image'].removeprefix('docker.io/')==p['image'].removeprefix('docker.io/'),'unexpected target image'
  assert before['Config']['Labels']['com.docker.compose.project']==p['project'],'unexpected compose project'
  assert before['Config']['Labels']['com.docker.compose.service']==p['service'],'unexpected compose service'
  assert mounts_key(before)==sorted(tuple(x) for x in p['mounts']),'mount inventory changed'
- assert svc['image']==p['image'] and not svc.get('build'),'compose image changed'
+ assert svc['image'].removeprefix('docker.io/')==p['image'].removeprefix('docker.io/') and not svc.get('build'),'compose image changed'
  env=dict(e.split('=',1) for e in before['Config'].get('Env',[]) if '=' in e)
  assert all(env.get(k)==str(v) for k,v in (svc.get('environment') or {}).items() if v is not None),'running environment differs from source'
  assert not svc.get('network_mode'),'custom network namespace requires separate plan'
@@ -192,6 +192,9 @@ def guest(app,mode,eid):
   run(command+['up','-d','--no-deps','--force-recreate','--pull','never',p['service']],90,backup/'deploy.log')
   r['candidate_health']=await_health(p);after=inspect(p['name']);r['candidate_version']=version(p,after)
   assert after['Image']==candidate,'target did not run pulled candidate image'
+  baseline={(d['file'],t):n for d in r['offline_sqlite'] for t,n in d['history_rows'].items()}
+  current={(d['file'],t):n for d in r['candidate_health']['sqlite'] for t,n in d['history_rows'].items()}
+  assert all(current.get(k,-1)>=n for k,n in baseline.items()),'application history decreased after update' 
   assert mounts_key(after)==mounts_key(before) and runtime_key(after)==runtime_key(before),'container access/ports changed'
   assert witnesses(p['name'])==w,'unrelated container changed'
   if mode=='rehearse':stage='controlled-rejection';raise RuntimeError('intentional candidate rejection')
@@ -225,7 +228,9 @@ def guest(app,mode,eid):
     r['status']='ROLLBACK_REHEARSAL_PASSED' if good and mode=='rehearse' and r['controlled_rejection'] else 'ROLLED_BACK' if good else 'ROLLBACK_FAILED'
    except Exception:r['status']='ROLLBACK_FAILED';r['rollback']['success']=False
   elif before:r.update(version_after=r.get('version_before'),image_after=old,others_unchanged=witnesses(p['name'])==w)
- finally:(backup/'result.json').write_text(json.dumps(r,indent=2))
+ finally:
+  r['changed']=changed
+  (backup/'result.json').write_text(json.dumps(r,indent=2))
  return r
 if __name__=='__main__':
  os.umask(0o077)
