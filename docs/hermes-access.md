@@ -72,3 +72,12 @@ Eksisterende n8n/Hermes-rute er avgrenset utvidet til fast Dozzle-operasjon på 
 
 ### Speedtest Tracker oppdateringspilot
 Samme eksisterende autentiserte n8n/Hermes-rute, snevert utvidet til kun speedtest-update-pilot apply/rehearse med numerisk execution-ID på CT120. Daglig06:35 Europe/Oslo etter verifisert image+data-backup, helse og faktisk gjenoppretting. Ingen ny credential, port eller generell shell. Faktiske bevis329572/329584/329594 og trygg stopp beskrives i docs/ACCESS-RUNBOOK.md.
+
+
+## Low-critical app update route — verified 13 December 2026
+
+- n8n workflow `6W6tj02t4cm4cFfv`, daily 07:00 Europe/Oslo; authenticated POST `/webhook/low-app-auto-update` on the existing CT310 n8n endpoint. Reuses the protected Homelab Audit Header credential; never print/export its value into documentation.
+- Fixed body fields: allowlisted `app` plus `mode` (`rehearse`, `apply`, `enable`); `all/daily` runs enrolled profiles serially. `watchtower/monitor` can only set the existing controller to monitor-only.
+- PC6 forced SSH wrapper calls `/usr/local/sbin/low-app-update.py`; only versioned profiles select node, running CT, Compose service and mounts. Guest engine `/usr/local/sbin/low-app-update-engine.py`; private archives `/var/backups/low-app-update/<profile>`, directories 0700/files 0600.
+- Enrollment and safe execution history: PC6 `/var/lib/low-app-update`. CT130 proof `/home/hermes/.hermes/state/low-app-auto-update-proof.json` (0600). Actual schedule test `330283` verified 14/14 publication and health.
+- Public status is only the officially published `appversjoner.html#low-app-auto-update`; all writes use CT120's `nettkart-publish`. Existing administrative transport/access rules still apply. This route grants no wildcard updates or authorization to modify excluded infrastructure.
