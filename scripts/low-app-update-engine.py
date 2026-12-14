@@ -110,7 +110,7 @@ def check_policy(p,before,svc,config):
   assert not any(re.match(r'\s*alerts\s*=\s*\S',l) for l in text.splitlines() if not l.lstrip().startswith('#')),'active Smokeping target alerts exclude automatic update'
 
  assert before['State']['Running'],'preexisting stopped target'
- assert before['Config']['Image'].removeprefix('docker.io/')==p['image'].removeprefix('docker.io/'),'unexpected target image'
+ assert before['Config']['Image'].removeprefix('docker.io/') in [x.removeprefix('docker.io/') for x in [p['image'],*p.get('allowed_previous_images',[])]],'unexpected target image'
  assert before['Config']['Labels']['com.docker.compose.project']==p['project'],'unexpected compose project'
  assert before['Config']['Labels']['com.docker.compose.service']==p['service'],'unexpected compose service'
  assert mounts_key(before)==sorted(tuple(x) for x in p['mounts']),'mount inventory changed'
