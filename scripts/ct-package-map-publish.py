@@ -1,0 +1,42 @@
+import json,sys,re,html,subprocess as sp,urllib.request
+from pathlib import Path
+x=json.load(sys.stdin);eid=x['execution_id'];p=Path('/opt/moved-services/nettkart-repo')
+assert not sp.check_output(['git','-C',str(p),'status','--porcelain'],text=True).strip(),'map source dirty'
+print((p/'docs/network-map/ENDRINGSLOGG.md').read_text().splitlines()[8:13],file=sys.stderr)
+f=p/'docs/network-map/appversjoner.html';s=f.read_text();old=s
+esc=lambda v:html.escape(str(v))
+rows=[]
+for r in x['history']:
+ rows.append('<tr>'+''.join('<td>'+esc(v)+'</td>' for v in [r['execution_id'],r.get('mode'),r.get('status'),r.get('version_before'),r.get('candidate_version',r.get('package_candidate')),r.get('version_after'),r.get('package_backup_verified',False),r.get('rollback',{}).get('success','ikke brukt'),r.get('others_unchanged',False)])+'</tr>')
+daily='aktivert' if x['enrolled'].get('ct134-compose') else 'ikke aktivert'
+section='<section id="ct-package-auto-update" class="notice" data-execution-id="'+eid+'"><h2>CT134: kontrollert Compose-pakkeoppdatering</h2><p>Kun docker-compose-plugin fra Docker sitt offisielle stabile Debian-lager, innen versjonsfamilie 5. Pakkehash mot signert APT-indeks, original pakke og installerte filhasher kontrolleres. Pakker med vedlikeholdsskript, tjenesteendringer, uventede filer eller nye avhengigheter avvises. Docker Engine og øvrige CT-pakker omfattes ikke. Daglig kl. 07:35 Oslo: '+daily+'.</p><table><thead><tr>'+''.join('<th><button type="button" onclick="sortAutomaticVersions(this)">'+h+'</button></th>' for h in ['n8n','Modus','Resultat','Før','Kandidat','Etter','Pakkebackup','Tilbakeføring','Containere uendret'])+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table><p>Helse: systemd-Periphery, ren dpkg-status, Docker Compose CLI og lesbare Smokeping RRD-data. Tilbakeføring verifiserer original pakkeversjon og eksakte opprinnelige filhasher, eiere og rettigheter. Ingen CT- eller containerrestart inngår.</p></section>'
+pat=r'<section id="ct-package-auto-update"[^>]*>.*?</section>'
+if re.search(pat,s,re.S):s=re.sub(pat,lambda m:section,s,count=1,flags=re.S)
+else:
+ anchor='<section id="update-rest-queue"';assert s.count(anchor)==1;s=s.replace(anchor,section+anchor,1)
+if x['history']:
+ r=x['history'][-1]
+ def update(m):
+  row=m.group(0)
+  if 'data-status=' not in row:return row
+  cells=re.findall(r'<td>(.*?)</td>',row,re.S)
+  if len(cells)<7:return row
+  plain=lambda t:html.unescape(re.sub('<[^>]+>','',t))
+  if plain(cells[0]).startswith('Docker Compose') and re.search(r'pc9\s*/\s*134\b',plain(cells[1])) and r.get('version_after'):
+   current=r['version_after'].lstrip('v');latest=r.get('package_candidate','').split('-')[0].lstrip('v')
+   state='current' if current==latest else 'outdated';cls='v-current' if state=='current' else 'v-new'
+   cells[2]='<span class="'+cls+'">'+esc(current)+'</span>'
+   cells[3]='<span class="'+cls+'">'+esc(latest)+'</span>'
+   cells[4]='Siste kontrollerte pakke' if state=='current' else 'Nyere pakke tilgjengelig'
+   cells[6]=re.sub(r'<p>CT-pakkekontroll .*?</p>','',cells[6],flags=re.S)+'<p>CT-pakkekontroll n8n '+eid+': '+esc(r['status'])+'.</p>'
+   prefix=row[:row.index('<td>')];prefix=re.sub(r'data-status="[^"]*"','data-status="'+state+'"',prefix)
+   return prefix+''.join('<td>'+c+'</td>' for c in cells)+'</tr>'
+  return row
+ s=re.sub(r'<tr\b[^>]*>.*?</tr>',update,s,flags=re.S)
+assert s.count('<details')==old.count('<details')
+assert re.findall(r'<div class="ct-method"[^>]*>.*?</div>',s)==re.findall(r'<div class="ct-method"[^>]*>.*?</div>',old)
+f.write_text(s)
+sp.run(['/usr/local/sbin/nettkart-publish','CT134 Compose pakkecanary n8n '+eid,'--av','codex','--berort','pc9 CT134'],cwd=p,check=True,stdout=sys.stderr)
+live=urllib.request.urlopen('http://10.0.0.124:3020/appversjoner.html').read().decode();assert section in live
+assert not sp.check_output(['git','-C',str(p),'status','--porcelain'],text=True).strip()
+print('published')

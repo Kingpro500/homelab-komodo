@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Bounded signed-package canary. Only Docker Compose CLI on CT134."""
+import subprocess as sp,json,os,sys,re,hashlib,tarfile,fcntl,shutil
+from pathlib import Path
+PACKAGE='docker-compose-plugin'
+BINARY=Path('/usr/libexec/docker/cli-plugins/docker-compose')
+def run(args,timeout=45,cwd=None):
+ r=sp.run(args,capture_output=True,text=True,timeout=timeout,cwd=cwd)
+ if r.returncode:raise RuntimeError('Fixed package command failed: '+args[0])
+ return r.stdout
+def sha(p):
+ h=hashlib.sha256()
+ with open(p,'rb') as f:
+  for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
+ return h.hexdigest()
+def installed():return run(['dpkg-query','-W','-f=$'+'{Version}',PACKAGE]).strip()
+def witnesses():
+ ids=run(['docker','ps','-aq']).split()
+ return {v['Name']:[v['Id'],v['Image'],v['State']['StartedAt'],v['State']['Status']] for v in json.loads(run(['docker','inspect',*ids]))} if ids else {}
+def health():
+ assert run(['systemctl','is-active','periphery']).strip()=='active'
+ assert run(['docker','ps','--format','{{.Names}}']).split()==['smokeping-slave'],'unexpected workload'
+ run(['docker','exec','smokeping-slave','sh','-c','f=$(find /data -type f -name "*.rrd" -print -quit); test -n "$f" && rrdtool info "$f" >/dev/null'],15)
+ assert not run(['dpkg','--audit']).strip(),'dpkg audit not clean'
+ return {'periphery':'active','rrd_readable':True,'compose':run(['docker','compose','version','--short']).strip()}
+def file_manifest():
+ paths=run(['dpkg-query','-L',PACKAGE]).splitlines();out={}
+ for name in paths:
+  p=Path(name)
+  if p.is_file():
+   assert not p.is_symlink()
+   assert str(p)==str(BINARY) or str(p).startswith('/usr/share/doc/'+PACKAGE+'/'),'unexpected package file'
+   st=p.stat();out[str(p)]={'sha256':sha(p),'mode':st.st_mode&0o777,'uid':st.st_uid,'gid':st.st_gid}
+ assert str(BINARY) in out
+ return out
+def expected_sha(version):
+ text=run(['apt-cache','show',PACKAGE+'='+version]);values=set()
+ for block in text.split('\n\n'):
+  fields=dict(line.split(': ',1) for line in block.splitlines() if ': ' in line and not line.startswith(' '))
+  if fields.get('Version')==version and fields.get('Architecture')=='amd64' and fields.get('SHA256'):values.add(fields['SHA256'])
+ assert len(values)==1,'ambiguous repository checksum'
+ return values.pop()
+def validate_deb(path,version,binary_sha=None):
+ assert run(['dpkg-deb','-f',str(path),'Package']).strip()==PACKAGE
+ assert run(['dpkg-deb','-f',str(path),'Version']).strip()==version
+ assert run(['dpkg-deb','-f',str(path),'Architecture']).strip()=='amd64'
+ control=path.parent/'control';control.mkdir(mode=0o700)
+ run(['dpkg-deb','--control',str(path),str(control)])
+ for n in ['preinst','postinst','prerm','postrm','triggers','conffiles']:
+  assert not (control/n).exists() or (control/n).stat().st_size==0,'maintainer script/config requires separate qualification'
+ proc=sp.Popen(['dpkg-deb','--fsys-tarfile',str(path)],stdout=sp.PIPE,stderr=sp.DEVNULL);found=False
+ with tarfile.open(fileobj=proc.stdout,mode='r|') as arc:
+  for m in arc:
+   name=m.name.removeprefix('./')
+   assert '..' not in Path(name).parts and not Path(name).is_absolute()
+   assert not m.issym() and not m.islnk(),'package symlink requires separate qualification'
+   if m.isfile():
+    assert name==str(BINARY).lstrip('/') or name.startswith('usr/share/doc/'+PACKAGE+'/'),'unexpected payload path'
+    if name==str(BINARY).lstrip('/'):
+     found=True;h=hashlib.sha256();f=arc.extractfile(m)
+     for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
+     if binary_sha:assert h.hexdigest()==binary_sha,'repository old binary differs from installed binary'
+ assert proc.wait(timeout=30)==0 and found
+def download(version,folder,binary_sha=None):
+ folder.mkdir(mode=0o700);wanted=expected_sha(version)
+ run(['apt-get','download',PACKAGE+'='+version],120,cwd=folder)
+ files=list(folder.glob('*.deb'));assert len(files)==1
+ path=files[0];assert sha(path)==wanted,'signed-index package checksum mismatch'
+ validate_deb(path,version,binary_sha);return path,wanted
+def execute(profile,mode,eid):
+ assert profile=='ct134-compose' and mode in ['rehearse','apply'] and eid.isdecimal()
+ os.umask(0o077);lock=open('/run/lock/ct-package-update.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ root=Path('/var/backups/ct-package-update')/profile;root.mkdir(parents=True,mode=0o700,exist_ok=True)
+ backup=root/(eid+'-'+mode);backup.mkdir(mode=0o700)
+ r={'ok':False,'profile':profile,'ct':134,'execution_id':eid,'mode':mode,'backup':str(backup),'changed':False,'rollback':{'attempted':False}}
+ changed=False;olddeb=None;before=None;manifest=None;stage='preflight'
+ try:
+  assert shutil.disk_usage(root).free>512*1024**2,'insufficient protected package backup space'
+  before=witnesses();r['pre_health']=health();old=installed();r['package_before']=old;r['version_before']=r['pre_health']['compose'];manifest=file_manifest()
+  stage='refresh-metadata'
+  u=sp.run(['apt-get','update','-o','Acquire::Retries=1','-o','Acquire::http::Timeout=15','-o','Acquire::https::Timeout=15'],capture_output=True,text=True,timeout=90)
+  assert u.returncode==0,'APT metadata refresh failed'
+  update=u.stdout+u.stderr
+  assert 'Failed to fetch' not in update and 'Some index files failed' not in update,'incomplete APT metadata'
+  policy=run(['apt-cache','policy',PACKAGE]);m=re.search(r'^\s*Candidate:\s*(\S+)',policy,re.M);assert m
+  candidate=m[1];r['package_candidate']=candidate
+  assert old.startswith('5.') and candidate.startswith('5.'),'major version outside qualified family'
+  block=re.search(r'^\s*(?:\*\*\*\s*)?'+re.escape(candidate)+r'\s+\d+\n(.*?)(?=^\s*(?:\*\*\*\s*)?\d+\.\d+[^\n]*\s+\d+\s*$|\Z)',policy,re.M|re.S)
+  assert block and 'https://download.docker.com/linux/debian trixie/stable amd64 Packages' in block[1],'candidate is not official Docker stable'
+  if candidate==old and mode=='apply':
+   r.update(ok=True,status='CURRENT_NOOP',version_after=health()['compose'],package_after=old,others_unchanged=witnesses()==before)
+   assert r['others_unchanged'];return r
+  simulation=run(['apt-get','-s','--only-upgrade','--no-install-recommends','install',PACKAGE+'='+candidate])
+  assert not re.search(r'^Remv ',simulation,re.M)
+  assert set(re.findall(r'^Inst (\S+)',simulation,re.M))<=set([PACKAGE]),'dependency changes outside package scope'
+  stage='backup'
+  olddeb,oldsha=download(old,backup/'original',manifest[str(BINARY)]['sha256'])
+  newdeb,newsha=download(candidate,backup/'candidate')
+  (backup/'original-files.json').write_text(json.dumps(manifest));(backup/'container-witnesses.json').write_text(json.dumps(before))
+  r.update(package_backup_verified=True,original_deb_sha256=oldsha,candidate_deb_sha256=newsha)
+  stage='install-candidate';changed=True
+  (backup/'install.log').write_text(run(['dpkg','-i',str(newdeb)],90))
+  assert installed()==candidate
+  r['candidate_health']=health();assert r['candidate_health']['compose'].lstrip('v')==candidate.split('-')[0]
+  assert witnesses()==before,'container runtime changed';r['candidate_version']=r['candidate_health']['compose']
+  if mode=='rehearse':stage='controlled-rejection';raise RuntimeError('intentional canary rejection')
+  r.update(ok=True,status='PACKAGE_UPDATED',version_after=r['candidate_version'],package_after=installed(),others_unchanged=True)
+ except Exception as exc:
+  r.update(status='PACKAGE_FAILED',failed_stage=stage,error=str(exc) if isinstance(exc,AssertionError) else 'Fixed package stage failed: '+stage)
+  if changed and olddeb:
+   r['rollback']['attempted']=True
+   try:
+    assert sha(olddeb)==r['original_deb_sha256'],'backup archive changed'
+    (backup/'rollback.log').write_text(run(['dpkg','-i',str(olddeb)],90))
+    assert installed()==r['package_before'] and file_manifest()==manifest,'original package not restored exactly'
+    r['post_health']=health();assert witnesses()==before,'container runtime changed'
+    r.update(version_after=r['post_health']['compose'],package_after=installed(),others_unchanged=True);r['rollback'].update(success=True,original_files_restored=True)
+    r['status']='ROLLBACK_REHEARSAL_PASSED' if mode=='rehearse' and stage=='controlled-rejection' else 'PACKAGE_ROLLED_BACK'
+   except Exception:r['status']='PACKAGE_ROLLBACK_FAILED';r['rollback']['success']=False
+  elif before:r.update(others_unchanged=witnesses()==before,version_after=r.get('version_before'))
+ finally:r['changed']=changed;(backup/'result.json').write_text(json.dumps(r,indent=2))
+ return r
+if __name__=='__main__':
+ try:r=execute(*sys.argv[1:])
+ except Exception as exc:r={'ok':False,'status':'PACKAGE_PREFLIGHT_FAILED','error':str(exc) if isinstance(exc,AssertionError) else type(exc).__name__}
+ print(json.dumps(r))

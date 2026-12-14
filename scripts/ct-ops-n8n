@@ -9,6 +9,7 @@ ALLOWED = [r"audit", r"nightly", r"verify " + V, r"migrate %s pc\d+-ct%s-[a-z0-9
            r"mark %s [a-z0-9-]{2,20} [A-Za-z0-9æøåÆØÅ«» .,:/()→-]{3,140}" % V, r"unmark " + V,
            r"plan-rename %s [a-z0-9][a-z0-9-]{0,39}(?: --start-stop)?(?: --running-stacks)?" % V, r"apply p\d{3,6}-[0-9a-f]{10}", r"ct101-pilot \d+", r"node-version-check (?:pc6|pc7|pc8|pc9) \d+",
            r"dozzle-update-pilot (?:rehearse|apply) \d+", r"speedtest-update-pilot (?:rehearse|apply) \d+", r"low-app-update watchtower monitor \d+", r"low-app-update all (?:daily|plan) \d+", r"low-app-update (?:it-tools|grovemap|searxng|beszel|myspeed|flaresolverr|koito|multi-scrobbler|grafana|smokeping-113|smokeping-132|smokeping-133|smokeping-134|diun|blackbox-120|healthchecks|gatus|prometheus-120|alertmanager-120|blackbox-104|vmalert-135|alloy-135) (?:rehearse|apply|enable) \d+"]
+ALLOWED.append(r"ct-package-update ct134-compose (?:rehearse|apply|enable|daily) \d+")
 raw = os.environ.get("SSH_ORIGINAL_COMMAND", "")
 cmd = re.sub(r"^\s*cd\s+\S+\s*(?:;|&&)\s*", "", raw).strip()
 try:
@@ -34,6 +35,9 @@ try:
     elif parts[0] == "node-version-check":
         r = subprocess.run(["/usr/local/sbin/node-version-collector.py", parts[1], parts[2]], capture_output=True, text=True, timeout=1500)
         out = r.stdout.strip() or json.dumps({"ok": False, "published": False, "published_execution_id": parts[2], "errors": [r.stderr[-1000:]]}, ensure_ascii=False)
+    elif parts[0] == "ct-package-update":
+        r = subprocess.run(["python3", "/usr/local/sbin/ct-package-update.py", parts[1], parts[2], parts[3]], capture_output=True, text=True, timeout=1200)
+        out = r.stdout.strip() or json.dumps({"ok":False,"published":False,"execution_id":parts[3],"error":"Package coordinator returned no result"})
     elif parts[0] == "low-app-update":
         r = subprocess.run(["python3", "/usr/local/sbin/low-app-update.py", parts[1], parts[2], parts[3]], capture_output=True, text=True, timeout=3600)
         out = r.stdout.strip() or json.dumps({"ok":False,"published":False,"execution_id":parts[3],"error":"Low-app coordinator returned no result"})
