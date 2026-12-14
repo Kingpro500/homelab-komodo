@@ -9,8 +9,8 @@ ALLOWED = [r"audit", r"nightly", r"verify " + V, r"migrate %s pc\d+-ct%s-[a-z0-9
            r"mark %s [a-z0-9-]{2,20} [A-Za-z0-9æøåÆØÅ«» .,:/()→-]{3,140}" % V, r"unmark " + V,
            r"plan-rename %s [a-z0-9][a-z0-9-]{0,39}(?: --start-stop)?(?: --running-stacks)?" % V, r"apply p\d{3,6}-[0-9a-f]{10}", r"ct101-pilot \d+", r"node-version-check (?:pc6|pc7|pc8|pc9) \d+",
            r"dozzle-update-pilot (?:rehearse|apply) \d+", r"speedtest-update-pilot (?:rehearse|apply) \d+", r"low-app-update watchtower monitor \d+", r"low-app-update all (?:daily|plan) \d+", r"low-app-update (?:it-tools|grovemap|searxng|beszel|myspeed|flaresolverr|koito|multi-scrobbler|grafana|smokeping-113|smokeping-132|smokeping-133|smokeping-134|diun|blackbox-120|healthchecks|gatus|prometheus-120|alertmanager-120|blackbox-104|vmalert-135|alloy-135) (?:rehearse|apply|enable) \d+"]
-ALLOWED.append(r"ct-package-update (?:ct104-compose|ct113-compose|ct114-compose|ct116-compose|ct123-compose|ct132-compose|ct133-compose|ct134-compose|ct135-compose|ct210-compose|ct340-compose|ct400-compose) (?:rehearse|apply|enable|daily|qualify) \d+")
-ALLOWED.append(r"ct-package-update (?:smokeping-batch|compose-batch-a|compose-batch-b|compose-batch-c) qualify \d+")
+ALLOWED.append(r"ct-package-update (?:ct104-compose|ct113-compose|ct114-compose|ct116-compose|ct123-compose|ct132-compose|ct133-compose|ct134-compose|ct135-compose|ct210-compose|ct340-compose|ct400-compose|ct101-compose|ct109-compose|ct117-compose|ct121-compose|ct122-compose|ct128-compose|ct143-compose|ct154-compose|ct155-compose|ct172-compose|ct215-compose|ct391-compose|ct112-compose|ct115-compose|ct124-compose|ct138-compose|ct139-compose|ct141-compose|ct126-compose|ct127-compose|ct129-compose|ct131-compose|ct136-compose|ct137-compose|ct103-compose|ct111-compose) (?:rehearse|apply|enable|daily|qualify) \d+")
+ALLOWED.append(r"ct-package-update (?:smokeping-batch|compose-batch-a|compose-batch-b|compose-batch-c|compose-batch-d|compose-batch-e|compose-batch-f|compose-batch-g|compose-batch-h|compose-batch-i|compose-batch-j|compose-batch-k|compose-batch-l) qualify \d+")
 ALLOWED.append(r"ct-package-update all daily \d+")
 raw = os.environ.get("SSH_ORIGINAL_COMMAND", "")
 cmd = re.sub(r"^\s*cd\s+\S+\s*(?:;|&&)\s*", "", raw).strip()
@@ -38,7 +38,7 @@ try:
         r = subprocess.run(["/usr/local/sbin/node-version-collector.py", parts[1], parts[2]], capture_output=True, text=True, timeout=1500)
         out = r.stdout.strip() or json.dumps({"ok": False, "published": False, "published_execution_id": parts[2], "errors": [r.stderr[-1000:]]}, ensure_ascii=False)
     elif parts[0] == "ct-package-update":
-        r = subprocess.run(["python3", "/usr/local/sbin/ct-package-update.py", parts[1], parts[2], parts[3]], capture_output=True, text=True, timeout=1200)
+        r = subprocess.run(["python3", "/usr/local/sbin/ct-package-update.py", parts[1], parts[2], parts[3]], capture_output=True, text=True, timeout=7200)
         out = r.stdout.strip() or json.dumps({"ok":False,"published":False,"execution_id":parts[3],"error":"Package coordinator returned no result"})
     elif parts[0] == "low-app-update":
         r = subprocess.run(["python3", "/usr/local/sbin/low-app-update.py", parts[1], parts[2], parts[3]], capture_output=True, text=True, timeout=3600)
