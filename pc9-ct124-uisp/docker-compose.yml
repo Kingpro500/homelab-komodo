@@ -12,4 +12,8 @@ services:
       - "443:443"
       - "2055:2055/udp"
     volumes:
-      - ./data:/config
+      - type: bind
+        source: /opt/uisp/data
+        target: /config
+        bind:
+          create_host_path: false
