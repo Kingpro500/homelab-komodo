@@ -85,3 +85,10 @@ Samme eksisterende autentiserte n8n/Hermes-rute, snevert utvidet til kun speedte
 ## UISP current route — verified 14 December 2026
 
 Controller: PC7 CT124, `https://10.0.0.195`, `/nms/api/v2.1`. Existing references: PC8 `/root/.config/claude/uisp.env` or local Codex `~/.codex/secure/homelab-uisp.env` (`UISP_TOKEN`, header `x-auth-token`; never print values). Root administrative path remains SSH to PC7 then `pct exec 124`. Stack/run directory `pc7-ct124-uisp`; persistent data `/opt/uisp/data`. Controller `/devices` returned 200 with two inventory records. Direct physical device reachability was not probed by this cleanup.
+
+
+## CT134 Compose package canary — fixed n8n route
+
+Authenticated POST /webhook/ct-package-auto-update on existing CT310 n8n. Reuses the existing Homelab Audit Header and PC6 forced SSH credential; no new key or general shell. Fixed profile ct134-compose; modes rehearse/apply/enable. PC6 /usr/local/sbin/ct-ops-n8n permits only ct-package-update ct134-compose (rehearse|apply|enable|daily) with a numeric execution ID, invoking scripts/ct-package-update.py. It requires fresh green ct-ops, then installs the reviewed guest engine on PC9/CT134. Only docker-compose-plugin from the official Docker stable APT repository, version family 5, is permitted. Held packages, maintainer scripts, conffiles, triggers, non-regular payloads, unexpected paths and dependency changes are blocked. Original signed .deb and installed file hashes/owners/modes are verified before mutation and on rollback. Container IDs/images/start times remain unchanged. No CT, Docker or application restart is part of this CLI-only canary.
+
+Private state PC6 /var/lib/ct-package-update and CT134 /var/backups/ct-package-update, root-only. Source workflow automations/ct-package-update/workflow.json. Daily 07:35 Europe/Oslo remains gated by successful matching rehearsal/apply and enable; first qualification evidence is published in appversjoner.html#ct-package-auto-update. The route does not authorize other packages, guests, full-upgrade or autoremove.
