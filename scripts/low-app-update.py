@@ -31,6 +31,11 @@ def watchtower_control(eid):
  if r.get('ok') or r.get('rollback',{}).get('success'):r['ct_status']=ctops('unmark',p)
  save('watchtower-control.json',r);return r
 
+def green_preflight(vmid):
+ result=sp.run([sys.executable,str(Path(__file__).with_name('green-ct-update-preflight.py')),str(vmid)],text=True,capture_output=True,timeout=220)
+ try:return json.loads(result.stdout.strip().splitlines()[-1])
+ except Exception:return {'ok':False,'status':'PREFLIGHT_BLOCKED','vmid':vmid,'deviations':['preflight returned invalid result']}
+
 def latest_release(p):
  try:
   with urllib.request.urlopen('https://github.com/'+p['release_repo']+'/releases/latest',timeout=12) as response:
@@ -42,6 +47,10 @@ def latest_release(p):
 def one(app,mode,eid):
  mark=False
  p=PROFILES[app];history=load('history.json',{});enrolled=load('enrolled.json',{})
+ preflight=green_preflight(p['ct'])
+ if not preflight.get('ok'):
+  blocked={'ok':False,'published':False,'profile':app,'execution_id':eid,'mode':mode,'status':'PREFLIGHT_BLOCKED','vmid':p['ct'],'deviations':preflight.get('deviations',[]),'identity':preflight.get('identity',{})}
+  save('last-result.json',blocked);return blocked
  if app in enrolled and not enrolled[app].get('rehearsal_proof'):
   saved=next((r for r in history.get(app,[]) if r.get('execution_id')==enrolled[app]['rehearsal'] and r.get('status')=='ROLLBACK_REHEARSAL_PASSED' and r.get('published')),None)
   if saved:enrolled[app]['rehearsal_proof']=saved;save('enrolled.json',enrolled)
