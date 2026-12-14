@@ -91,6 +91,8 @@ def health(p):
  for check in p.get('http_checks',[]):
   with urllib.request.urlopen(check['url'],timeout=15) as response:
    body=response.read().decode();assert response.status==200 and re.search(check['pattern'],body,re.M),'functional HTTP check failed'
+ if p.get('application_version_command'):
+  h['application_version']=run(p['application_version_command'],15).strip();assert h['application_version'],'application version missing'
  h['functional_http_checks']=len(p.get('http_checks',[]))
  h['sqlite']=sql_health(p['rw']);return h
 
@@ -179,7 +181,10 @@ def verify_image_archive(path,old):
     for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
     assert h.hexdigest()==m.name.rsplit('/',1)[-1],'image archive checksum mismatch'
 
-def guest(app,mode,eid):
+def assert_qualified_candidate(candidate,qualified):
+ if qualified:assert candidate==qualified,'candidate changed after successful rehearsal'
+
+def guest(app,mode,eid,qualified_candidate=''):
  os.umask(0o077);p=PROFILES[app]
  lock=open('/run/lock/low-app-update.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
  state=Path('/var/backups/low-app-update')/app;state.mkdir(mode=0o700,parents=True,exist_ok=True)
@@ -196,6 +201,7 @@ def guest(app,mode,eid):
   r.update(version_before=version(p,before),image_before=old,pre_health=health(p))
   stage='pull';run(command+['pull',p['service']],180,backup/'pull.log')
   candidate=json.loads(run(['docker','image','inspect',p['image']]))[0]['Id'];r['candidate_image']=candidate;r['same_image']=candidate==old
+  assert_qualified_candidate(candidate,qualified_candidate)
   if mode=='apply' and candidate==old:
    after=inspect(p['name']);assert [after['Id'],after['Image'],after['State']['StartedAt']]==[before['Id'],old,before['State']['StartedAt']],'current target changed'
    assert witnesses(p['name'])==w,'another container changed'
@@ -285,7 +291,8 @@ def guest(app,mode,eid):
 if __name__=='__main__':
  os.umask(0o077)
  try:
-  app,mode,eid=sys.argv[1:];assert app in PROFILES and mode in ['rehearse','apply'] and eid.isdecimal()
-  result=guest(app,mode,eid)
+  app,mode,eid=sys.argv[1:4];qualified=sys.argv[4] if len(sys.argv)==5 else '';assert len(sys.argv) in [4,5] and app in PROFILES and mode in ['rehearse','apply'] and eid.isdecimal()
+  result=guest(app,mode,eid,qualified)
  except Exception as error:result={'ok':False,'status':'PREFLIGHT_OR_TRANSPORT_FAILED','error':type(error).__name__}
  print(json.dumps(result))
+

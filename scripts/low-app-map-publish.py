@@ -32,7 +32,7 @@ for app,p in x['profiles'].items():
    text='<span class="'+cls+'">'+text+'</span>'
   cells.append('<td>'+text+'</td>')
  rows+='<tr data-profile="'+esc(app)+'" data-run="'+esc(last.get('execution_id',''))+'" data-result="'+esc(last.get('status','PLANNED'))+'">'+''.join(cells)+'</tr>'
-block='<section id="low-app-auto-update" class="notice" data-execution-id="'+esc(eid)+'"><h2>Automatiske oppdateringer — lite kritiske apper</h2><p>Fersk publisering: n8n '+esc(eid)+'. Daglig kl. 07:00 Europe/Oslo, én app om gangen. Bare apper med bestått imagebackup, konsistent databackup, kandidathelse, kontrollert tilbakeføring og vanlig kjøring aktiveres. Ingen OS-pakker installeres av denne løypen. Dozzle (06:15) og Speedtest Tracker (06:35) har egne, tidligere verifiserte løp.</p><p>Samme image testes ved gjenoppretting og tilbakeføring; det betyr ikke at en nyere appversjon er installert. Ved vanlig daglig kontroll uten nytt image beholdes containeren uten omstart. Oppdateringer på valgt utgiverkanal måles med imageidentitet; sikkerhetsrisiko vurderes separat.</p><table id="low-app-results" class="low-app-results"><thead><tr>'+''.join('<th><button type="button" onclick="sortAutomaticVersions(this)">'+v+'</button></th>' for v in ['App','Plassering','Før prøven','Prøvd ved innmelding','Gjeldende nå','Nyeste utgave / image','Backup','Tilbakeføring','Resultat','Daglig','n8n-kjøring','Avvik'])+'</tr></thead><tbody>'+rows+'</tbody></table><p>Avgrensning: DNS, innlogging, databaser som egen tjeneste, nettverksstyring, n8n/Hermes/Komodo, kart/NetBox/Gitea/PKI, backup, aktiv medieavspilling og tjenester som skriver til mediebiblioteker inngår ikke i gruppen lite kritiske apper. Uavklarte kilde- eller avhengighetsavvik står deaktivert med begrunnelse i tabellen.</p></section>'
+block='<section id="low-app-auto-update" class="notice" data-execution-id="'+esc(eid)+'"><h2>Kontrollerte appoppdateringer</h2><p>Fersk publisering: n8n '+esc(eid)+'. Daglig kl. 07:00 Europe/Oslo, én app om gangen. Bare apper med bestått imagebackup, konsistent databackup, kandidathelse, kontrollert tilbakeføring og vanlig kjøring aktiveres. Ingen OS-pakker installeres av denne løypen. Dozzle (06:15) og Speedtest Tracker (06:35) har egne, tidligere verifiserte løp.</p><p>Samme image testes ved gjenoppretting og tilbakeføring; det betyr ikke at en nyere appversjon er installert. Ved vanlig daglig kontroll uten nytt image beholdes containeren uten omstart. Oppdateringer på valgt utgiverkanal måles med imageidentitet; sikkerhetsrisiko vurderes separat.</p><table id="low-app-results" class="low-app-results"><thead><tr>'+''.join('<th><button type="button" onclick="sortAutomaticVersions(this)">'+v+'</button></th>' for v in ['App','Plassering','Før prøven','Prøvd ved innmelding','Gjeldende nå','Nyeste utgave / image','Backup','Tilbakeføring','Resultat','Daglig','n8n-kjøring','Avvik'])+'</tr></thead><tbody>'+rows+'</tbody></table><p>Avgrensning for den opprinnelige lavrisikogruppen: DNS, innlogging, databaser som egen tjeneste, nettverksstyring, n8n/Hermes/Komodo, kart/NetBox/Gitea/PKI, backup, aktiv medieavspilling og tjenester som skriver til mediebiblioteker inngår ikke i gruppen lite kritiske apper. Uavklarte kilde- eller avhengighetsavvik står deaktivert med begrunnelse i tabellen.</p></section>'
 scope=x.get('scope',{}).get('containers',[])
 if scope:
  scope_rows=''
@@ -70,7 +70,7 @@ def update(m):
   if not h:continue
   r=h[-1]
   if not (r.get('ok') or r.get('rollback',{}).get('success')):continue
-  if not cells[0].startswith(name+'<small>') or not cells[1].startswith(p['node']+' / '+str(p['ct'])):continue
+  if not cells[0].startswith(name+'<small>') or not re.match(re.escape(p['node'])+r'\s*/\s*'+str(p['ct'])+r'(?!\d)',html.unescape(re.sub('<[^>]*>','',cells[1]))):continue
   v=r.get('version_after')
   if not v:continue
   state,latest=version_state(r);current=state=='current'
@@ -84,12 +84,16 @@ def update(m):
    cells[6]=re.sub(r'Installasjonen inneholder ikke et bekreftet utgivelsesnummer.*?Ingen versjon er gjettet\.', 'Versjonen er bekreftet gjennom utgiverens kryptografisk identiske image-tag.',cells[6],flags=re.I|re.S)
    cells[6]=re.sub(r'<p>Versjonstagbevis.*?</p>','',cells[6],flags=re.S)+'<p>Versjonstagbevis: <a href="'+esc(p['version_evidence_url'])+'">Offisiell versjonstag med identisk OCI-index</a>.</p>' 
   cells[6]=re.sub(r'<p>Automatisk appkontroll .*?</p>','',cells[6],flags=re.S)+'<p>Automatisk appkontroll '+esc(app)+': n8n '+esc(r['execution_id'])+', imageidentitet og apphelse verifisert. '+('Ingen nyere image; ingen omstart.' if r['status']=='CURRENT_NOOP' else 'Backup og tilbakeføring spores i tabellen øverst.')+'</p>'
+  app_version=r.get('post_health',{}).get('application_version')
+  if app_version:
+   cells[6]=re.sub(r'<p>App og imageversjon.*?</p>','',cells[6],flags=re.S)+'<p>App og imageversjon: app '+esc(app_version)+', imageutgave '+esc(v)+'.</p>'
   prefix=row[:row.index('<td>')]
   prefix=re.sub(r'data-status="[^"]*"','data-status="'+state+'"',prefix)
   if r['status']=='UPDATED':
    prefix=re.sub(r'data-risk="[^"]*"','data-risk="unknown"',prefix)
    cells[5]=re.sub(r'<span class="risk-[^"]*">.*?</span>','<span class="risk-unknown">Uavklart etter oppdatering</span>',cells[5],count=1,flags=re.S)
-   cells[5]+='<p>Risiko må vurderes mot nytt image; tidligere kilder og vurdering er beholdt.</p>'
+   note='<p>Risiko må vurderes mot nytt image; tidligere kilder og vurdering er beholdt.</p>'
+   if note not in cells[5]:cells[5]+=note
   return prefix+''.join('<td>'+c+'</td>' for c in cells)+'</tr>'
  return row
 s=re.sub(r'<tr\b[^>]*>.*?</tr>',update,s,flags=re.S)
@@ -99,6 +103,29 @@ if main:
  for cls,status,label in [('v-new','outdated','aktive med nyere utgave'),('v-current','current','aktive på siste kontrollerte')]:
   count=sum('data-status="'+status+'"' in row for row in active)
   s=re.sub(r'(<b class="'+cls+r'">)\d+(</b>'+label+')',lambda m:m[1]+str(count)+m[2],s)
+
+def update_app_queue(text):
+ pat=r'<section id="update-batch-50"[^>]*>.*?</section>';m=re.search(pat,text,re.S)
+ if not m:return text
+ section=m[0]
+ def row_update(match):
+  row=match[0]
+  if 'data-queue-state=' not in row:return row
+  cells=re.findall(r'<td>(.*?)</td>',row,re.S);plain=lambda v:html.unescape(re.sub('<[^>]*>','',v))
+  if len(cells)!=6:return row
+  for app,p in x['profiles'].items():
+   if app not in x['enrolled'] or plain(cells[0])!=p['name'] or plain(cells[1]).strip()!=p['node']+' / '+str(p['ct']):continue
+   h=x['history'].get(app,[]);r=h[-1] if h else {}
+   if not r.get('ok') or not r.get('version_after'):return row
+   state,latest=version_state(r);cells[3]='<span class="'+('v-current' if state=='current' else 'v-new')+'">'+esc(r['version_after'])+'</span>';cells[4]=esc(latest);cells[5]='Oppdatert · n8n '+esc(r['execution_id'])+' · daglig aktiv'
+   prefix=re.sub(r'data-queue-state="[^"]*"','data-queue-state="updated"',row[:row.index('<td>')])
+   return prefix+''.join('<td>'+c+'</td>' for c in cells)+'</tr>'
+  return row
+ section=re.sub(r'<tr\b[^>]*>.*?</tr>',row_update,section,flags=re.S)
+ count=len(re.findall(r'<tr\b[^>]*data-queue-state="updated"',section));section=re.sub(r'\d+ av 50 er oppdatert',str(count)+' av 50 er oppdatert',section,count=1)
+ return text[:m.start()]+section+text[m.end():]
+s=update_app_queue(s)
+
 file.write_text(s)
 sp.run(['/usr/local/sbin/nettkart-publish','Lite kritiske apper: prøver og daglig status n8n '+eid,'--av','codex'],check=True,stdout=sys.stderr)
 live=urllib.request.urlopen('http://10.0.0.124:3020/appversjoner.html',timeout=15).read().decode();assert 'id="low-app-auto-update" class="notice" data-execution-id="'+eid+'"' in live

@@ -3,6 +3,7 @@
 import fcntl,json,os,shlex,subprocess as sp,sys,time,urllib.request
 from pathlib import Path
 PROFILES=json.loads(Path(__file__).with_name('low-app-profiles.json').read_text());NODES={'pc6':'10.0.0.120','pc7':'10.0.0.107','pc8':'10.0.0.102','pc9':'10.0.0.103'}
+BATCHES={'gui-app-batch':['krusader-340','qdirstat-340']}
 STATE=Path('/var/lib/low-app-update');STATE.mkdir(mode=0o700,exist_ok=True)
 def load(n,default):
  p=STATE/n;return json.loads(p.read_text()) if p.exists() else default
@@ -55,10 +56,8 @@ def one(app,mode,eid):
   saved=next((r for r in history.get(app,[]) if r.get('execution_id')==enrolled[app]['rehearsal'] and r.get('status')=='ROLLBACK_REHEARSAL_PASSED' and r.get('published')),None)
   if saved:enrolled[app]['rehearsal_proof']=saved;save('enrolled.json',enrolled)
  if mode=='enable':
-  h=history.get(app,[]);rb=[r for r in h if r.get('status')=='ROLLBACK_REHEARSAL_PASSED' and r.get('rollback',{}).get('success') and r.get('image_backup_verified') and r.get('data_backup_verified') and r.get('published')]
-  assert rb,'verified rehearsal proof missing'
-  good=[r for r in h if r.get('ok') and r.get('mode')=='apply' and r.get('published') and int(r['execution_id'])>int(rb[-1]['execution_id'])]
-  assert good,'verified apply after rehearsal missing'
+  trial,applied=enrollment_proof(history.get(app,[]),app)
+  rb=[trial];good=[applied]
   previous=dict(enrolled)
   enrolled[app]={'rehearsal':rb[-1]['execution_id'],'apply':good[-1]['execution_id'],'enabled_execution':eid,'rehearsal_proof':rb[-1]};save('enrolled.json',enrolled)
   try:publish(eid)
@@ -66,8 +65,11 @@ def one(app,mode,eid):
    save('enrolled.json',previous)
    raise
   return {'ok':True,'published':True,'profile':app,'execution_id':eid,'status':'DAILY_ENABLED','proof':enrolled[app]}
- if mode=='apply' and app in enrolled:
-  pass
+ qualified=''
+ if mode=='apply' and app not in enrolled:
+  trials=[v for v in history.get(app,[]) if v.get('status')=='ROLLBACK_REHEARSAL_PASSED' and v.get('published') and v.get('rollback',{}).get('success')]
+  assert trials,'verified rehearsal required before first apply'
+  qualified=trials[-1]['candidate_image']
  drift=json.load(urllib.request.urlopen('http://10.0.0.135:9118/drift',timeout=15));assert drift.get('level')!='kritisk','red drift blocks new work'
  r={'ok':False,'published':False,'profile':app,'execution_id':eid,'mode':mode,'status':'TRANSPORT_FAILED'}
  try:
@@ -88,7 +90,7 @@ def one(app,mode,eid):
    if p['node']!='pc6':installargs=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','root@'+NODES[p['node']],shlex.join(installargs)]
    configured=sp.run(installargs,input=json.dumps({'path':p.get('managed_compose_path',p['compose'][0]),'compose':p['managed_compose']}),text=True,capture_output=True,timeout=30)
    assert configured.returncode==0,'allowlisted standalone source installation failed' 
-  args=['pct','exec',str(p['ct']),'--','python3','/usr/local/sbin/low-app-update-engine.py',app,mode,eid]
+  args=['pct','exec',str(p['ct']),'--','python3','/usr/local/sbin/low-app-update-engine.py',app,mode,eid,qualified]
   if p['node']!='pc6':args=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','root@'+NODES[p['node']],shlex.join(args)]
   result=sp.run(args,text=True,capture_output=True,timeout=900)
   r=json.loads(result.stdout.strip().splitlines()[-1]);assert str(r.get('execution_id'))==eid,'guest result identity mismatch'
@@ -106,10 +108,37 @@ def one(app,mode,eid):
   history[app][-1]=r.copy();save('history.json',history)
  save('last-result.json',r);return r
 
+
+def enrollment_proof(history,app):
+ trials=[(i,r) for i,r in enumerate(history) if r.get('profile')==app and r.get('status')=='ROLLBACK_REHEARSAL_PASSED' and r.get('rollback',{}).get('success') and r.get('rollback',{}).get('restored_tree_verified') and r.get('image_backup_verified') and r.get('data_backup_verified') and r.get('others_unchanged') and r.get('published')]
+ assert trials,'verified target restore proof missing'
+ index,trial=trials[-1]
+ good=[r for r in history[index+1:] if r.get('profile')==app and r.get('mode')=='apply' and r.get('ok') and r.get('published') and r.get('others_unchanged') and r.get('candidate_image')==trial.get('candidate_image') and r.get('image_after')==trial.get('candidate_image')]
+ assert good,'matching published candidate apply after restore missing'
+ return trial,good[-1]
+
+def qualify(app,eid):
+ trial=one(app,'rehearse',eid)
+ assert trial.get('status')=='ROLLBACK_REHEARSAL_PASSED' and trial.get('rollback',{}).get('success') and trial.get('rollback',{}).get('restored_tree_verified') and trial.get('published'),'target restoration did not pass'
+ applied=one(app,'apply',eid)
+ assert applied.get('ok') and applied.get('published') and applied.get('others_unchanged'),'target apply did not pass'
+ enabled=one(app,'enable',eid)
+ assert enabled.get('ok') and enabled.get('published'),'target daily enrollment did not pass'
+ return {'ok':True,'published':True,'profile':app,'execution_id':eid,'status':'QUALIFIED_AND_DAILY_ENABLED','stages':[trial,applied,enabled]}
+
 def main():
- os.umask(0o077);app,mode,eid=sys.argv[1:];assert eid.isdecimal() and (app in PROFILES and mode in ['rehearse','apply','enable'] or app=='all' and mode in ['daily','plan'] or app=='watchtower' and mode=='monitor')
+ os.umask(0o077);app,mode,eid=sys.argv[1:];assert eid.isdecimal() and (app in PROFILES and mode in ['rehearse','apply','enable','qualify'] or app in BATCHES and mode=='qualify' or app=='all' and mode in ['daily','plan'] or app=='watchtower' and mode=='monitor')
  lock=open('/run/lock/low-app-update-coordinator.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
- if mode=='monitor':r=watchtower_control(eid)
+ if app in BATCHES:
+  out=[]
+  for key in BATCHES[app]:
+   if key in load('enrolled.json',{}):continue
+   try:out.append(qualify(key,eid))
+   except Exception as exc:out.append({'profile':key,'ok':False,'published':False,'status':'TARGET_BLOCKED','error':str(exc) if isinstance(exc,AssertionError) else type(exc).__name__})
+  ok=bool(out) and all(v.get('ok') and v.get('published') for v in out)
+  r={'ok':ok,'published':ok,'execution_id':eid,'status':'BATCH_FINISHED' if ok else 'BATCH_HAS_BLOCKERS','results':out};save('batch-last-result.json',r)
+ elif mode=='qualify':r=qualify(app,eid)
+ elif mode=='monitor':r=watchtower_control(eid)
  elif mode=='plan':publish(eid);r={'ok':True,'published':True,'execution_id':eid,'status':'PLAN_PUBLISHED'}
  elif mode=='daily':
   approved=load('enrolled.json',{});assert approved,'no app has passed enrollment tests';out=[]

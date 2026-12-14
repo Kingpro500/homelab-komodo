@@ -860,5 +860,143 @@
     ],
     "version_command_pattern": "\\bv([0-9]+\\.[0-9]+\\.[0-9]+)\\b",
     "release_repo": "grafana/alloy"
+  },
+  "krusader-340": {
+    "id": "krusader-340",
+    "ct": 340,
+    "node": "pc6",
+    "name": "krusader",
+    "service": "krusader",
+    "project": "pc6-ct340-krusader",
+    "compose": [
+      "/opt/komodo/stacks/pc6-ct340-krusader/pc6-ct340-krusader/docker-compose.yml"
+    ],
+    "image": "jlesage/krusader:latest",
+    "mounts": [
+      [
+        "/media",
+        "/media",
+        true,
+        "bind"
+      ],
+      [
+        "/opt/krusader",
+        "/config",
+        true,
+        "bind"
+      ],
+      [
+        "/var/lib/docker/volumes/c7dd090033662195d1c549f51c905fef5e916ab4e9df1f11a0ef5431531004be/_data",
+        "/storage",
+        true,
+        "volume"
+      ]
+    ],
+    "rw": [
+      "/opt/krusader",
+      "/var/lib/docker/volumes/c7dd090033662195d1c549f51c905fef5e916ab4e9df1f11a0ef5431531004be/_data"
+    ],
+    "url": "http://127.0.0.1:8098/",
+    "contains": "krusader",
+    "release_repo": "jlesage/docker-krusader",
+    "version_command": [
+      "docker",
+      "exec",
+      "krusader",
+      "cat",
+      "/etc/cont-env.d/DOCKER_IMAGE_VERSION"
+    ],
+    "version_command_pattern": "v?([0-9]+[.][0-9]+[.][0-9]+)",
+    "application_version_command": [
+      "docker",
+      "exec",
+      "krusader",
+      "cat",
+      "/etc/cont-env.d/APP_VERSION"
+    ]
+  },
+  "qdirstat-340": {
+    "id": "qdirstat-340",
+    "ct": 340,
+    "node": "pc6",
+    "name": "qdirstat",
+    "service": "qdirstat",
+    "project": "pc6-ct340-additional-services-v2",
+    "compose": [
+      "/opt/komodo/repos/homelab-komodo/pc6-ct340-additional-services/docker-compose.yml"
+    ],
+    "image": "jlesage/qdirstat:latest",
+    "mounts": [
+      [
+        "/backups",
+        "/backups",
+        true,
+        "bind"
+      ],
+      [
+        "/isos",
+        "/isos",
+        true,
+        "bind"
+      ],
+      [
+        "/media",
+        "/media",
+        true,
+        "bind"
+      ],
+      [
+        "/obsidian-vaults",
+        "/obsidian-vaults",
+        true,
+        "bind"
+      ],
+      [
+        "/opt/qdirstat-jlesage",
+        "/config",
+        true,
+        "bind"
+      ],
+      [
+        "/photos",
+        "/photos",
+        true,
+        "bind"
+      ],
+      [
+        "/proxmox-iso",
+        "/proxmox-iso",
+        true,
+        "bind"
+      ],
+      [
+        "/var/lib/docker/volumes/e758a7d143d514c9b9c7f66928453dacc1cf7b3ec01487497cd19c8d247a8601/_data",
+        "/storage",
+        true,
+        "volume"
+      ]
+    ],
+    "rw": [
+      "/opt/qdirstat-jlesage",
+      "/var/lib/docker/volumes/e758a7d143d514c9b9c7f66928453dacc1cf7b3ec01487497cd19c8d247a8601/_data"
+    ],
+    "url": "http://127.0.0.1:5800/",
+    "contains": "qdirstat",
+    "release_repo": "jlesage/docker-qdirstat",
+    "version_command": [
+      "docker",
+      "exec",
+      "qdirstat",
+      "cat",
+      "/etc/cont-env.d/DOCKER_IMAGE_VERSION"
+    ],
+    "version_command_pattern": "v?([0-9]+[.][0-9]+[.][0-9]+)",
+    "application_version_command": [
+      "docker",
+      "exec",
+      "qdirstat",
+      "cat",
+      "/etc/cont-env.d/APP_VERSION"
+    ]
   }
 }
