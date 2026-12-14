@@ -30,7 +30,7 @@ services:
     depends_on:
       - victorialogs
   vmalert:
-    image: victoriametrics/vmalert:v1.131.0
+    image: victoriametrics/vmalert:latest
     container_name: vmalert
     restart: unless-stopped
     command:

@@ -1,3 +1,5 @@
 # vmalert CT135 qualification
 
 Candidate profile only: not enrolled for daily updates. Canonical stack remains v1.131.0 until qualified and controlled source alignment. Temporary managed compose preserves existing project, command, entrypoint, ports and read-only rules bind with existing external network. No writable data mounts. All three rules were inactive and healthy before qualification. Require image/config backup and real rollback, rule API health and successful config reload. Production apply must align canonical GitHub/Komodo source without updating Alloy or VictoriaLogs incidentally.
+
+Qualification 334559 exercised candidate v1.158.0 and restored v1.131.0 successfully; image/config backup, health and unchanged neighbors verified and published. Apply 334574 upgraded to v1.158.0 with unchanged neighbors. Canonical compose now follows latest, and fixed n8n profile uses that same canonical file. During source publication, Core is temporarily restricted to vmalert only, --no-deps and --pull never, to preserve Alloy/VictoriaLogs images and processes. Daily enrollment remains gated on a successful canonical-source check.
