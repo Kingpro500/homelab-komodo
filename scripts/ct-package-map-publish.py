@@ -7,9 +7,9 @@ f=p/'docs/network-map/appversjoner.html';s=f.read_text();old=s
 esc=lambda v:html.escape(str(v))
 rows=[]
 for r in x['history']:
- rows.append('<tr>'+''.join('<td>'+esc(v)+'</td>' for v in [r['execution_id'],r.get('mode'),r.get('status'),r.get('version_before'),r.get('candidate_version',r.get('package_candidate')),r.get('version_after'),r.get('package_backup_verified',False),r.get('rollback',{}).get('success','ikke brukt'),r.get('others_unchanged',False)])+'</tr>')
-daily='aktivert' if x['enrolled'].get('ct134-compose') else 'ikke aktivert'
-section='<section id="ct-package-auto-update" class="notice" data-execution-id="'+eid+'"><h2>CT134: kontrollert Compose-pakkeoppdatering</h2><p>Kun docker-compose-plugin fra Docker sitt offisielle stabile Debian-lager, innen versjonsfamilie 5. Pakkehash mot signert APT-indeks, original pakke og installerte filhasher kontrolleres. Pakker med vedlikeholdsskript, tjenesteendringer, uventede filer eller nye avhengigheter avvises. Docker Engine og øvrige CT-pakker omfattes ikke. Daglig kl. 07:35 Oslo: '+daily+'.</p><table><thead><tr>'+''.join('<th><button type="button" onclick="sortAutomaticVersions(this)">'+h+'</button></th>' for h in ['n8n','Modus','Resultat','Før','Kandidat','Etter','Pakkebackup','Tilbakeføring','Containere uendret'])+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table><p>Helse: systemd-Periphery, ren dpkg-status, Docker Compose CLI og lesbare Smokeping RRD-data. Tilbakeføring verifiserer original pakkeversjon og eksakte opprinnelige filhasher, eiere og rettigheter. Ingen CT- eller containerrestart inngår.</p></section>'
+ rows.append('<tr>'+''.join('<td>'+esc(v)+'</td>' for v in [r.get('profile'),r.get('node','pc9')+' / '+str(r.get('ct',134)),r['execution_id'],r.get('mode'),r.get('status'),r.get('version_before'),r.get('candidate_version',r.get('package_candidate')),r.get('version_after'),r.get('package_backup_verified',False),r.get('rollback',{}).get('success','ikke brukt'),r.get('others_unchanged',False)])+'</tr>')
+daily='aktivert for '+', '.join(sorted(x['enrolled'])) if x['enrolled'] else 'ikke aktivert'
+section='<section id="ct-package-auto-update" class="notice" data-execution-id="'+eid+'"><h2>CT-bolker: kontrollert Compose-pakkeoppdatering</h2><p>Kun docker-compose-plugin fra Docker sitt offisielle stabile Debian-lager, innen versjonsfamilie 5. Pakkehash mot signert APT-indeks, original pakke og installerte filhasher kontrolleres. Pakker med vedlikeholdsskript, tjenesteendringer, uventede filer eller nye avhengigheter avvises. Docker Engine og øvrige CT-pakker omfattes ikke. Daglig kl. 07:35 Oslo: '+daily+'.</p><table><thead><tr>'+''.join('<th><button type="button" onclick="sortAutomaticVersions(this)">'+h+'</button></th>' for h in ['Profil','Plassering','n8n','Modus','Resultat','Før','Kandidat','Etter','Pakkebackup','Tilbakeføring','Containere uendret'])+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table><p>Helse: systemd-Periphery, ren dpkg-status, Docker Compose CLI og lesbare Smokeping RRD-data. Tilbakeføring verifiserer original pakkeversjon og eksakte opprinnelige filhasher, eiere og rettigheter. Ingen CT- eller containerrestart inngår.</p></section>'
 pat=r'<section id="ct-package-auto-update"[^>]*>.*?</section>'
 if re.search(pat,s,re.S):s=re.sub(pat,lambda m:section,s,count=1,flags=re.S)
 else:
@@ -22,8 +22,9 @@ if x['history']:
   cells=re.findall(r'<td>(.*?)</td>',row,re.S)
   if len(cells)<7:return row
   plain=lambda t:html.unescape(re.sub('<[^>]+>','',t))
-  if plain(cells[0]).startswith('Docker Compose') and re.search(r'pc9\s*/\s*134(?!\d)',plain(cells[1])) and r.get('version_after'):
-   current=r['version_after'].lstrip('v');latest=r.get('package_candidate','').split('-')[0].lstrip('v')
+  if not (r.get('package_latest') or r.get('package_candidate')):return row
+  if plain(cells[0]).startswith('Docker Compose') and re.search(re.escape(r.get('node','pc9'))+r'\s*/\s*'+str(r.get('ct',134))+r'(?!\d)',plain(cells[1])) and r.get('version_after'):
+   current=r['version_after'].lstrip('v');latest=(r.get('package_latest') or r.get('package_candidate','')).split('-')[0].lstrip('v')
    state='current' if current==latest else 'outdated';cls='v-current' if state=='current' else 'v-new'
    cells[2]='<span class="'+cls+'">'+esc(current)+'</span>'
    cells[3]='<span class="'+cls+'">'+esc(latest)+'</span>'
@@ -49,7 +50,7 @@ if x['history'] and r.get('version_after'):
  matches=[]
  for row in re.findall(r'<tr\b[^>]*>.*?</tr>',live,re.S):
   cells=re.findall(r'<td>(.*?)</td>',row,re.S)
-  if 'data-status=' in row and len(cells)>=7 and clean(cells[0]).startswith('Docker Compose') and re.search(r'pc9\s*/\s*134(?!\d)',clean(cells[1])):matches.append(cells)
+  if 'data-status=' in row and len(cells)>=7 and clean(cells[0]).startswith('Docker Compose') and re.search(re.escape(r.get('node','pc9'))+r'\s*/\s*'+str(r.get('ct',134))+r'(?!\d)',clean(cells[1])):matches.append(cells)
  assert len(matches)==1 and clean(matches[0][2])==r['version_after'].lstrip('v'),'published package version row does not match result'
 
 assert not sp.check_output(['git','-C',str(p),'status','--porcelain'],text=True).strip()
