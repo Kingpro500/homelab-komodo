@@ -52,6 +52,10 @@ def sql_health(paths):
 
 def version(p,v):
  if v['Image'] in p.get('known_image_versions',{}):return p['known_image_versions'][v['Image']]
+ if p.get('version_url'):
+  text=urllib.request.urlopen(p['version_url'],timeout=8).read().decode()
+  m=re.search(p['version_pattern'],text);assert m,'version metric missing'
+  return m[1]
  label=v['Config'].get('Labels',{}).get('org.opencontainers.image.version')
  if p['id']=='diun':return run(p['health_command'],15).strip()
  if p['id']=='grafana':return json.load(urllib.request.urlopen(p['url'],timeout=8))['version']
@@ -82,6 +86,10 @@ def health(p):
  if p['id'].startswith('smokeping-'):
   run(['docker','exec',p['name'],'sh','-c','f=$(find /data -type f -name "*.rrd" -print -quit); test -n "$f" && rrdtool info "$f" >/dev/null'],15)
   h['rrd_readable']=True
+ for check in p.get('http_checks',[]):
+  with urllib.request.urlopen(check['url'],timeout=15) as response:
+   body=response.read().decode();assert response.status==200 and re.search(check['pattern'],body,re.M),'functional HTTP check failed'
+ h['functional_http_checks']=len(p.get('http_checks',[]))
  h['sqlite']=sql_health(p['rw']);return h
 
 def await_health(p):
