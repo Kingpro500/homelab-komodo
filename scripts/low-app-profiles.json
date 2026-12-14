@@ -807,5 +807,112 @@
       }
     ],
     "release_repo": "VictoriaMetrics/VictoriaMetrics"
+  },
+  "alloy-135": {
+    "id": "alloy-135",
+    "ct": 135,
+    "node": "pc9",
+    "name": "alloy",
+    "service": "alloy",
+    "image": "grafana/alloy:latest",
+    "allowed_previous_images": [
+      "grafana/alloy:v1.10.0"
+    ],
+    "project": "pc9-ct135-loki",
+    "compose": [
+      "/opt/low-app-update/alloy-135/compose.json"
+    ],
+    "rw": [
+      "/var/lib/docker/volumes/pc9-ct135-loki_alloy-data/_data"
+    ],
+    "mounts": [
+      [
+        "/etc/komodo/stacks/pc9-ct135-loki/pc9-ct135-loki/alloy.alloy",
+        "/etc/alloy/config.alloy",
+        false,
+        "bind"
+      ],
+      [
+        "/var/run/docker.sock",
+        "/var/run/docker.sock",
+        false,
+        "bind"
+      ],
+      [
+        "/var/lib/docker/volumes/pc9-ct135-loki_alloy-data/_data",
+        "/var/lib/alloy/data",
+        true,
+        "volume"
+      ]
+    ],
+    "health_command": [
+      "python3",
+      "-c",
+      "import subprocess as s,json,re\ns.run(['docker','exec','alloy','alloy','validate','/etc/alloy/config.alloy'],check=True,capture_output=True,timeout=8)\nv=json.loads(s.check_output(['docker','inspect','alloy'],text=True))[0]\ncode=\"import urllib.request,json; a=urllib.request.urlopen('http://127.0.0.1:12345/-/ready',timeout=4); assert a.status==200; t=urllib.request.urlopen('http://127.0.0.1:12345/metrics',timeout=4).read().decode(); print(json.dumps(t))\"\nm=json.loads(s.check_output(['nsenter','-t',str(v['State']['Pid']),'-n','--','python3','-c',code],text=True,timeout=10))\ndef values(name):return [float(l.rsplit(' ',1)[1]) for l in m.splitlines() if l.startswith(name+'{') or l.startswith(name+' ')]\nassert sum(values('loki_write_sent_entries_total'))>0,'no delivered log entries'\nassert sum(values('loki_write_dropped_entries_total'))==0,'dropped log entries'\nassert any(l.startswith('alloy_component_controller_running_components') and 'health_type=\"healthy\"' in l and float(l.rsplit(' ',1)[1])>=4 for l in m.splitlines()),'component not healthy'\nassert not any(l.startswith('alloy_component_controller_running_components') and 'health_type=\"unhealthy\"' in l and float(l.rsplit(' ',1)[1])>0 for l in m.splitlines()),'unhealthy components'\nprint('ALLOY_HEALTH_OK: valid config, ready, healthy components, delivered logs, zero drops')\n"
+    ],
+    "health_contains": "ALLOY_HEALTH_OK",
+    "version_command": [
+      "docker",
+      "exec",
+      "alloy",
+      "alloy",
+      "--version"
+    ],
+    "version_command_pattern": "\\bv([0-9]+\\.[0-9]+\\.[0-9]+)\\b",
+    "release_repo": "grafana/alloy",
+    "managed_compose": {
+      "services": {
+        "alloy": {
+          "restart": "unless-stopped",
+          "container_name": "alloy",
+          "command": [
+            "run",
+            "--server.http.listen-addr=127.0.0.1:12345",
+            "--storage.path=/var/lib/alloy/data",
+            "/etc/alloy/config.alloy"
+          ],
+          "entrypoint": null,
+          "hostname": "pc9-ct135",
+          "image": "grafana/alloy:latest",
+          "networks": {
+            "default": null
+          },
+          "volumes": [
+            {
+              "type": "bind",
+              "source": "/etc/komodo/stacks/pc9-ct135-loki/pc9-ct135-loki/alloy.alloy",
+              "target": "/etc/alloy/config.alloy",
+              "read_only": true,
+              "bind": {}
+            },
+            {
+              "type": "bind",
+              "source": "/var/run/docker.sock",
+              "target": "/var/run/docker.sock",
+              "read_only": true,
+              "bind": {}
+            },
+            {
+              "type": "volume",
+              "source": "alloy-data",
+              "target": "/var/lib/alloy/data",
+              "volume": {}
+            }
+          ]
+        }
+      },
+      "networks": {
+        "default": {
+          "external": true,
+          "name": "pc9-ct135-loki_default"
+        }
+      },
+      "volumes": {
+        "alloy-data": {
+          "external": true,
+          "name": "pc9-ct135-loki_alloy-data"
+        }
+      }
+    }
   }
 }

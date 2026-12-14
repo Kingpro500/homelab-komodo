@@ -1,0 +1,3 @@
+# Alloy CT135 bounded qualification
+
+Fixed n8n profile only; not yet enrolled. Current v1.10.0, ~12.4 KB position data in existing named volume. No host port is added. Health checks validated config, existing loopback HTTP inside its network namespace, four healthy components, delivered log entries and zero dropped entries. Direct alloy --version must override the misleading Ubuntu 24.04 OCI base-image version label; positive and rejection tests passed. Candidate managed compose preserves mounts, project, entrypoint, arguments and external network/volume. Require offline backup, candidate health, actual restoration, unchanged neighbors, canonical-source alignment and subsequent validation before daily enrollment.
