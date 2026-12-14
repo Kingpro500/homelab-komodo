@@ -669,5 +669,49 @@
     "version_url": "http://127.0.0.1:9093/metrics",
     "version_pattern": "alertmanager_build_info\\{[^\\n]*version=\"([^\"]+)\"",
     "release_repo": "prometheus/alertmanager"
+  },
+  "blackbox-104": {
+    "id": "blackbox-104",
+    "ct": 104,
+    "node": "pc9",
+    "name": "pc9-ct104-observability-blackbox-1",
+    "service": "blackbox",
+    "image": "prom/blackbox-exporter:latest",
+    "project": "pc9-ct104-observability",
+    "compose": [
+      "/etc/komodo/stacks/pc9-ct104-observability/pc9-ct104-observability/docker-compose.yml",
+      "/opt/low-app-update/blackbox-104/compose.json"
+    ],
+    "rw": [],
+    "mounts": [
+      [
+        "/etc/komodo/stacks/pc9-ct104-observability/pc9-ct104-observability/config/blackbox.yml",
+        "/etc/blackbox/config.yml",
+        false,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:9115/metrics",
+    "contains": "blackbox_exporter_build_info",
+    "version_url": "http://127.0.0.1:9115/metrics",
+    "version_pattern": "blackbox_exporter_build_info\\{[^\\n]*version=\"([^\"]+)\"",
+    "http_checks": [
+      {
+        "url": "http://127.0.0.1:9115/probe?target=http%3A%2F%2F127.0.0.1%3A9115%2F&module=http_2xx",
+        "pattern": "^probe_success 1$"
+      }
+    ],
+    "release_repo": "prometheus/blackbox_exporter",
+    "allowed_previous_images": [
+      "prom/blackbox-exporter:v0.27.0"
+    ],
+    "managed_compose_path": "/opt/low-app-update/blackbox-104/compose.json",
+    "managed_compose": {
+      "services": {
+        "blackbox": {
+          "image": "prom/blackbox-exporter:latest"
+        }
+      }
+    }
   }
 }
