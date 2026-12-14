@@ -781,7 +781,7 @@
     ],
     "project": "pc9-ct135-loki",
     "compose": [
-      "/opt/low-app-update/vmalert-135/compose.json"
+      "/etc/komodo/stacks/pc9-ct135-loki/pc9-ct135-loki/docker-compose.yml"
     ],
     "rw": [],
     "mounts": [
@@ -806,52 +806,6 @@
         "pattern": "^vmalert_config_last_reload_successful 1$"
       }
     ],
-    "release_repo": "VictoriaMetrics/VictoriaMetrics",
-    "managed_compose": {
-      "services": {
-        "vmalert": {
-          "restart": "unless-stopped",
-          "container_name": "vmalert",
-          "command": [
-            "-datasource.url=http://victorialogs:9428",
-            "-rule=/etc/vmalert/rules/*.yml",
-            "-rule.defaultRuleType=vlogs",
-            "-notifier.url=http://10.0.0.126:9093",
-            "-external.url=http://10.0.0.211:8880",
-            "-httpListenAddr=:8880",
-            "-configCheckInterval=1m"
-          ],
-          "entrypoint": null,
-          "image": "victoriametrics/vmalert:latest",
-          "mem_limit": "134217728",
-          "networks": {
-            "default": null
-          },
-          "volumes": [
-            {
-              "type": "bind",
-              "source": "/etc/komodo/stacks/pc9-ct135-loki/pc9-ct135-loki/vmalert-rules",
-              "target": "/etc/vmalert/rules",
-              "read_only": true,
-              "bind": {}
-            }
-          ],
-          "ports": [
-            {
-              "mode": "ingress",
-              "target": 8880,
-              "published": "8880",
-              "protocol": "tcp"
-            }
-          ]
-        }
-      },
-      "networks": {
-        "default": {
-          "external": true,
-          "name": "pc9-ct135-loki_default"
-        }
-      }
-    }
+    "release_repo": "VictoriaMetrics/VictoriaMetrics"
   }
 }
