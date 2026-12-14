@@ -196,6 +196,11 @@ def main():
         assert mode in ['rehearse','apply'] and eid.isdecimal() and re.fullmatch(r'v\d+\.\d+\.\d+',expected)
         r=guest(mode,eid,expected);print(json.dumps(r));return
     mode,eid=sys.argv[1:];assert mode in ['rehearse','apply'] and eid.isdecimal()
+    gate=sp.run([sys.executable,str(Path(__file__).with_name('green-ct-update-preflight.py')),CT],text=True,capture_output=True,timeout=220)
+    try: preflight=json.loads(gate.stdout.strip().splitlines()[-1])
+    except Exception: preflight={'ok':False,'status':'PREFLIGHT_BLOCKED','deviations':['preflight returned invalid result']}
+    if not preflight.get('ok'):
+        print(json.dumps({'ok':False,'published':False,'execution_id':eid,'mode':mode,'status':'PREFLIGHT_BLOCKED','vmid':int(CT),'deviations':preflight.get('deviations',[]),'identity':preflight.get('identity',{})}));return
     operation_lock=open('/run/lock/dozzle-update-orchestrator.lock','w');fcntl.flock(operation_lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     with urllib.request.urlopen('https://github.com/amir20/dozzle/releases/latest',timeout=15) as response:expected=response.url.rsplit('/',1)[1]
     assert re.fullmatch(r'v\d+\.\d+\.\d+',expected),'latest official version unavailable'
