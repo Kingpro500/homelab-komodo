@@ -34,7 +34,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const apps=[\"smokeping-113\",\"multi-scrobbler\",\"koito\",\"myspeed\",\"smokeping-132\",\"smokeping-133\",\"smokeping-134\",\"grafana\",\"flaresolverr\",\"searxng\",\"beszel\",\"it-tools\",\"grovemap\",\"diun\",\"blackbox-120\",\"healthchecks\",\"gatus\",\"prometheus-120\",\"alertmanager-120\",\"blackbox-104\",\"vmalert-135\",\"alloy-135\",\"krusader-340\",\"qdirstat-340\"];const app=$json.body?.app,mode=$json.body?.mode;if(!((apps.includes(app)&&['rehearse','apply','enable','qualify'].includes(mode))||(app==='gui-app-batch'&&mode==='qualify')||(app==='all'&&['daily','plan'].includes(mode))||(app==='watchtower'&&mode==='monitor')))throw new Error('App/modus avvist');return [{json:{app,mode}}];"
+        "jsCode": "const apps=[\"smokeping-113\",\"multi-scrobbler\",\"koito\",\"myspeed\",\"smokeping-132\",\"smokeping-133\",\"smokeping-134\",\"grafana\",\"flaresolverr\",\"searxng\",\"beszel\",\"it-tools\",\"grovemap\",\"diun\",\"blackbox-120\",\"healthchecks\",\"gatus\",\"prometheus-120\",\"alertmanager-120\",\"blackbox-104\",\"vmalert-135\",\"alloy-135\",\"krusader-340\",\"qdirstat-340\",\"seerr-210\"];const app=$json.body?.app,mode=$json.body?.mode;if(!((apps.includes(app)&&['rehearse','apply','enable','qualify'].includes(mode))||(app==='gui-app-batch'&&mode==='qualify')||(app==='all'&&['daily','plan'].includes(mode))||(app==='watchtower'&&mode==='monitor')))throw new Error('App/modus avvist');return [{json:{app,mode}}];"
       }
     },
     {

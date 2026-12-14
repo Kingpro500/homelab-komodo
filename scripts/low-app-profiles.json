@@ -1026,5 +1026,103 @@
         "pattern": "(?i)qdirstat"
       }
     ]
+  },
+  "seerr-210": {
+    "id": "seerr-210",
+    "ct": 210,
+    "node": "pc6",
+    "name": "seerr",
+    "project": "seerr",
+    "service": "seerr",
+    "image": "ghcr.io/seerr-team/seerr:latest",
+    "allowed_previous_images": [
+      "ghcr.io/seerr-team/seerr:v3.5.1"
+    ],
+    "compose": [
+      "/opt/low-app-update/seerr-210/compose.json"
+    ],
+    "rw": [
+      "/opt/seerr/config"
+    ],
+    "mounts": [
+      [
+        "/opt/seerr/config",
+        "/app/config",
+        true,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:5055/api/v1/status",
+    "contains": "version",
+    "version_url": "http://127.0.0.1:5055/api/v1/status",
+    "version_pattern": "\"version\"\\s*:\\s*\"([^\"]+)\"",
+    "release_repo": "seerr-team/seerr",
+    "http_checks": [
+      {
+        "url": "http://127.0.0.1:5055/api/v1/settings/public",
+        "pattern": "(?i)seerr"
+      },
+      {
+        "url": "http://127.0.0.1:5055/",
+        "pattern": "(?i)seerr"
+      }
+    ],
+    "managed_compose": {
+      "services": {
+        "seerr": {
+          "restart": "unless-stopped",
+          "container_name": "seerr",
+          "cap_drop": [
+            "ALL"
+          ],
+          "command": null,
+          "entrypoint": null,
+          "environment": {
+            "PORT": "5055",
+            "TZ": "Europe/Oslo"
+          },
+          "image": "ghcr.io/seerr-team/seerr:latest",
+          "init": true,
+          "networks": {
+            "default": null
+          },
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "volumes": [
+            {
+              "type": "bind",
+              "source": "/opt/seerr/config",
+              "target": "/app/config",
+              "bind": {}
+            }
+          ],
+          "healthcheck": {
+            "test": [
+              "CMD-SHELL",
+              "wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1"
+            ],
+            "timeout": "3s",
+            "interval": "15s",
+            "retries": 3,
+            "start_period": "20s"
+          },
+          "ports": [
+            {
+              "mode": "ingress",
+              "target": 5055,
+              "published": "5055",
+              "protocol": "tcp"
+            }
+          ]
+        }
+      },
+      "networks": {
+        "default": {
+          "external": true,
+          "name": "pc6-ct109-seerr_default"
+        }
+      }
+    }
   }
 }
