@@ -1,9 +1,9 @@
 {
-  "name": "Kontrollerte appoppdateringer med verifisert tilbakef\u00f8ring",
+  "name": "Kontrollerte appoppdateringer med verifisert tilbakeføring",
   "nodes": [
     {
       "id": "manual",
-      "name": "Autentisert appforesp\u00f8rsel",
+      "name": "Autentisert appforespørsel",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
@@ -34,7 +34,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const apps=[\"blackbox-104\",\"prometheus-120\",\"alertmanager-120\",\"healthchecks\",\"gatus\",\"blackbox-120\",\"smokeping-113\", \"multi-scrobbler\", \"koito\", \"myspeed\", \"smokeping-132\", \"smokeping-133\", \"smokeping-134\", \"grafana\", \"flaresolverr\", \"searxng\", \"beszel\", \"it-tools\", \"grovemap\", \"diun\"]; const app=$json.body?.app, mode=$json.body?.mode; if(!((apps.includes(app) && ['rehearse','apply','enable'].includes(mode)) || (app==='all' && mode==='daily') || (app==='watchtower' && mode==='monitor'))) throw new Error('App/modus avvist'); return [{json:{app,mode}}];"
+        "jsCode": "const apps=[\"vmalert-135\",\"blackbox-104\",\"prometheus-120\",\"alertmanager-120\",\"healthchecks\",\"gatus\",\"blackbox-120\",\"smokeping-113\", \"multi-scrobbler\", \"koito\", \"myspeed\", \"smokeping-132\", \"smokeping-133\", \"smokeping-134\", \"grafana\", \"flaresolverr\", \"searxng\", \"beszel\", \"it-tools\", \"grovemap\", \"diun\"]; const app=$json.body?.app, mode=$json.body?.mode; if(!((apps.includes(app) && ['rehearse','apply','enable'].includes(mode)) || (app==='all' && mode==='daily') || (app==='watchtower' && mode==='monitor'))) throw new Error('App/modus avvist'); return [{json:{app,mode}}];"
       }
     },
     {
@@ -69,7 +69,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const lines=String($json.stdout||'').split(String.fromCharCode(10)).map(s=>s.trim()).filter(Boolean);const r=JSON.parse(lines.at(-1)||'{}');if(($json.code??$json.exitCode??0)!==0 || r.ok!==true || r.published!==true || String(r.execution_id)!==String($execution.id)) throw new Error('Appoppdatering ikke best\u00e5tt: '+JSON.stringify(r));return [{json:{...r,n8n_execution_id:$execution.id}}];"
+        "jsCode": "const lines=String($json.stdout||'').split(String.fromCharCode(10)).map(s=>s.trim()).filter(Boolean);const r=JSON.parse(lines.at(-1)||'{}');if(($json.code??$json.exitCode??0)!==0 || r.ok!==true || r.published!==true || String(r.execution_id)!==String($execution.id)) throw new Error('Appoppdatering ikke bestått: '+JSON.stringify(r));return [{json:{...r,n8n_execution_id:$execution.id}}];"
       }
     },
     {
@@ -94,7 +94,7 @@
     },
     {
       "id": "scheduled",
-      "name": "Kun best\u00e5tte apper fra tidsplan",
+      "name": "Kun beståtte apper fra tidsplan",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -107,7 +107,7 @@
     }
   ],
   "connections": {
-    "Autentisert appforesp\u00f8rsel": {
+    "Autentisert appforespørsel": {
       "main": [
         [
           {
@@ -144,14 +144,14 @@
       "main": [
         [
           {
-            "node": "Kun best\u00e5tte apper fra tidsplan",
+            "node": "Kun beståtte apper fra tidsplan",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Kun best\u00e5tte apper fra tidsplan": {
+    "Kun beståtte apper fra tidsplan": {
       "main": [
         [
           {
