@@ -913,6 +913,20 @@
       "krusader",
       "cat",
       "/etc/cont-env.d/APP_VERSION"
+    ],
+    "health_command": [
+      "docker",
+      "top",
+      "krusader",
+      "-eo",
+      "pid,comm"
+    ],
+    "health_contains": "krusader",
+    "http_checks": [
+      {
+        "url": "http://127.0.0.1:8098/",
+        "pattern": "(?i)krusader"
+      }
     ]
   },
   "qdirstat-340": {
@@ -997,6 +1011,20 @@
       "qdirstat",
       "cat",
       "/etc/cont-env.d/APP_VERSION"
+    ],
+    "health_command": [
+      "docker",
+      "top",
+      "qdirstat",
+      "-eo",
+      "pid,comm"
+    ],
+    "health_contains": "qdirstat",
+    "http_checks": [
+      {
+        "url": "http://127.0.0.1:5800/",
+        "pattern": "(?i)qdirstat"
+      }
     ]
   }
 }
