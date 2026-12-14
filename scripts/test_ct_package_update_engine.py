@@ -115,4 +115,21 @@ class ExplicitEmptyWorkload(unittest.TestCase):
  def test_normal_profile_still_rejects_no_workload(self):
   with self.assertRaises(AssertionError):self.health('ct101-compose','')
 
+
+class BatchQueuePublication(unittest.TestCase):
+ def render(self,enrolled):
+  import ast,re,html
+  tree=ast.parse(Path(__file__).with_name('ct-package-map-publish.py').read_text())
+  fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='update_batch_queue')
+  ns={'re':re,'html':html,'esc':lambda x:html.escape(str(x))}
+  exec(compile(ast.Module(body=[fn],type_ignores=[]),'queue-test','exec'),ns)
+  source='<section id="update-batch-50"><p>0 av 50 er oppdatert</p><table><tr data-queue-state="pending"><td>Docker Compose</td><td>pc6 / 128</td><td>5.7.0</td><td>Ukjent</td><td>5.8.1</td><td>Venter</td></tr></table></section>'
+  r={'ok':True,'profile':'ct128-compose','node':'pc6','ct':128,'version_after':'5.8.1','execution_id':'123'}
+  return source,ns['update_batch_queue'](source,r,enrolled)
+ def test_only_enrolled_target_counts(self):
+  old,new=self.render({'ct128-compose':{}})
+  self.assertIn('1 av 50 er oppdatert',new);self.assertIn('data-queue-state="updated"',new)
+ def test_apply_without_enrollment_does_not_count(self):
+  old,new=self.render({});self.assertEqual(old,new)
+
 if __name__=='__main__':unittest.main()
