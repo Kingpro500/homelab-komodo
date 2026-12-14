@@ -22,7 +22,7 @@ if x['history']:
   cells=re.findall(r'<td>(.*?)</td>',row,re.S)
   if len(cells)<7:return row
   plain=lambda t:html.unescape(re.sub('<[^>]+>','',t))
-  if plain(cells[0]).startswith('Docker Compose') and re.search(r'pc9\s*/\s*134\b',plain(cells[1])) and r.get('version_after'):
+  if plain(cells[0]).startswith('Docker Compose') and re.search(r'pc9\s*/\s*134(?!\d)',plain(cells[1])) and r.get('version_after'):
    current=r['version_after'].lstrip('v');latest=r.get('package_candidate','').split('-')[0].lstrip('v')
    state='current' if current==latest else 'outdated';cls='v-current' if state=='current' else 'v-new'
    cells[2]='<span class="'+cls+'">'+esc(current)+'</span>'
@@ -44,5 +44,13 @@ assert re.findall(r'<div class="ct-method"[^>]*>.*?</div>',s)==re.findall(r'<div
 f.write_text(s)
 sp.run(['/usr/local/sbin/nettkart-publish','CT134 Compose pakkecanary n8n '+eid,'--av','codex','--berort','pc9 CT134'],cwd=p,check=True,stdout=sys.stderr)
 live=urllib.request.urlopen('http://10.0.0.124:3020/appversjoner.html').read().decode();assert section in live
+if x['history'] and r.get('version_after'):
+ clean=lambda text:html.unescape(re.sub('<[^>]+>','',text))
+ matches=[]
+ for row in re.findall(r'<tr\b[^>]*>.*?</tr>',live,re.S):
+  cells=re.findall(r'<td>(.*?)</td>',row,re.S)
+  if 'data-status=' in row and len(cells)>=7 and clean(cells[0]).startswith('Docker Compose') and re.search(r'pc9\s*/\s*134(?!\d)',clean(cells[1])):matches.append(cells)
+ assert len(matches)==1 and clean(matches[0][2])==r['version_after'].lstrip('v'),'published package version row does not match result'
+
 assert not sp.check_output(['git','-C',str(p),'status','--porcelain'],text=True).strip()
 print('published')

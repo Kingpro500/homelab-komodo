@@ -28,4 +28,18 @@ class ArchivePolicy(unittest.TestCase):
   with self.assertRaises(AssertionError):self.check(script=True)
  def test_original_binary_mismatch_rejected(self):
   with self.assertRaises(AssertionError):self.check(binary_sha='0'*64)
+class PublishedTarget(unittest.TestCase):
+ def render(self,vmid):
+  import ast,re,html
+  source=ast.parse(Path(__file__).with_name('ct-package-map-publish.py').read_text())
+  fn=next(n for n in ast.walk(source) if isinstance(n,ast.FunctionDef) and n.name=='update')
+  ns={'re':re,'html':html,'esc':lambda x:html.escape(str(x)),'eid':'123','r':{'version_after':'5.8.1','package_candidate':'5.8.1-1~debian.13~trixie','status':'PACKAGE_UPDATED'}}
+  exec(compile(ast.Module(body=[fn],type_ignores=[]),'publisher-test','exec'),ns)
+  row='<tr data-status="outdated"><td>Docker Compose<small>Systemtjeneste</small></td><td>pc9 / '+str(vmid)+'<small>running</small></td><td>5.7.0</td><td>5.8.1</td><td>Utdatert</td><td>Risk</td><td>Sources</td></tr>'
+  return row,ns['update'](re.match(r'.*',row))
+ def test_running_suffix_updates_exact_ct(self):
+  old,new=self.render(134);self.assertIn('data-status="current"',new);self.assertIn('v-current',new)
+ def test_similar_vmid_untouched(self):
+  old,new=self.render(1340);self.assertEqual(old,new)
+
 if __name__=='__main__':unittest.main()
