@@ -40,7 +40,7 @@ def expected_sha(version):
   if fields.get('Version')==version and fields.get('Architecture')=='amd64' and fields.get('SHA256'):values.add(fields['SHA256'])
  assert len(values)==1,'ambiguous repository checksum'
  return values.pop()
-def validate_deb(path,version,binary_sha=None):
+def validate_deb(path,version,binary_sha=None,expected_files=None):
  assert run(['dpkg-deb','-f',str(path),'Package']).strip()==PACKAGE
  assert run(['dpkg-deb','-f',str(path),'Version']).strip()==version
  assert run(['dpkg-deb','-f',str(path),'Architecture']).strip()=='amd64'
@@ -48,25 +48,33 @@ def validate_deb(path,version,binary_sha=None):
  run(['dpkg-deb','--control',str(path),str(control)])
  for n in ['preinst','postinst','prerm','postrm','triggers','conffiles']:
   assert not (control/n).exists() or (control/n).stat().st_size==0,'maintainer script/config requires separate qualification'
- proc=sp.Popen(['dpkg-deb','--fsys-tarfile',str(path)],stdout=sp.PIPE,stderr=sp.DEVNULL);found=False
+ proc=sp.Popen(['dpkg-deb','--fsys-tarfile',str(path)],stdout=sp.PIPE,stderr=sp.DEVNULL);found=False;seen=set()
  with tarfile.open(fileobj=proc.stdout,mode='r|') as arc:
   for m in arc:
    name=m.name.removeprefix('./')
    assert '..' not in Path(name).parts and not Path(name).is_absolute()
+   assert m.isfile() or m.isdir(),'non-regular package member'
+   assert not m.mode&0o6000 and m.uid==0 and m.gid==0,'unexpected package privilege or owner'
    assert not m.issym() and not m.islnk(),'package symlink requires separate qualification'
    if m.isfile():
     assert name==str(BINARY).lstrip('/') or name.startswith('usr/share/doc/'+PACKAGE+'/'),'unexpected payload path'
-    if name==str(BINARY).lstrip('/'):
-     found=True;h=hashlib.sha256();f=arc.extractfile(m)
+    full='/'+name
+    if name==str(BINARY).lstrip('/'):found=True
+    if name==str(BINARY).lstrip('/') or expected_files and full in expected_files:
+     h=hashlib.sha256();f=arc.extractfile(m)
      for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
-     if binary_sha:assert h.hexdigest()==binary_sha,'repository old binary differs from installed binary'
+     if name==str(BINARY).lstrip('/') and binary_sha:assert h.hexdigest()==binary_sha,'repository old binary differs from installed binary'
+     if expected_files:
+      assert full in expected_files and expected_files[full]=={'sha256':h.hexdigest(),'mode':m.mode&0o777,'uid':m.uid,'gid':m.gid},'original package files or metadata differ'
+      seen.add(full)
+ if expected_files:assert seen==set(expected_files),'original package file set differs'
  assert proc.wait(timeout=30)==0 and found
-def download(version,folder,binary_sha=None):
+def download(version,folder,binary_sha=None,expected_files=None):
  folder.mkdir(mode=0o700);wanted=expected_sha(version)
  run(['apt-get','download',PACKAGE+'='+version],120,cwd=folder)
  files=list(folder.glob('*.deb'));assert len(files)==1
  path=files[0];assert sha(path)==wanted,'signed-index package checksum mismatch'
- validate_deb(path,version,binary_sha);return path,wanted
+ validate_deb(path,version,binary_sha,expected_files);return path,wanted
 def execute(profile,mode,eid):
  assert profile=='ct134-compose' and mode in ['rehearse','apply'] and eid.isdecimal()
  os.umask(0o077);lock=open('/run/lock/ct-package-update.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -76,7 +84,7 @@ def execute(profile,mode,eid):
  changed=False;olddeb=None;before=None;manifest=None;stage='preflight'
  try:
   assert shutil.disk_usage(root).free>512*1024**2,'insufficient protected package backup space'
-  before=witnesses();r['pre_health']=health();old=installed();r['package_before']=old;r['version_before']=r['pre_health']['compose'];manifest=file_manifest()
+  before=witnesses();r['pre_health']=health();old=installed();assert PACKAGE not in run(['apt-mark','showhold']).split(),'package is held';r['package_before']=old;r['version_before']=r['pre_health']['compose'];manifest=file_manifest()
   stage='refresh-metadata'
   u=sp.run(['apt-get','update','-o','Acquire::Retries=1','-o','Acquire::http::Timeout=15','-o','Acquire::https::Timeout=15'],capture_output=True,text=True,timeout=90)
   assert u.returncode==0,'APT metadata refresh failed'
@@ -94,10 +102,11 @@ def execute(profile,mode,eid):
   assert not re.search(r'^Remv ',simulation,re.M)
   assert set(re.findall(r'^Inst (\S+)',simulation,re.M))<=set([PACKAGE]),'dependency changes outside package scope'
   stage='backup'
-  olddeb,oldsha=download(old,backup/'original',manifest[str(BINARY)]['sha256'])
+  olddeb,oldsha=download(old,backup/'original',manifest[str(BINARY)]['sha256'],manifest)
   newdeb,newsha=download(candidate,backup/'candidate')
   (backup/'original-files.json').write_text(json.dumps(manifest));(backup/'container-witnesses.json').write_text(json.dumps(before))
   r.update(package_backup_verified=True,original_deb_sha256=oldsha,candidate_deb_sha256=newsha)
+  assert file_manifest()==manifest and witnesses()==before,'package or workload changed during backup'
   stage='install-candidate';changed=True
   (backup/'install.log').write_text(run(['dpkg','-i',str(newdeb)],90))
   assert installed()==candidate
