@@ -29,17 +29,62 @@ class ArchivePolicy(unittest.TestCase):
  def test_original_binary_mismatch_rejected(self):
   with self.assertRaises(AssertionError):self.check(binary_sha='0'*64)
 class PublishedTarget(unittest.TestCase):
- def render(self,vmid):
+ def render(self,vmid,node='pc9',target_ct=134,target_node='pc9'):
   import ast,re,html
   source=ast.parse(Path(__file__).with_name('ct-package-map-publish.py').read_text())
   fn=next(n for n in ast.walk(source) if isinstance(n,ast.FunctionDef) and n.name=='update')
-  ns={'re':re,'html':html,'esc':lambda x:html.escape(str(x)),'eid':'123','r':{'version_after':'5.8.1','package_candidate':'5.8.1-1~debian.13~trixie','status':'PACKAGE_UPDATED'}}
+  ns={'re':re,'html':html,'esc':lambda x:html.escape(str(x)),'eid':'123','r':{'ct':target_ct,'node':target_node,'version_after':'5.8.1','package_candidate':'5.8.1-1~debian.13~trixie','status':'PACKAGE_UPDATED'}}
   exec(compile(ast.Module(body=[fn],type_ignores=[]),'publisher-test','exec'),ns)
-  row='<tr data-status="outdated"><td>Docker Compose<small>Systemtjeneste</small></td><td>pc9 / '+str(vmid)+'<small>running</small></td><td>5.7.0</td><td>5.8.1</td><td>Utdatert</td><td>Risk</td><td>Sources</td></tr>'
+  row='<tr data-status="outdated"><td>Docker Compose<small>Systemtjeneste</small></td><td>'+node+' / '+str(vmid)+'<small>running</small></td><td>5.7.0</td><td>5.8.1</td><td>Utdatert</td><td>Risk</td><td>Sources</td></tr>'
   return row,ns['update'](re.match(r'.*',row))
  def test_running_suffix_updates_exact_ct(self):
   old,new=self.render(134);self.assertIn('data-status="current"',new);self.assertIn('v-current',new)
  def test_similar_vmid_untouched(self):
   old,new=self.render(1340);self.assertEqual(old,new)
+
+
+class BatchControl(unittest.TestCase):
+ def functions(self,one=None):
+  import ast
+  tree=ast.parse(Path(__file__).with_name('ct-package-update.py').read_text())
+  names=['enrollment_proof','qualify']
+  nodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names]
+  ns={'one':one};exec(compile(ast.Module(body=nodes,type_ignores=[]),'batch-test','exec'),ns);return ns
+ def trial(self,profile='ct132-compose'):
+  return {'profile':profile,'execution_id':'100','status':'ROLLBACK_REHEARSAL_PASSED','rollback':{'success':True,'original_files_restored':True},'package_backup_verified':True,'others_unchanged':True,'published':True,'package_candidate':'5.8.1','candidate_deb_sha256':'hash'}
+ def apply(self,profile='ct132-compose'):
+  return {'profile':profile,'execution_id':'100','ok':True,'published':True,'others_unchanged':True,'package_candidate':'5.8.1','candidate_deb_sha256':'hash'}
+ def test_same_execution_uses_ordered_matching_phases(self):
+  trial,applied=self.functions()['enrollment_proof']([self.trial(),self.apply()],'ct132-compose');self.assertEqual(trial['execution_id'],applied['execution_id'])
+ def test_other_target_cannot_enable(self):
+  with self.assertRaises(AssertionError):self.functions()['enrollment_proof']([self.trial(),self.apply('ct133-compose')],'ct132-compose')
+ def test_apply_before_trial_cannot_enable(self):
+  with self.assertRaises(AssertionError):self.functions()['enrollment_proof']([self.apply(),self.trial()],'ct132-compose')
+ def test_failed_rollback_stops_before_apply(self):
+  calls=[]
+  def one(profile,mode,eid):
+   calls.append(mode);r=self.trial();r['rollback']['success']=False;return r
+  with self.assertRaises(AssertionError):self.functions(one)['qualify']('ct132-compose','100')
+  self.assertEqual(calls,['rehearse'])
+ def test_failed_apply_stops_before_enable(self):
+  calls=[]
+  def one(profile,mode,eid):
+   calls.append(mode)
+   if mode=='rehearse':return self.trial()
+   r=self.apply();r['ok']=False;return r
+  with self.assertRaises(AssertionError):self.functions(one)['qualify']('ct132-compose','100')
+  self.assertEqual(calls,['rehearse','apply'])
+ def test_verified_phases_advance_without_chat(self):
+  calls=[]
+  def one(profile,mode,eid):
+   calls.append(mode)
+   return self.trial() if mode=='rehearse' else self.apply() if mode=='apply' else {'ok':True,'published':True}
+  result=self.functions(one)['qualify']('ct132-compose','100')
+  self.assertTrue(result['ok']);self.assertEqual(calls,['rehearse','apply','enable'])
+class CrossNodePublication(PublishedTarget):
+ def test_pc7_target_updates(self):
+  old,new=self.render(132,node='pc7',target_ct=132,target_node='pc7');self.assertIn('data-status="current"',new)
+ def test_wrong_node_untouched(self):
+  old,new=self.render(132,node='pc8',target_ct=132,target_node='pc7');self.assertEqual(old,new)
 
 if __name__=='__main__':unittest.main()

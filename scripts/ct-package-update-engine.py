@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Bounded signed-package canary. Only Docker Compose CLI on CT134."""
+"""Bounded signed-package canary. Only Docker Compose CLI on the fixed Smokeping CT allowlist."""
 import subprocess as sp,json,os,sys,re,hashlib,tarfile,fcntl,shutil
 from pathlib import Path
+PROFILES={'ct132-compose':132,'ct133-compose':133,'ct134-compose':134}
 PACKAGE='docker-compose-plugin'
 BINARY=Path('/usr/libexec/docker/cli-plugins/docker-compose')
 def run(args,timeout=45,cwd=None):
@@ -75,16 +76,16 @@ def download(version,folder,binary_sha=None,expected_files=None):
  files=list(folder.glob('*.deb'));assert len(files)==1
  path=files[0];assert sha(path)==wanted,'signed-index package checksum mismatch'
  validate_deb(path,version,binary_sha,expected_files);return path,wanted
-def execute(profile,mode,eid):
- assert profile=='ct134-compose' and mode in ['rehearse','apply'] and eid.isdecimal()
+def execute(profile,mode,eid,qualified_candidate=''):
+ assert profile in PROFILES and mode in ['rehearse','apply'] and eid.isdecimal()
  os.umask(0o077);lock=open('/run/lock/ct-package-update.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
  root=Path('/var/backups/ct-package-update')/profile;root.mkdir(parents=True,mode=0o700,exist_ok=True)
  backup=root/(eid+'-'+mode);backup.mkdir(mode=0o700)
- r={'ok':False,'profile':profile,'ct':134,'execution_id':eid,'mode':mode,'backup':str(backup),'changed':False,'rollback':{'attempted':False}}
+ r={'ok':False,'profile':profile,'ct':PROFILES[profile],'execution_id':eid,'mode':mode,'backup':str(backup),'changed':False,'rollback':{'attempted':False}}
  changed=False;olddeb=None;before=None;manifest=None;stage='preflight'
  try:
   assert shutil.disk_usage(root).free>512*1024**2,'insufficient protected package backup space'
-  before=witnesses();r['pre_health']=health();old=installed();assert PACKAGE not in run(['apt-mark','showhold']).split(),'package is held';r['package_before']=old;r['version_before']=r['pre_health']['compose'];manifest=file_manifest()
+  before=witnesses();r['pre_health']=health();old=installed();assert PACKAGE not in [v.split(':')[0] for v in run(['apt-mark','showhold']).split()],'package is held';r['package_before']=old;r['version_before']=r['pre_health']['compose'];manifest=file_manifest()
   stage='refresh-metadata'
   u=sp.run(['apt-get','update','-o','Acquire::Retries=1','-o','Acquire::http::Timeout=15','-o','Acquire::https::Timeout=15'],capture_output=True,text=True,timeout=90)
   assert u.returncode==0,'APT metadata refresh failed'
@@ -92,10 +93,24 @@ def execute(profile,mode,eid):
   assert 'Failed to fetch' not in update and 'Some index files failed' not in update,'incomplete APT metadata'
   policy=run(['apt-cache','policy',PACKAGE]);m=re.search(r'^\s*Candidate:\s*(\S+)',policy,re.M);assert m
   candidate=m[1];r['package_candidate']=candidate
+  official=[l.split('|')[1].strip() for l in run(['apt-cache','madison',PACKAGE]).splitlines() if l.count('|')>=2 and 'https://download.docker.com/linux/debian trixie/stable amd64 Packages' in l]
+  assert official,'official stable version unavailable'
+  latest=official[0]
+  for v in official[1:]:
+   if sp.run(['dpkg','--compare-versions',v,'gt',latest],capture_output=True).returncode==0:latest=v
+  r['package_latest']=latest
+  assert candidate==latest,'APT pin prevents the official latest stable version'
+  expected_version,_,expected_hash=qualified_candidate.partition('@')
+  if expected_version:assert candidate==expected_version,'candidate changed after rehearsal'
+
   assert old.startswith('5.') and candidate.startswith('5.'),'major version outside qualified family'
   block=re.search(r'^\s*(?:\*\*\*\s*)?'+re.escape(candidate)+r'\s+\d+\n(.*?)(?=^\s*(?:\*\*\*\s*)?\d+\.\d+[^\n]*\s+\d+\s*$|\Z)',policy,re.M|re.S)
   assert block and 'https://download.docker.com/linux/debian trixie/stable amd64 Packages' in block[1],'candidate is not official Docker stable'
   if candidate==old and mode=='apply':
+   if expected_hash:
+    restored,verified=download(old,backup/'original',manifest[str(BINARY)]['sha256'],manifest)
+    assert verified==expected_hash,'qualified package checksum changed'
+    r.update(package_backup_verified=True,original_deb_sha256=verified,candidate_deb_sha256=verified)
    r.update(ok=True,status='CURRENT_NOOP',version_after=health()['compose'],package_after=old,others_unchanged=witnesses()==before)
    assert r['others_unchanged'];return r
   simulation=run(['apt-get','-s','--only-upgrade','--no-install-recommends','install',PACKAGE+'='+candidate])
@@ -104,6 +119,7 @@ def execute(profile,mode,eid):
   stage='backup'
   olddeb,oldsha=download(old,backup/'original',manifest[str(BINARY)]['sha256'],manifest)
   newdeb,newsha=download(candidate,backup/'candidate')
+  if expected_hash:assert newsha==expected_hash,'qualified package checksum changed'
   (backup/'original-files.json').write_text(json.dumps(manifest));(backup/'container-witnesses.json').write_text(json.dumps(before))
   r.update(package_backup_verified=True,original_deb_sha256=oldsha,candidate_deb_sha256=newsha)
   assert file_manifest()==manifest and witnesses()==before,'package or workload changed during backup'

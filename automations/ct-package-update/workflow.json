@@ -1,5 +1,5 @@
 {
-  "name": "Kontrollert CT-pakkeoppdatering – Compose CT134",
+  "name": "Kontrollerte Compose-pakkebolker – Smokeping CT-er",
   "nodes": [
     {
       "id": "manual",
@@ -35,7 +35,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const b=$json.body||{}; if(b.profile!=='ct134-compose'||!['rehearse','apply','enable'].includes(b.mode))throw new Error('Profil/modus avvist');return [{json:{profile:b.profile,mode:b.mode}}];"
+        "jsCode": "const b=$json.body||{};const p=['ct132-compose','ct133-compose','ct134-compose'];if(!((p.includes(b.profile)&&['rehearse','apply','enable','qualify'].includes(b.mode))||(b.profile==='smokeping-batch'&&b.mode==='qualify')))throw new Error('Profil/modus avvist');return [{json:{profile:b.profile,mode:b.mode}}];"
       }
     },
     {
@@ -103,7 +103,7 @@
         220
       ],
       "parameters": {
-        "jsCode": "return [{json:{profile:'ct134-compose',mode:'daily'}}];"
+        "jsCode": "return [{json:{profile:'all',mode:'daily'}}];"
       }
     }
   ],

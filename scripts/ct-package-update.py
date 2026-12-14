@@ -1,57 +1,91 @@
 #!/usr/bin/env python3
-"""Fixed CT134 Compose-package coordinator invoked only by authenticated n8n."""
+"""Fixed Smokeping CT Compose-package coordinator invoked only by authenticated n8n."""
 import json,subprocess as sp,sys,os,fcntl,shlex,urllib.request
 from pathlib import Path
+PROFILES={'ct132-compose':{'ct':132,'node':'pc7','address':'10.0.0.107'},'ct133-compose':{'ct':133,'node':'pc8','address':'10.0.0.102'},'ct134-compose':{'ct':134,'node':'pc9','address':'10.0.0.103'}}
 STATE=Path('/var/lib/ct-package-update');STATE.mkdir(mode=0o700,exist_ok=True);STATE.chmod(0o700)
 def load(n,default):return json.loads((STATE/n).read_text()) if (STATE/n).exists() else default
 def save(n,d):
  p=STATE/n;q=p.with_suffix('.tmp');q.write_text(json.dumps(d,indent=2));q.chmod(0o600);q.replace(p)
-def ct(action):
- q=urllib.request.Request('http://10.0.0.119:5678/webhook/ct-ops',data=json.dumps({'action':action,'vmid':134,'av':'codex','text':'Avgrenset Compose pakke med backup og verifisert tilbakeforing'}).encode(),headers={'Content-Type':'application/json'})
+def ct(action,vmid):
+ q=urllib.request.Request('http://10.0.0.119:5678/webhook/ct-ops',data=json.dumps({'action':action,'vmid':vmid,'av':'codex','text':'Avgrenset Compose pakke med backup og verifisert tilbakeforing'}).encode(),headers={'Content-Type':'application/json'})
  r=json.load(urllib.request.urlopen(q,timeout=160));assert r.get('ok'), 'ct-ops '+action+' blocked';return r
 def publish(eid):
- payload={'execution_id':eid,'history':load('history.json',[]),'enrolled':load('enrolled.json',{})}
+ payload={'execution_id':eid,'history':load('history.json',[]),'enrolled':load('enrolled.json',{}),'profiles':{k:{'ct':v['ct'],'node':v['node']} for k,v in PROFILES.items()}}
  code=Path(__file__).with_name('ct-package-map-publish.py').read_text()
  r=sp.run(['flock','-w','90','/run/lock/node-version-publish.lock','pct','exec','120','--','python3','-c',code],input=json.dumps(payload),capture_output=True,text=True,timeout=180)
  assert r.returncode==0 and r.stdout.strip().endswith('published'),'package map publication failed'
-def main(profile,mode,eid):
- assert profile=='ct134-compose' and mode in ['rehearse','apply','enable','daily'] and eid.isdecimal()
- os.umask(0o077);lock=open('/run/lock/low-app-update-coordinator.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+def one(profile,mode,eid):
+ assert profile in PROFILES and mode in ['rehearse','apply','enable','daily'] and eid.isdecimal()
+ p=PROFILES[profile];vmid=p['ct'];node=p['node']
+ os.umask(0o077)
  history=load('history.json',[]);enrolled=load('enrolled.json',{})
  drift=json.load(urllib.request.urlopen('http://10.0.0.135:9118/drift',timeout=15));assert drift['level']!='kritisk','red drift'
- probe=sp.run(['python3','/usr/local/sbin/green-ct-update-preflight.py','134'],capture_output=True,text=True,timeout=440)
+ probe=sp.run(['python3','/usr/local/sbin/green-ct-update-preflight.py',str(vmid)],capture_output=True,text=True,timeout=440)
  pre=json.loads(probe.stdout)
- assert pre.get('ok'), 'CT134 preflight blocked: '+','.join(pre.get('deviations',[]))
+ assert pre.get('ok'), 'CT'+str(vmid)+' preflight blocked: '+','.join(pre.get('deviations',[]))
  if mode=='enable':
-  tests=[r for r in history if r.get('status')=='ROLLBACK_REHEARSAL_PASSED' and r.get('rollback',{}).get('success') and r.get('package_backup_verified') and r.get('published')]
-  assert tests,'no verified package restoration'
-  good=[r for r in history if r.get('ok') and r.get('published') and int(r['execution_id'])>int(tests[-1]['execution_id']) and r.get('package_candidate')==tests[-1].get('package_candidate')]
-  assert good,'no verified matching candidate apply'
-  previous=dict(enrolled);enrolled[profile]={'rehearsal':tests[-1]['execution_id'],'apply':good[-1]['execution_id'],'enabled_execution':eid};save('enrolled.json',enrolled)
+  trial,applied=enrollment_proof(history,profile)
+  previous=dict(enrolled);enrolled[profile]={'rehearsal':trial['execution_id'],'apply':applied['execution_id'],'enabled_execution':eid,'rehearsal_proof':trial,'ct':vmid,'node':node};save('enrolled.json',enrolled)
   try:publish(eid)
   except Exception:save('enrolled.json',previous);raise
   return {'ok':True,'published':True,'status':'DAILY_ENABLED','execution_id':eid,'profile':profile}
  if mode=='daily':assert profile in enrolled,'package canary is not enrolled';mode='apply'
- rows=json.loads(sp.check_output(['pvesh','get','/cluster/resources','--type','vm','--output-format','json'],text=True));vm=next(r for r in rows if r.get('type')=='lxc' and r.get('vmid')==134)
- assert vm['node']=='pc9' and vm['status']=='running','CT134 placement changed'
+ qualification=''
+ if mode=='apply' and profile not in enrolled:
+  trials=[r for r in history if r.get('profile')==profile and r.get('status')=='ROLLBACK_REHEARSAL_PASSED' and r.get('published') and r.get('rollback',{}).get('success') and r.get('package_backup_verified') and r.get('rollback',{}).get('original_files_restored') and r.get('others_unchanged')]
+  assert trials,'qualify the target before its first apply'
+  qualification=trials[-1]['package_candidate']+'@'+trials[-1]['candidate_deb_sha256']
+ rows=json.loads(sp.check_output(['pvesh','get','/cluster/resources','--type','vm','--output-format','json'],text=True));vm=next(r for r in rows if r.get('type')=='lxc' and r.get('vmid')==vmid)
+ assert vm['node']==node and vm['status']=='running','CT placement changed'
  r={'ok':False,'published':False,'profile':profile,'execution_id':eid,'status':'PACKAGE_TRANSPORT_FAILED'};marked=False
  try:
-  ct('mark');marked=True
+  ct('mark',vmid);marked=True
   install="from pathlib import Path;import sys;p=Path('/usr/local/sbin/ct-package-update-engine.py');p.write_text(sys.stdin.read());p.chmod(0o700)"
-  a=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','root@10.0.0.103']
-  x=sp.run(a+[shlex.join(['pct','exec','134','--','python3','-c',install])],input=Path(__file__).with_name('ct-package-update-engine.py').read_text(),capture_output=True,text=True,timeout=40);assert x.returncode==0,'fixed guest helper installation failed'
-  x=sp.run(a+[shlex.join(['pct','exec','134','--','python3','/usr/local/sbin/ct-package-update-engine.py',profile,mode,eid])],capture_output=True,text=True,timeout=600)
+  a=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','root@'+p['address']]
+  x=sp.run(a+[shlex.join(['pct','exec',str(vmid),'--','python3','-c',install])],input=Path(__file__).with_name('ct-package-update-engine.py').read_text(),capture_output=True,text=True,timeout=40);assert x.returncode==0,'fixed guest helper installation failed'
+  x=sp.run(a+[shlex.join(['pct','exec',str(vmid),'--','python3','/usr/local/sbin/ct-package-update-engine.py',profile,mode,eid,qualification])],capture_output=True,text=True,timeout=600)
   assert x.returncode==0,'guest transport failed'
-  r=json.loads(x.stdout.strip().splitlines()[-1]);assert r.get('execution_id')==eid,'package result identity mismatch'
+  r=json.loads(x.stdout.strip().splitlines()[-1]);assert r.get('execution_id')==eid and r.get('ct')==vmid and r.get('profile')==profile,'package result identity mismatch';r['node']=node
   history.append(r.copy());history=history[-40:];save('history.json',history)
   publish(eid);r.update(published=True,published_execution_id=eid)
  except Exception as exc:r.update(ok=False,published=False,error=str(exc) if isinstance(exc,AssertionError) else 'Package coordinator transport/publication failed')
  finally:
   if marked and (r.get('ok') or r.get('rollback',{}).get('success') or r.get('changed') is False and r.get('status') not in ['PACKAGE_TRANSPORT_FAILED','PACKAGE_ROLLBACK_FAILED']):
-   try:r['ct_status']=ct('unmark')
+   try:r['ct_status']=ct('unmark',vmid)
    except Exception:r.update(ok=False,error='ct-ops unmark failed')
  if history and history[-1].get('execution_id')==eid:history[-1]=r;save('history.json',history)
  save('last-result.json',r);return r
+
+def enrollment_proof(history,profile):
+ trials=[(i,r) for i,r in enumerate(history) if r.get('profile')==profile and r.get('status')=='ROLLBACK_REHEARSAL_PASSED' and r.get('rollback',{}).get('success') and r.get('rollback',{}).get('original_files_restored') and r.get('package_backup_verified') and r.get('others_unchanged') and r.get('published')]
+ assert trials,'no verified target package restoration'
+ index,trial=trials[-1]
+ good=[r for r in history[index+1:] if r.get('profile')==profile and r.get('ok') and r.get('published') and r.get('package_candidate')==trial.get('package_candidate') and r.get('candidate_deb_sha256')==trial.get('candidate_deb_sha256')]
+ assert good,'no verified matching target candidate apply after rehearsal'
+ return trial,good[-1]
+def qualify(profile,eid):
+ trial=one(profile,'rehearse',eid)
+ assert trial.get('status')=='ROLLBACK_REHEARSAL_PASSED' and trial.get('rollback',{}).get('success') and trial.get('rollback',{}).get('original_files_restored') and trial.get('package_backup_verified') and trial.get('others_unchanged') and trial.get('published'),'target rehearsal did not pass'
+ applied=one(profile,'apply',eid)
+ assert applied.get('ok') and applied.get('published') and applied.get('others_unchanged'),'target apply did not pass'
+ enabled=one(profile,'enable',eid)
+ assert enabled.get('ok') and enabled.get('published'),'target enrollment did not pass'
+ return {'ok':True,'published':True,'profile':profile,'execution_id':eid,'status':'QUALIFIED_AND_DAILY_ENABLED','stages':[trial,applied,enabled]}
+def main(profile,mode,eid):
+ assert eid.isdecimal() and ((profile in PROFILES and mode in ['rehearse','apply','enable','daily','qualify']) or profile=='all' and mode=='daily' or profile=='smokeping-batch' and mode=='qualify')
+ os.umask(0o077);lock=open('/run/lock/low-app-update-coordinator.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ if profile in ['all','smokeping-batch']:
+  targets=['ct132-compose','ct133-compose'] if profile=='smokeping-batch' else [k for k in PROFILES if k in load('enrolled.json',{})]
+  results=[]
+  for key in targets:
+   try:results.append(qualify(key,eid) if mode=='qualify' else one(key,'apply',eid))
+   except Exception as exc:results.append({'profile':key,'ok':False,'published':False,'status':'TARGET_BLOCKED','error':str(exc) if isinstance(exc,AssertionError) else type(exc).__name__})
+  ok=bool(results) and all(r.get('ok') and r.get('published') for r in results)
+  out={'ok':ok,'published':ok,'execution_id':eid,'status':'BATCH_FINISHED' if ok else 'BATCH_HAS_BLOCKERS','results':results}
+  save('batch-last-result.json',out);return out
+ return qualify(profile,eid) if mode=='qualify' else one(profile,mode,eid)
+
 if __name__=='__main__':
  try:r=main(*sys.argv[1:])
  except Exception as exc:r={'ok':False,'published':False,'execution_id':sys.argv[3] if len(sys.argv)>3 else None,'status':'PACKAGE_COORDINATOR_BLOCKED','error':str(exc) if isinstance(exc,AssertionError) else type(exc).__name__}
