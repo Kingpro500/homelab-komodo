@@ -490,5 +490,37 @@
     ],
     "health_contains": "v4.",
     "release_repo": "crazy-max/diun"
+  },
+  "blackbox-120": {
+    "id": "blackbox-120",
+    "ct": 120,
+    "node": "pc6",
+    "name": "blackbox-exporter",
+    "service": "blackbox-exporter",
+    "image": "prom/blackbox-exporter:latest",
+    "project": "pc6-ct120-monitoring",
+    "compose": [
+      "/opt/komodo/stacks/pc6-ct120-monitoring/pc6-ct120-monitoring/docker-compose.yml"
+    ],
+    "rw": [],
+    "mounts": [
+      [
+        "/opt/komodo/stacks/pc6-ct120-monitoring/pc9-ct104-observability/config/blackbox.yml",
+        "/etc/blackbox_exporter/config.yml",
+        false,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:9115/metrics",
+    "contains": "blackbox_exporter_build_info",
+    "version_url": "http://127.0.0.1:9115/metrics",
+    "version_pattern": "blackbox_exporter_build_info\\{[^\\n]*version=\"([^\"]+)\"",
+    "http_checks": [
+      {
+        "url": "http://127.0.0.1:9115/probe?target=http%3A%2F%2F127.0.0.1%3A9115%2F&module=http_2xx",
+        "pattern": "^probe_success 1$"
+      }
+    ],
+    "release_repo": "prometheus/blackbox_exporter"
   }
 }
