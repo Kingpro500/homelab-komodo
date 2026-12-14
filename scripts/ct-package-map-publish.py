@@ -1,3 +1,25 @@
+def update_batch_queue(text,result,enrolled):
+ pat=r'<section id="update-batch-50"[^>]*>.*?</section>'
+ match=re.search(pat,text,re.S)
+ if not match or not result.get('ok') or result.get('profile') not in enrolled or not result.get('version_after'):return text
+ section=match[0]
+ def row_update(m):
+  row=m[0]
+  if 'data-queue-state=' not in row:return row
+  cells=re.findall(r'<td>(.*?)</td>',row,re.S)
+  plain=lambda t:html.unescape(re.sub('<[^>]+>','',t))
+  if len(cells)!=6 or plain(cells[0])!='Docker Compose':return row
+  if not re.fullmatch(re.escape(result['node'])+r'\s*/\s*'+str(result['ct']),plain(cells[1]).strip()):return row
+  cells[3]='<span class="v-current">'+esc(result['version_after'])+'</span>'
+  if result.get('package_latest'):cells[4]=esc(result['package_latest'].split('-')[0])
+  cells[5]='Oppdatert · n8n '+esc(result['execution_id'])+' · daglig aktiv'
+  prefix=re.sub(r'data-queue-state="[^"]*"','data-queue-state="updated"',row[:row.index('<td>')])
+  return prefix+''.join('<td>'+v+'</td>' for v in cells)+'</tr>'
+ section=re.sub(r'<tr\b[^>]*>.*?</tr>',row_update,section,flags=re.S)
+ count=len(re.findall(r'<tr\b[^>]*data-queue-state="updated"',section))
+ section=re.sub(r'\d+ av 50 er oppdatert',str(count)+' av 50 er oppdatert',section,count=1)
+ return text[:match.start()]+section+text[match.end():]
+
 import json,sys,re,html,subprocess as sp,urllib.request
 from pathlib import Path
 x=json.load(sys.stdin);eid=x['execution_id'];p=Path('/opt/moved-services/nettkart-repo')
@@ -40,10 +62,11 @@ if main:
  for cls,status,label in [('v-new','outdated','aktive med nyere utgave'),('v-current','current','aktive på siste kontrollerte')]:
   count=sum('data-status="'+status+'"' in row for row in active)
   s=re.sub(r'(<b class="'+cls+r'">)\d+(</b>'+label+')',lambda m:m[1]+str(count)+m[2],s)
+if x['history']:s=update_batch_queue(s,x['history'][-1],x['enrolled'])
 assert s.count('<details')==old.count('<details')
 assert re.findall(r'<div class="ct-method"[^>]*>.*?</div>',s)==re.findall(r'<div class="ct-method"[^>]*>.*?</div>',old)
 f.write_text(s)
-sp.run(['/usr/local/sbin/nettkart-publish','CT134 Compose pakkecanary n8n '+eid,'--av','codex','--berort','pc9 CT134'],cwd=p,check=True,stdout=sys.stderr)
+sp.run(['/usr/local/sbin/nettkart-publish','Kontrollert Compose pakke og bolkstatus n8n '+eid,'--av','codex','--berort','Compose pakkebolker'],cwd=p,check=True,stdout=sys.stderr)
 live=urllib.request.urlopen('http://10.0.0.124:3020/appversjoner.html').read().decode();assert section in live
 if x['history'] and r.get('version_after'):
  clean=lambda text:html.unescape(re.sub('<[^>]+>','',text))
