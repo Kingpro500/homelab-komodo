@@ -81,3 +81,7 @@ Samme eksisterende autentiserte n8n/Hermes-rute, snevert utvidet til kun speedte
 - PC6 forced SSH wrapper calls `/usr/local/sbin/low-app-update.py`; only versioned profiles select node, running CT, Compose service and mounts. Guest engine `/usr/local/sbin/low-app-update-engine.py`; private archives `/var/backups/low-app-update/<profile>`, directories 0700/files 0600.
 - Enrollment and safe execution history: PC6 `/var/lib/low-app-update`. CT130 proof `/home/hermes/.hermes/state/low-app-auto-update-proof.json` (0600). Actual schedule test `330283` verified 14/14 publication and health.
 - Public status is only the officially published `appversjoner.html#low-app-auto-update`; all writes use CT120's `nettkart-publish`. Existing administrative transport/access rules still apply. This route grants no wildcard updates or authorization to modify excluded infrastructure.
+
+## UISP current route — verified 14 December 2026
+
+Controller: PC7 CT124, `https://10.0.0.195`, `/nms/api/v2.1`. Existing references: PC8 `/root/.config/claude/uisp.env` or local Codex `~/.codex/secure/homelab-uisp.env` (`UISP_TOKEN`, header `x-auth-token`; never print values). Root administrative path remains SSH to PC7 then `pct exec 124`. Stack/run directory `pc7-ct124-uisp`; persistent data `/opt/uisp/data`. Controller `/devices` returned 200 with two inventory records. Direct physical device reachability was not probed by this cleanup.
