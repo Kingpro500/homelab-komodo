@@ -522,5 +522,72 @@
       }
     ],
     "release_repo": "prometheus/blackbox_exporter"
+  },
+  "healthchecks": {
+    "id": "healthchecks",
+    "ct": 340,
+    "node": "pc6",
+    "name": "healthchecks",
+    "service": "healthchecks",
+    "image": "linuxserver/healthchecks:latest",
+    "project": "pc6-ct340-additional-services-v2",
+    "compose": [
+      "/opt/komodo/repos/homelab-komodo/pc6-ct340-additional-services/docker-compose.yml"
+    ],
+    "rw": [
+      "/opt/healthchecks"
+    ],
+    "mounts": [
+      [
+        "/opt/healthchecks",
+        "/config",
+        true,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:8000/",
+    "http_headers": {
+      "Host": "10.0.0.142"
+    },
+    "contains": "Healthchecks",
+    "release_repo": "linuxserver/docker-healthchecks"
+  },
+  "gatus": {
+    "id": "gatus",
+    "ct": 340,
+    "node": "pc6",
+    "name": "gatus",
+    "service": "gatus",
+    "image": "twinproduction/gatus:latest",
+    "project": "pc6-ct340-additional-services-v2",
+    "compose": [
+      "/opt/komodo/repos/homelab-komodo/pc6-ct340-additional-services/docker-compose.yml"
+    ],
+    "rw": [
+      "/opt/gatus"
+    ],
+    "mounts": [
+      [
+        "/opt/gatus",
+        "/data",
+        true,
+        "bind"
+      ],
+      [
+        "/opt/komodo/repos/homelab-komodo/pc6-ct340-additional-services/gatus-config.yaml",
+        "/config/config.yaml",
+        false,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:8081/health",
+    "contains": "UP",
+    "release_repo": "TwiN/gatus",
+    "http_checks": [
+      {
+        "url": "http://127.0.0.1:8081/api/v1/endpoints/statuses",
+        "pattern": "infrastructure_komodo-core"
+      }
+    ]
   }
 }
