@@ -2,7 +2,7 @@
 """Fixed CT134 Compose-package coordinator invoked only by authenticated n8n."""
 import json,subprocess as sp,sys,os,fcntl,shlex,urllib.request
 from pathlib import Path
-STATE=Path('/var/lib/ct-package-update');STATE.mkdir(mode=0o700,exist_ok=True)
+STATE=Path('/var/lib/ct-package-update');STATE.mkdir(mode=0o700,exist_ok=True);STATE.chmod(0o700)
 def load(n,default):return json.loads((STATE/n).read_text()) if (STATE/n).exists() else default
 def save(n,d):
  p=STATE/n;q=p.with_suffix('.tmp');q.write_text(json.dumps(d,indent=2));q.chmod(0o600);q.replace(p)

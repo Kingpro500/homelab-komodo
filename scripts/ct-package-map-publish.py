@@ -33,6 +33,12 @@ if x['history']:
    return prefix+''.join('<td>'+c+'</td>' for c in cells)+'</tr>'
   return row
  s=re.sub(r'<tr\b[^>]*>.*?</tr>',update,s,flags=re.S)
+main=re.search(r'<table id="versions">.*?</table>',s,re.S)
+if main:
+ active=re.findall(r'<tr\b(?=[^>]*data-state="running")[^>]*>.*?</tr>',main[0],re.S)
+ for cls,status,label in [('v-new','outdated','aktive med nyere utgave'),('v-current','current','aktive på siste kontrollerte')]:
+  count=sum('data-status="'+status+'"' in row for row in active)
+  s=re.sub(r'(<b class="'+cls+r'">)\d+(</b>'+label+')',lambda m:m[1]+str(count)+m[2],s)
 assert s.count('<details')==old.count('<details')
 assert re.findall(r'<div class="ct-method"[^>]*>.*?</div>',s)==re.findall(r'<div class="ct-method"[^>]*>.*?</div>',old)
 f.write_text(s)
