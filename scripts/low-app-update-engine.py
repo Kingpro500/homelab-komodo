@@ -58,8 +58,8 @@ def version(p,v):
   return m[1]
  label=v['Config'].get('Labels',{}).get('org.opencontainers.image.version')
  if p['id']=='diun':return run(p['health_command'],15).strip()
- if p['id']=='grafana':return json.load(urllib.request.urlopen(p['url'],timeout=8))['version']
- if p['id']=='flaresolverr':return json.load(urllib.request.urlopen(p['url'],timeout=8))['version']
+ if p['id']=='grafana':return json.load(urllib.request.urlopen(urllib.request.Request(p['url'],headers=p.get('http_headers',{})),timeout=8))['version']
+ if p['id']=='flaresolverr':return json.load(urllib.request.urlopen(urllib.request.Request(p['url'],headers=p.get('http_headers',{})),timeout=8))['version']
  if label and label not in ['latest','']:return label
  if p['id']=='myspeed':
   try:return run(['docker','exec',p['name'],'node','-p',"require('/myspeed/package.json').version"],10).strip()
@@ -72,7 +72,7 @@ def health(p):
  if p.get('health_command'):
   text=run(p['health_command'],15).strip();assert p['health_contains'] in text,'CLI health identity mismatch';h={'cli_version':text}
  elif p.get('url'):
-  with urllib.request.urlopen(p['url'],timeout=8) as response:
+  with urllib.request.urlopen(urllib.request.Request(p['url'],headers=p.get('http_headers',{})),timeout=8) as response:
    body=response.read();assert response.status==200 and len(body)>0,'HTTP health failed'
    if p.get('contains'):assert p['contains'].encode().lower() in body.lower(),'application identity failed'
    if p['id']=='grafana':assert json.loads(body)['database']=='ok','Grafana database unhealthy'
