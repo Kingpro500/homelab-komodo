@@ -1,0 +1,3 @@
+# vmalert CT135 qualification
+
+Candidate profile only: not enrolled for daily updates. Canonical stack remains v1.131.0 until qualified and controlled source alignment. Temporary managed compose preserves existing project, command, entrypoint, ports and read-only rules bind with existing external network. No writable data mounts. All three rules were inactive and healthy before qualification. Require image/config backup and real rollback, rule API health and successful config reload. Production apply must align canonical GitHub/Komodo source without updating Alloy or VictoriaLogs incidentally.
