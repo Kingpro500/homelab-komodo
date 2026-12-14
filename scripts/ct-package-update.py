@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Fixed Smokeping CT Compose-package coordinator invoked only by authenticated n8n."""
+"""Fixed green-CT Compose-package coordinator invoked only by authenticated n8n."""
 import json,subprocess as sp,sys,os,fcntl,shlex,urllib.request
 from pathlib import Path
-PROFILES={'ct132-compose':{'ct':132,'node':'pc7','address':'10.0.0.107'},'ct133-compose':{'ct':133,'node':'pc8','address':'10.0.0.102'},'ct134-compose':{'ct':134,'node':'pc9','address':'10.0.0.103'}}
+PROFILES={"ct104-compose":{"ct":104,"node":"pc9","address":"10.0.0.103"},"ct113-compose":{"ct":113,"node":"pc6","address":"10.0.0.120"},"ct114-compose":{"ct":114,"node":"pc9","address":"10.0.0.103"},"ct116-compose":{"ct":116,"node":"pc9","address":"10.0.0.103"},"ct123-compose":{"ct":123,"node":"pc6","address":"10.0.0.120"},"ct132-compose":{"ct":132,"node":"pc7","address":"10.0.0.107"},"ct133-compose":{"ct":133,"node":"pc8","address":"10.0.0.102"},"ct134-compose":{"ct":134,"node":"pc9","address":"10.0.0.103"},"ct135-compose":{"ct":135,"node":"pc9","address":"10.0.0.103"},"ct210-compose":{"ct":210,"node":"pc6","address":"10.0.0.120"},"ct340-compose":{"ct":340,"node":"pc6","address":"10.0.0.120"},"ct400-compose":{"ct":400,"node":"pc6","address":"10.0.0.120"}}
+BATCHES={"smokeping-batch":["ct132-compose","ct133-compose"],"compose-batch-a":["ct104-compose","ct113-compose","ct114-compose"],"compose-batch-b":["ct116-compose","ct123-compose","ct135-compose"],"compose-batch-c":["ct210-compose","ct340-compose","ct400-compose"]}
 STATE=Path('/var/lib/ct-package-update');STATE.mkdir(mode=0o700,exist_ok=True);STATE.chmod(0o700)
 def load(n,default):return json.loads((STATE/n).read_text()) if (STATE/n).exists() else default
 def save(n,d):
@@ -73,10 +74,10 @@ def qualify(profile,eid):
  assert enabled.get('ok') and enabled.get('published'),'target enrollment did not pass'
  return {'ok':True,'published':True,'profile':profile,'execution_id':eid,'status':'QUALIFIED_AND_DAILY_ENABLED','stages':[trial,applied,enabled]}
 def main(profile,mode,eid):
- assert eid.isdecimal() and ((profile in PROFILES and mode in ['rehearse','apply','enable','daily','qualify']) or profile=='all' and mode=='daily' or profile=='smokeping-batch' and mode=='qualify')
+ assert eid.isdecimal() and ((profile in PROFILES and mode in ['rehearse','apply','enable','daily','qualify']) or profile=='all' and mode=='daily' or profile in BATCHES and mode=='qualify')
  os.umask(0o077);lock=open('/run/lock/low-app-update-coordinator.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
- if profile in ['all','smokeping-batch']:
-  targets=['ct132-compose','ct133-compose'] if profile=='smokeping-batch' else [k for k in PROFILES if k in load('enrolled.json',{})]
+ if profile=='all' or profile in BATCHES:
+  targets=BATCHES[profile] if profile in BATCHES else [k for k in PROFILES if k in load('enrolled.json',{})]
   results=[]
   for key in targets:
    try:results.append(qualify(key,eid) if mode=='qualify' else one(key,'apply',eid))

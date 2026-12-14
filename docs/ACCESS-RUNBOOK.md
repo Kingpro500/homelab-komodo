@@ -581,3 +581,8 @@ Private state PC6 /var/lib/ct-package-update and CT134 /var/backups/ct-package-u
 ### Compose package batch scope extension
 
 The existing /webhook/ct-package-auto-update route now accepts only fixed ct132-compose (pc7), ct133-compose (pc8), ct134-compose (pc9), or smokeping-batch/qualify for CT132+CT133. qualify automatically verifies rollback, then applies the exact rehearsed signed candidate and enrolls daily only after successful publication. all/daily is scheduler-only and runs enrolled targets serially. Same credentials and forced SSH route; no new keys or ports. The prior CT134-only restriction describes the initial pilot, not current scope. Other guests/packages remain excluded. Code and proof: automations/ct-package-update/README.md and the published ct-package-auto-update section.
+
+
+### Current Compose package fleet scope — fixed list
+
+The initial three-CT scope above is superseded by fixed profiles ct104-compose, ct113-compose, ct114-compose, ct116-compose, ct123-compose, ct132-compose, ct133-compose, ct134-compose, ct135-compose, ct210-compose, ct340-compose, ct400-compose. Same n8n workflow S3FNbagwc06VVPWJ, /webhook/ct-package-auto-update and protected credential references. Additional fixed batches compose-batch-a, compose-batch-b, compose-batch-c run three targets each, serially through verified rehearsal, apply and enrollment. Existing smokeping-batch remains CT132/133. all/daily runs only enrolled fixed profiles at 07:35 Europe/Oslo. Fresh actual placement and green ct-ops remain mandatory. No other package, host, CT110/CT200/CT203, VM or stopped guest is authorized by this route. Full profile list, per-target health and audit controls are versioned in automations/ct-package-update/README.md.
