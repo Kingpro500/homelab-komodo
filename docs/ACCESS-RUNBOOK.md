@@ -392,8 +392,8 @@ There are three implementation details that are easy to get wrong:
    `_id["$oid"]`; `POST /write/UpdateStack` requires that inner text value as
    its `id`, not the JSON object.
 3. `file_paths` are relative to the configured `run_directory`. For example,
-   a repository source at `pc9-ct124-uisp/docker-compose.yml` with
-   `run_directory: pc9-ct124-uisp` must use
+   a repository source at `pc7-ct124-uisp/docker-compose.yml` with
+   `run_directory: pc7-ct124-uisp` must use
    `file_paths: ["docker-compose.yml"]`.
 
 Before declaring a deploy active, verify all of the following: the stack
@@ -563,3 +563,9 @@ Tilbakeføring av selve oppsettet: deaktiver kun workflow dWq4SNCldjI95WaM. Dozz
 - PC6 forced SSH wrapper calls `/usr/local/sbin/low-app-update.py`; only versioned profiles select node, running CT, Compose service and mounts. Guest engine `/usr/local/sbin/low-app-update-engine.py`; private archives `/var/backups/low-app-update/<profile>`, directories 0700/files 0600.
 - Enrollment and safe execution history: PC6 `/var/lib/low-app-update`. CT130 proof `/home/hermes/.hermes/state/low-app-auto-update-proof.json` (0600). Actual schedule test `330283` verified 14/14 publication and health.
 - Public status is only the officially published `appversjoner.html#low-app-auto-update`; all writes use CT120's `nettkart-publish`. Existing administrative transport/access rules still apply. This route grants no wildcard updates or authorization to modify excluded infrastructure.
+
+## UISP current verified route — 14 December 2026
+
+UISP runs on PC7 CT124, `https://10.0.0.195`, API `/nms/api/v2.1`. Begin by checking this controller, then its inventory; never infer the state of an EdgeRouter from an ARP miss or one failed probe. Stack/run directory is now `pc7-ct124-uisp`, with intentionally retained Compose project `pc9-ct124-uisp`. Persistent data is `/opt/uisp/data` outside Git. The former relative checkout bind has been removed.
+
+Credential references only: PC8 `/root/.config/claude/uisp.env`, or Codex `~/.codex/secure/homelab-uisp.env`, `UISP_TOKEN` and `x-auth-token`. The local Codex URL reference still named old `.17`; the confirmed current endpoint is `.195`. Do not expose tokens. GET `/devices` returned 200/two inventory records; GET `/tasks?count=100&page=1` returned 200. This does not assert direct managed-device reachability.
