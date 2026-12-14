@@ -87,4 +87,32 @@ class CrossNodePublication(PublishedTarget):
  def test_wrong_node_untouched(self):
   old,new=self.render(132,node='pc8',target_ct=132,target_node='pc7');self.assertEqual(old,new)
 
+
+class ExplicitEmptyWorkload(unittest.TestCase):
+ def health(self,profile,names):
+  import ast
+  source=ast.parse(Path(__file__).with_name('ct-package-update-engine.py').read_text())
+  nodes=[n for n in source.body if isinstance(n,ast.FunctionDef) and n.name=='health']
+  calls=[]
+  def run(args,*rest):
+   calls.append(args)
+   if args==['systemctl','is-active','periphery']:return 'active'
+   if args[:3]==['docker','ps','--format']:return names
+   if args==['dpkg','--audit']:return ''
+   if args==['docker','compose','version','--short']:return '5.8.1'
+   raise AssertionError('Unexpected guest command')
+  ns={'run':run,'json':__import__('json'),'EMPTY_WORKLOADS':['ct122-compose']}
+  exec(compile(ast.Module(body=nodes,type_ignores=[]),'health-test','exec'),ns)
+  return ns['health'](profile),calls
+ def test_explicit_empty_profile_checks_cli_without_start(self):
+  r,calls=self.health('ct122-compose','')
+  self.assertEqual(r['running_containers'],0)
+  self.assertTrue(r['configured_container_healthchecks_ok'])
+  self.assertTrue(['dpkg','--audit'] in calls)
+  self.assertFalse(any(a[:2] in [['docker','start'],['docker','restart']] for a in calls))
+ def test_empty_profile_rejects_new_running_application(self):
+  with self.assertRaises(AssertionError):self.health('ct122-compose','unexpected')
+ def test_normal_profile_still_rejects_no_workload(self):
+  with self.assertRaises(AssertionError):self.health('ct101-compose','')
+
 if __name__=='__main__':unittest.main()
