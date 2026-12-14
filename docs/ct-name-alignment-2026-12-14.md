@@ -20,3 +20,8 @@ Roger godkjente de fire konkrete planene samlet. Endringene er utført gjennom n
 - Private før-/etterbevis ligger på CT130 under `~/.hermes/state/ct<id>-approved-name-*.json`. Ingen credentials er kopiert til dokumentasjonen.
 
 Historiske revisjonsrapporter fra november beholdes som daterte øyeblikksbilder. Denne oppføringen dokumenterer at disse fire navneavvikene nå er rettet. Andre identitets-/byggavvik, blant annet Core og UISP, er ikke lukket av denne bolken.
+
+
+## Empty run directory diagnostic correction
+
+Core compose file gitops/core/docker-compose.yml exists in main. An empty run_directory incorrectly added a leading slash during repository lookup. The diagnostic now removes that slash; automatic CT110 changes remain protected. CT150 source is now pc6-ct150-browsers, without starting or deploying archived workloads.
