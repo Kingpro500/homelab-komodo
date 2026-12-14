@@ -1,0 +1,170 @@
+{
+  "name": "Kontrollert CT-pakkeoppdatering – Compose CT134",
+  "nodes": [
+    {
+      "id": "manual",
+      "name": "Autentisert pakkeforespørsel",
+      "webhookId": "ct-package-auto-update",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ct-package-auto-update",
+        "responseMode": "onReceived",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "TcgXN7shgc4X7U8w",
+          "name": "Homelab Audit Header"
+        }
+      }
+    },
+    {
+      "id": "validate",
+      "name": "Valider fast pakke og modus",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const b=$json.body||{}; if(b.profile!=='ct134-compose'||!['rehearse','apply','enable'].includes(b.mode))throw new Error('Profil/modus avvist');return [{json:{profile:b.profile,mode:b.mode}}];"
+      }
+    },
+    {
+      "id": "ssh",
+      "name": "PC6 fast pakkekoordinator",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ 'ct-package-update '+$json.profile+' '+$json.mode+' '+$execution.id }}",
+        "cwd": "/",
+        "timeout": 1200
+      },
+      "credentials": {
+        "sshPrivateKey": {
+          "id": "vs4L7BphbF71Q7Or",
+          "name": "pc6 ct-ops (tvungen kommando)"
+        }
+      }
+    },
+    {
+      "id": "result",
+      "name": "Krev sannhet og fersk publisering",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        750,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const lines=String($json.stdout||'').split(String.fromCharCode(10)).map(s=>s.trim()).filter(Boolean);const r=JSON.parse(lines.at(-1)||'{}');if(($json.code??$json.exitCode??0)!==0 || r.ok!==true || r.published!==true || String(r.execution_id)!==String($execution.id)) throw new Error('Pakkeoppdatering ikke bestått: '+JSON.stringify(r));return [{json:{...r,n8n_execution_id:$execution.id}}];"
+      }
+    },
+    {
+      "id": "daily",
+      "name": "Daglig 07:35 Oslo",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "35 7 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scheduled",
+      "name": "Kun innmeldte pakker fra tidsplan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        220
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{profile:'ct134-compose',mode:'daily'}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Autentisert pakkeforespørsel": {
+      "main": [
+        [
+          {
+            "node": "Valider fast pakke og modus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider fast pakke og modus": {
+      "main": [
+        [
+          {
+            "node": "PC6 fast pakkekoordinator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PC6 fast pakkekoordinator": {
+      "main": [
+        [
+          {
+            "node": "Krev sannhet og fersk publisering",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daglig 07:35 Oslo": {
+      "main": [
+        [
+          {
+            "node": "Kun innmeldte pakker fra tidsplan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kun innmeldte pakker fra tidsplan": {
+      "main": [
+        [
+          {
+            "node": "PC6 fast pakkekoordinator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Oslo"
+  }
+}
