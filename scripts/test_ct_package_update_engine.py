@@ -132,4 +132,28 @@ class BatchQueuePublication(unittest.TestCase):
  def test_apply_without_enrollment_does_not_count(self):
   old,new=self.render({});self.assertEqual(old,new)
 
+
+class ExistingBindDefaults(unittest.TestCase):
+ def fn(self):
+  import ast,json
+  tree=ast.parse(Path(__file__).with_name('ct-package-update-engine.py').read_text());node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='normalize_existing_bind_defaults')
+  ns={'Path':Path,'json':json};exec(compile(ast.Module(body=[node],type_ignores=[]),'bind-test','exec'),ns);return ns['normalize_existing_bind_defaults']
+ def test_existing_short_bind_keeps_source_and_access(self):
+  import tempfile
+  with tempfile.TemporaryDirectory() as d:
+   a={'volumes':[{'type':'bind','source':d,'target':'/media','read_only':True,'bind':{'create_host_path':True}}]}
+   result=self.fn()(a);self.assertTrue(result['volumes'][0]['read_only']);self.assertEqual(result['volumes'][0]['source'],d);self.assertEqual(result['volumes'][0]['bind'],{})
+ def test_missing_source_is_not_normalized(self):
+  with self.assertRaises(AssertionError):self.fn()({'volumes':[{'type':'bind','source':'/definitely-missing-bound-source','bind':{'create_host_path':True}}]})
+ def test_explicit_no_create_is_preserved(self):
+  import tempfile
+  with tempfile.TemporaryDirectory() as d:
+   a={'volumes':[{'type':'bind','source':d,'target':'/data','bind':{'create_host_path':False}}]};self.assertEqual(self.fn()(a),a)
+class ShadowQualifier(BatchControl):
+ def test_shadow_repair_failure_stops_before_package_trial(self):
+  calls=[]
+  def one(profile,mode,eid):calls.append(mode);return {'ok':False,'published':False,'others_unchanged':True}
+  with self.assertRaises(AssertionError):self.functions(one)['qualify']('ct250-compose','100')
+  self.assertEqual(calls,['normalize'])
+
 if __name__=='__main__':unittest.main()
