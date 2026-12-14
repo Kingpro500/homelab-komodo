@@ -45,9 +45,10 @@ def run(vmid):
         mr = call("map-check", vmid)
     except Exception as exc:
         return fail(vmid, ["ct-ops transport failed: " + type(exc).__name__], identity)
-    if vr.get("ok") is not True or vr.get("result", {}).get("ok") is not True:
+    v = vr.get("resultat", vr.get("result", {}))
+    m = mr.get("resultat", mr.get("result", {}))
+    if vr.get("ok") is not True or v.get("ok") is not True:
         deviations.append("verify outer or inner ok is not true")
-    v = vr.get("result", {})
     if v.get("deviations") != []:
         deviations.append("verify deviations is not empty")
     inv = v.get("inventory", {})
@@ -66,9 +67,8 @@ def run(vmid):
         deviations.append("Docker Compose is not working v2 or newer")
     if server.get("state") != "Ok":
         deviations.append("Komodo server state is not Ok")
-    if mr.get("ok") is not True or mr.get("result", {}).get("ok") is not True:
+    if mr.get("ok") is not True or m.get("ok") is not True:
         deviations.append("map-check outer or inner ok is not true")
-    m = mr.get("result", {})
     if m.get("source_equals_live") is not True:
         deviations.append("map source does not equal live")
     if m.get("wrong") != 0:
