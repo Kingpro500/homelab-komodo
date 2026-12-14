@@ -1,5 +1,5 @@
 {
-  "name": "Kontrollerte Compose-pakkebolker – Smokeping CT-er",
+  "name": "Kontrollerte Compose-pakkebolker – faste grønne CT-er",
   "nodes": [
     {
       "id": "manual",
@@ -35,7 +35,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const b=$json.body||{};const p=['ct132-compose','ct133-compose','ct134-compose'];if(!((p.includes(b.profile)&&['rehearse','apply','enable','qualify'].includes(b.mode))||(b.profile==='smokeping-batch'&&b.mode==='qualify')))throw new Error('Profil/modus avvist');return [{json:{profile:b.profile,mode:b.mode}}];"
+        "jsCode": "const b=$json.body||{};const p=[\"ct104-compose\", \"ct113-compose\", \"ct114-compose\", \"ct116-compose\", \"ct123-compose\", \"ct132-compose\", \"ct133-compose\", \"ct134-compose\", \"ct135-compose\", \"ct210-compose\", \"ct340-compose\", \"ct400-compose\"];const batches=[\"smokeping-batch\", \"compose-batch-a\", \"compose-batch-b\", \"compose-batch-c\"];if(!((p.includes(b.profile)&&['rehearse','apply','enable','qualify'].includes(b.mode))||(batches.includes(b.profile)&&b.mode==='qualify')))throw new Error('Profil/modus avvist');return [{json:{profile:b.profile,mode:b.mode}}];"
       }
     },
     {

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Bounded signed-package canary. Only Docker Compose CLI on the fixed Smokeping CT allowlist."""
+"""Bounded signed-package canary. Only Docker Compose CLI on the fixed green-CT allowlist."""
 import subprocess as sp,json,os,sys,re,hashlib,tarfile,fcntl,shutil
 from pathlib import Path
-PROFILES={'ct132-compose':132,'ct133-compose':133,'ct134-compose':134}
+PROFILES={"ct104-compose":104,"ct113-compose":113,"ct114-compose":114,"ct116-compose":116,"ct123-compose":123,"ct132-compose":132,"ct133-compose":133,"ct134-compose":134,"ct135-compose":135,"ct210-compose":210,"ct340-compose":340,"ct400-compose":400}
 PACKAGE='docker-compose-plugin'
 BINARY=Path('/usr/libexec/docker/cli-plugins/docker-compose')
 def run(args,timeout=45,cwd=None):
@@ -18,12 +18,18 @@ def installed():return run(['dpkg-query','-W','-f=$'+'{Version}',PACKAGE]).strip
 def witnesses():
  ids=run(['docker','ps','-aq']).split()
  return {v['Name']:[v['Id'],v['Image'],v['State']['StartedAt'],v['State']['Status']] for v in json.loads(run(['docker','inspect',*ids]))} if ids else {}
-def health():
+def health(profile):
  assert run(['systemctl','is-active','periphery']).strip()=='active'
- assert run(['docker','ps','--format','{{.Names}}']).split()==['smokeping-slave'],'unexpected workload'
- run(['docker','exec','smokeping-slave','sh','-c','f=$(find /data -type f -name "*.rrd" -print -quit); test -n "$f" && rrdtool info "$f" >/dev/null'],15)
+ names=run(['docker','ps','--format','{{.Names}}']).split();assert names,'no running workloads'
+ rows=json.loads(run(['docker','inspect',*names]))
+ assert all(x['State']['Running'] and x['State'].get('Health',{}).get('Status')!='unhealthy' for x in rows),'existing application healthcheck is unhealthy'
+ rrds={'ct113-compose':'smokeping','ct132-compose':'smokeping-slave','ct133-compose':'smokeping-slave','ct134-compose':'smokeping-slave'}
+ if profile in ['ct132-compose','ct133-compose','ct134-compose']:assert names==['smokeping-slave'],'unexpected pilot workload'
+ if profile in rrds:
+  assert rrds[profile] in names,'expected Smokeping workload missing'
+  run(['docker','exec',rrds[profile],'sh','-c','f=$(find /data -type f -name "*.rrd" -print -quit); test -n "$f" && rrdtool info "$f" >/dev/null'],15)
  assert not run(['dpkg','--audit']).strip(),'dpkg audit not clean'
- return {'periphery':'active','rrd_readable':True,'compose':run(['docker','compose','version','--short']).strip()}
+ return {'periphery':'active','rrd_readable':profile in rrds,'configured_container_healthchecks_ok':True,'running_containers':len(names),'compose':run(['docker','compose','version','--short']).strip()}
 def file_manifest():
  paths=run(['dpkg-query','-L',PACKAGE]).splitlines();out={}
  for name in paths:
@@ -85,7 +91,7 @@ def execute(profile,mode,eid,qualified_candidate=''):
  changed=False;olddeb=None;before=None;manifest=None;stage='preflight'
  try:
   assert shutil.disk_usage(root).free>512*1024**2,'insufficient protected package backup space'
-  before=witnesses();r['pre_health']=health();old=installed();assert PACKAGE not in [v.split(':')[0] for v in run(['apt-mark','showhold']).split()],'package is held';r['package_before']=old;r['version_before']=r['pre_health']['compose'];manifest=file_manifest()
+  before=witnesses();r['pre_health']=health(profile);old=installed();assert PACKAGE not in [v.split(':')[0] for v in run(['apt-mark','showhold']).split()],'package is held';r['package_before']=old;r['version_before']=r['pre_health']['compose'];manifest=file_manifest()
   stage='refresh-metadata'
   u=sp.run(['apt-get','update','-o','Acquire::Retries=1','-o','Acquire::http::Timeout=15','-o','Acquire::https::Timeout=15'],capture_output=True,text=True,timeout=90)
   assert u.returncode==0,'APT metadata refresh failed'
@@ -111,7 +117,7 @@ def execute(profile,mode,eid,qualified_candidate=''):
     restored,verified=download(old,backup/'original',manifest[str(BINARY)]['sha256'],manifest)
     assert verified==expected_hash,'qualified package checksum changed'
     r.update(package_backup_verified=True,original_deb_sha256=verified,candidate_deb_sha256=verified)
-   r.update(ok=True,status='CURRENT_NOOP',version_after=health()['compose'],package_after=old,others_unchanged=witnesses()==before)
+   r.update(ok=True,status='CURRENT_NOOP',version_after=health(profile)['compose'],package_after=old,others_unchanged=witnesses()==before)
    assert r['others_unchanged'];return r
   simulation=run(['apt-get','-s','--only-upgrade','--no-install-recommends','install',PACKAGE+'='+candidate])
   assert not re.search(r'^Remv ',simulation,re.M)
@@ -126,7 +132,7 @@ def execute(profile,mode,eid,qualified_candidate=''):
   stage='install-candidate';changed=True
   (backup/'install.log').write_text(run(['dpkg','-i',str(newdeb)],90))
   assert installed()==candidate
-  r['candidate_health']=health();assert r['candidate_health']['compose'].lstrip('v')==candidate.split('-')[0]
+  r['candidate_health']=health(profile);assert r['candidate_health']['compose'].lstrip('v')==candidate.split('-')[0]
   assert witnesses()==before,'container runtime changed';r['candidate_version']=r['candidate_health']['compose']
   if mode=='rehearse':stage='controlled-rejection';raise RuntimeError('intentional canary rejection')
   r.update(ok=True,status='PACKAGE_UPDATED',version_after=r['candidate_version'],package_after=installed(),others_unchanged=True)
@@ -138,7 +144,7 @@ def execute(profile,mode,eid,qualified_candidate=''):
     assert sha(olddeb)==r['original_deb_sha256'],'backup archive changed'
     (backup/'rollback.log').write_text(run(['dpkg','-i',str(olddeb)],90))
     assert installed()==r['package_before'] and file_manifest()==manifest,'original package not restored exactly'
-    r['post_health']=health();assert witnesses()==before,'container runtime changed'
+    r['post_health']=health(profile);assert witnesses()==before,'container runtime changed'
     r.update(version_after=r['post_health']['compose'],package_after=installed(),others_unchanged=True);r['rollback'].update(success=True,original_files_restored=True)
     r['status']='ROLLBACK_REHEARSAL_PASSED' if mode=='rehearse' and stage=='controlled-rejection' else 'PACKAGE_ROLLED_BACK'
    except Exception:r['status']='PACKAGE_ROLLBACK_FAILED';r['rollback']['success']=False
