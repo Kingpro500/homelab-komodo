@@ -106,6 +106,8 @@ Gjelder fra 17. nov 2026. Instruksen til modellene står i promptene i `hermes_k
 (`REGLER`, `p_forslag`, `p_vurder`, `p_utfor`, `p_slutt`). Endres oppførselen, endres
 promptene der og dette avsnittet i samme PR.
 
+Retteforsøk arver originaloppgave, lane og ressurser, avgjort-status, godkjent forslag og kontrollørens VILKÅR; de har derfor alle samme krav og omfang.
+
 Kontrolløren gir én av tre dommer på et forslag:
 
 | Dom | Når | Hva skjer |
