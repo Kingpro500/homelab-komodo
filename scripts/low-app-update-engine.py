@@ -100,7 +100,10 @@ def await_health(p):
 
 def mounts_key(v):return sorted((m['Source'],m['Destination'],m.get('RW'),m['Type']) for m in v['Mounts'])
 def runtime_key(v):
- return {k:v['HostConfig'].get(k) for k in ['PortBindings','Privileged','ReadonlyRootfs','NetworkMode','CapAdd','CapDrop','Devices','SecurityOpt']}
+ out={k:v['HostConfig'].get(k) for k in ['PortBindings','Privileged','ReadonlyRootfs','NetworkMode','CapAdd','CapDrop','Devices','SecurityOpt']}
+ for k in ['CapAdd','CapDrop']:
+  out[k]=sorted(x.removeprefix('CAP_') for x in (out[k] or []))
+ return out
 def check_policy(p,before,svc,config):
  if p['id'].startswith('smokeping-'):
   text=run(['docker','exec',p['name'],'cat','/config/Targets'])
