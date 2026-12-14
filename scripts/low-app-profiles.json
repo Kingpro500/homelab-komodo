@@ -589,5 +589,85 @@
         "pattern": "infrastructure_komodo-core"
       }
     ]
+  },
+  "prometheus-120": {
+    "ct": 120,
+    "node": "pc6",
+    "project": "pc6-ct120-monitoring",
+    "compose": [
+      "/opt/komodo/stacks/pc6-ct120-monitoring/pc6-ct120-monitoring/docker-compose.yml"
+    ],
+    "id": "prometheus-120",
+    "name": "prometheus",
+    "service": "prometheus",
+    "image": "prom/prometheus:latest",
+    "rw": [
+      "/opt/monitoring/pc6-ct109-prometheus_prometheus-data/_data"
+    ],
+    "mounts": [
+      [
+        "/opt/monitoring/pc6-ct109-prometheus_prometheus-data/_data",
+        "/prometheus",
+        true,
+        "bind"
+      ],
+      [
+        "/opt/monitoring/pc6-ct109-prometheus/config/alerts.yml",
+        "/etc/prometheus/alerts.yml",
+        false,
+        "bind"
+      ],
+      [
+        "/opt/monitoring/pc6-ct109-prometheus/config/prometheus.yml",
+        "/etc/prometheus/prometheus.yml",
+        false,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:9090/-/ready",
+    "contains": "Ready",
+    "version_url": "http://127.0.0.1:9090/metrics",
+    "version_pattern": "prometheus_build_info\\{[^\\n]*version=\"([^\"]+)\"",
+    "http_checks": [
+      {
+        "url": "http://127.0.0.1:9090/api/v1/query?query=up",
+        "pattern": "\"status\":\"success\""
+      }
+    ],
+    "release_repo": "prometheus/prometheus"
+  },
+  "alertmanager-120": {
+    "ct": 120,
+    "node": "pc6",
+    "project": "pc6-ct120-monitoring",
+    "compose": [
+      "/opt/komodo/stacks/pc6-ct120-monitoring/pc6-ct120-monitoring/docker-compose.yml"
+    ],
+    "id": "alertmanager-120",
+    "name": "alertmanager",
+    "service": "alertmanager",
+    "image": "prom/alertmanager:latest",
+    "rw": [
+      "/opt/monitoring/464ca9b4b594ebed17e28165da1d2a47345ec616a677ecdb445c5dc099d7b5ec/_data"
+    ],
+    "mounts": [
+      [
+        "/opt/monitoring/464ca9b4b594ebed17e28165da1d2a47345ec616a677ecdb445c5dc099d7b5ec/_data",
+        "/alertmanager",
+        true,
+        "bind"
+      ],
+      [
+        "/opt/monitoring/pc6-ct109-prometheus/alertmanager/alertmanager.yml",
+        "/etc/alertmanager/alertmanager.yml",
+        false,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:9093/-/ready",
+    "contains": "OK",
+    "version_url": "http://127.0.0.1:9093/metrics",
+    "version_pattern": "alertmanager_build_info\\{[^\\n]*version=\"([^\"]+)\"",
+    "release_repo": "prometheus/alertmanager"
   }
 }
