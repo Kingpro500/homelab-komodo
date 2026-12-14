@@ -2,7 +2,7 @@
 """Bounded signed-package canary. Only Docker Compose CLI on the fixed green-CT allowlist."""
 import subprocess as sp,json,os,sys,re,hashlib,tarfile,fcntl,shutil
 from pathlib import Path
-PROFILES={"ct104-compose":104,"ct113-compose":113,"ct114-compose":114,"ct116-compose":116,"ct123-compose":123,"ct132-compose":132,"ct133-compose":133,"ct134-compose":134,"ct135-compose":135,"ct210-compose":210,"ct340-compose":340,"ct400-compose":400,"ct101-compose":101,"ct109-compose":109,"ct117-compose":117,"ct121-compose":121,"ct122-compose":122,"ct128-compose":128,"ct143-compose":143,"ct154-compose":154,"ct155-compose":155,"ct172-compose":172,"ct215-compose":215,"ct391-compose":391,"ct112-compose":112,"ct115-compose":115,"ct124-compose":124,"ct138-compose":138,"ct139-compose":139,"ct141-compose":141,"ct126-compose":126,"ct127-compose":127,"ct129-compose":129,"ct131-compose":131,"ct136-compose":136,"ct137-compose":137,"ct103-compose":103,"ct111-compose":111}
+PROFILES={"ct104-compose":104,"ct113-compose":113,"ct114-compose":114,"ct116-compose":116,"ct123-compose":123,"ct132-compose":132,"ct133-compose":133,"ct134-compose":134,"ct135-compose":135,"ct210-compose":210,"ct340-compose":340,"ct400-compose":400,"ct101-compose":101,"ct109-compose":109,"ct117-compose":117,"ct121-compose":121,"ct122-compose":122,"ct128-compose":128,"ct143-compose":143,"ct154-compose":154,"ct155-compose":155,"ct172-compose":172,"ct215-compose":215,"ct391-compose":391,"ct112-compose":112,"ct115-compose":115,"ct124-compose":124,"ct138-compose":138,"ct139-compose":139,"ct141-compose":141,"ct126-compose":126,"ct127-compose":127,"ct129-compose":129,"ct131-compose":131,"ct136-compose":136,"ct137-compose":137,"ct103-compose":103,"ct111-compose":111,"ct250-compose":250}
 EMPTY_WORKLOADS=["ct122-compose","ct128-compose","ct155-compose","ct391-compose","ct138-compose","ct139-compose","ct141-compose","ct127-compose","ct129-compose","ct131-compose","ct136-compose","ct137-compose"]
 PACKAGE='docker-compose-plugin'
 BINARY=Path('/usr/libexec/docker/cli-plugins/docker-compose')
@@ -85,8 +85,92 @@ def download(version,folder,binary_sha=None,expected_files=None):
  files=list(folder.glob('*.deb'));assert len(files)==1
  path=files[0];assert sha(path)==wanted,'signed-index package checksum mismatch'
  validate_deb(path,version,binary_sha,expected_files);return path,wanted
+
+SHADOW=Path('/usr/local/lib/docker/cli-plugins/docker-compose')
+SHADOW_SHA='383ce6698cd5d5bbf958d2c8489ed75094e34a77d340404d9f32c4ae9e12baf0'
+def normalize_existing_bind_defaults(service):
+ v=json.loads(json.dumps(service))
+ for mount in v.get('volumes',[]):
+  if mount.get('type')=='bind':
+   source=mount.get('source','');assert source.startswith('/') and Path(source).exists(),'bind source is missing'
+   if mount.get('bind',{}).get('create_host_path') is True:mount['bind'].pop('create_host_path')
+ return v
+
+def compose_intent():
+ ids=run(['docker','ps','-q']).split();rows=json.loads(run(['docker','inspect',*ids]));out={}
+ for row in rows:
+  labels=row['Config'].get('Labels',{});project=labels.get('com.docker.compose.project')
+  if not project or project in out:continue
+  files=labels.get('com.docker.compose.project.config_files','').split(',');wd=labels.get('com.docker.compose.project.working_dir')
+  assert wd and files and all(Path(v).is_file() for v in files),'source compose unavailable'
+  cmd=['docker','compose','-p',project]
+  for f in files:cmd+=['-f',f]
+  config=json.loads(run(cmd+['config','--format','json'],45,cwd=wd))
+  keys=['image','command','entrypoint','environment','volumes','ports','network_mode','privileged','read_only','user','working_dir','cap_add','cap_drop','devices','restart','networks']
+  out[project]={name:normalize_existing_bind_defaults({k:v[k] for k in keys if k in v}) for name,v in config['services'].items()}
+ return out
+def normalize_shadow(profile,eid):
+ assert profile=='ct250-compose'
+ os.umask(0o077);lock=open('/run/lock/ct-package-update.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ root=Path('/var/backups/ct-package-update')/profile;root.mkdir(parents=True,mode=0o700,exist_ok=True)
+ backup=root/(eid+'-normalize');backup.mkdir(mode=0o700)
+ r={'ok':False,'profile':profile,'ct':250,'execution_id':eid,'mode':'normalize','backup':str(backup),'changed':False,'rollback':{'attempted':False}}
+ before=witnesses();original=None;intent=None;stored=backup/'shadow-compose';moved=False
+ try:
+  old=installed();assert old.startswith('5.') and not run(['dpkg','--audit']).strip()
+  r['package_before']=old;r['version_before']=run(['docker','compose','version','--short']).strip();r['pre_health']=health(profile)
+  plugins=json.loads(run(['docker','info','--format','{{json .ClientInfo.Plugins}}']))
+  active=next(x for x in plugins if x['Name']=='compose')['Path']
+  if active==str(BINARY) and not SHADOW.exists():
+   assert r['version_before'].lstrip('v')==old.split('-')[0]
+   r.update(ok=True,status='CANONICAL_PLUGIN_ACTIVE',version_after=r['version_before'],others_unchanged=witnesses()==before);return r
+  assert active==str(SHADOW) and SHADOW.is_file() and not SHADOW.is_symlink(),'unexpected plugin path/type'
+  st=SHADOW.stat();assert st.st_uid==0 and st.st_gid==0 and st.st_nlink==1 and st.st_dev==backup.stat().st_dev
+  assert sha(SHADOW)==SHADOW_SHA,'unmanaged plugin changed since diagnosis'
+  assert sp.run(['dpkg-query','-S',str(SHADOW)],capture_output=True).returncode==1,'shadow plugin is package-managed'
+  assert PACKAGE not in run(['apt-mark','showhold']).split(),'package is held'
+  manifest=file_manifest()
+  update=sp.run(['apt-get','update','-o','Acquire::Retries=1','-o','Acquire::http::Timeout=15','-o','Acquire::https::Timeout=15'],capture_output=True,text=True,timeout=90)
+  assert update.returncode==0 and 'Failed to fetch' not in update.stdout+update.stderr and 'Some index files failed' not in update.stdout+update.stderr,'incomplete APT metadata'
+  official=[l.split('|')[1].strip() for l in run(['apt-cache','madison',PACKAGE]).splitlines() if l.count('|')>=2 and 'https://download.docker.com/linux/debian trixie/stable amd64 Packages' in l];assert official
+  latest=official[0]
+  for v in official[1:]:
+   if sp.run(['dpkg','--compare-versions',v,'gt',latest],capture_output=True).returncode==0:latest=v
+  r['package_latest']=latest
+  _,signed=download(old,backup/'original',manifest[str(BINARY)]['sha256'],manifest)
+  r.update(package_backup_verified=True,original_deb_sha256=signed)
+  intent=compose_intent();(backup/'compose-intent.json').write_text(json.dumps(intent))
+  original={'sha256':sha(SHADOW),'uid':st.st_uid,'gid':st.st_gid,'mode':st.st_mode&0o777}
+  (backup/'shadow-file.json').write_text(json.dumps(original))
+  def check_canonical():
+   p=next(x for x in json.loads(run(['docker','info','--format','{{json .ClientInfo.Plugins}}'])) if x['Name']=='compose')['Path']
+   assert p==str(BINARY) and run(['docker','compose','version','--short']).strip().lstrip('v')==old.split('-')[0]
+   assert file_manifest()==manifest and compose_intent()==intent and witnesses()==before,'runtime, package or compose intent changed'
+  SHADOW.replace(stored);moved=True;r['changed']=True
+  assert {'sha256':sha(stored),'uid':stored.stat().st_uid,'gid':stored.stat().st_gid,'mode':stored.stat().st_mode&0o777}==original;check_canonical()
+  stored.replace(SHADOW);moved=False
+  assert {'sha256':sha(SHADOW),'uid':SHADOW.stat().st_uid,'gid':SHADOW.stat().st_gid,'mode':SHADOW.stat().st_mode&0o777}==original and run(['docker','compose','version','--short']).strip()==r['version_before']
+  assert compose_intent()==intent and witnesses()==before
+  r.update(shadow_rollback_verified=True,shadow_backup_verified=True)
+  SHADOW.replace(stored);moved=True;check_canonical()
+  r.update(ok=True,status='PLUGIN_SHADOW_NORMALIZED',version_after=run(['docker','compose','version','--short']).strip(),others_unchanged=True,shadow_archive=str(stored))
+ except Exception as exc:
+  if r['changed']:
+   r['rollback']['attempted']=True
+   try:
+    if moved:
+     assert stored.exists() and not SHADOW.exists() and sha(stored)==original['sha256'];stored.replace(SHADOW)
+    assert sha(SHADOW)==original['sha256']
+    assert run(['docker','compose','version','--short']).strip()==r['version_before'] and witnesses()==before
+    r['rollback']['success']=True
+   except Exception:r['rollback']['success']=False
+  r.update(status='PLUGIN_NORMALIZATION_FAILED',error=str(exc) if isinstance(exc,AssertionError) else type(exc).__name__,version_after=run(['docker','compose','version','--short']).strip(),others_unchanged=witnesses()==before)
+ finally:(backup/'result.json').write_text(json.dumps(r,indent=2))
+ return r
+
 def execute(profile,mode,eid,qualified_candidate=''):
- assert profile in PROFILES and mode in ['rehearse','apply'] and eid.isdecimal()
+ assert profile in PROFILES and mode in ['rehearse','apply','normalize'] and eid.isdecimal()
+ if mode=='normalize':return normalize_shadow(profile,eid)
  os.umask(0o077);lock=open('/run/lock/ct-package-update.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
  root=Path('/var/backups/ct-package-update')/profile;root.mkdir(parents=True,mode=0o700,exist_ok=True)
  backup=root/(eid+'-'+mode);backup.mkdir(mode=0o700)
