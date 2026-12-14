@@ -170,7 +170,7 @@ def relative_paths(run_dir, files):
     rd = run_dir.strip("./")
     vol_re = re.compile(r'-\s*["\x27]?(\.\.?/[^:"\x27\s]+)')
     for f in files or ["compose.yaml"]:
-        txt = repo_file("%s/%s" % (rd, f))
+        txt = repo_file(("%s/%s" % (rd, f)).lstrip("/"))
         if txt is None:
             hits.append(f + ": finnes ikke i main")
             continue
@@ -182,7 +182,7 @@ def relative_paths(run_dir, files):
                 if vm:
                     host_rel = vm.group(1).lstrip("./")
                     if host_rel:
-                        rc, _, _ = sh(["git", "-C", CLONE, "cat-file", "-t", "origin/main:%s/%s" % (rd, host_rel)], 10)
+                        rc, _, _ = sh(["git", "-C", CLONE, "cat-file", "-t", "origin/main:" + ("%s/%s" % (rd, host_rel)).lstrip("/")], 10)
                         if rc == 0:
                             continue
             hits.append("%s: %s" % (f, full_line[:60]))
