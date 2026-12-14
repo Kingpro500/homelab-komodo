@@ -820,7 +820,7 @@
     ],
     "project": "pc9-ct135-loki",
     "compose": [
-      "/opt/low-app-update/alloy-135/compose.json"
+      "/etc/komodo/stacks/pc9-ct135-loki/pc9-ct135-loki/docker-compose.yml"
     ],
     "rw": [
       "/var/lib/docker/volumes/pc9-ct135-loki_alloy-data/_data"
@@ -859,60 +859,6 @@
       "--version"
     ],
     "version_command_pattern": "\\bv([0-9]+\\.[0-9]+\\.[0-9]+)\\b",
-    "release_repo": "grafana/alloy",
-    "managed_compose": {
-      "services": {
-        "alloy": {
-          "restart": "unless-stopped",
-          "container_name": "alloy",
-          "command": [
-            "run",
-            "--server.http.listen-addr=127.0.0.1:12345",
-            "--storage.path=/var/lib/alloy/data",
-            "/etc/alloy/config.alloy"
-          ],
-          "entrypoint": null,
-          "hostname": "pc9-ct135",
-          "image": "grafana/alloy:latest",
-          "networks": {
-            "default": null
-          },
-          "volumes": [
-            {
-              "type": "bind",
-              "source": "/etc/komodo/stacks/pc9-ct135-loki/pc9-ct135-loki/alloy.alloy",
-              "target": "/etc/alloy/config.alloy",
-              "read_only": true,
-              "bind": {}
-            },
-            {
-              "type": "bind",
-              "source": "/var/run/docker.sock",
-              "target": "/var/run/docker.sock",
-              "read_only": true,
-              "bind": {}
-            },
-            {
-              "type": "volume",
-              "source": "alloy-data",
-              "target": "/var/lib/alloy/data",
-              "volume": {}
-            }
-          ]
-        }
-      },
-      "networks": {
-        "default": {
-          "external": true,
-          "name": "pc9-ct135-loki_default"
-        }
-      },
-      "volumes": {
-        "alloy-data": {
-          "external": true,
-          "name": "pc9-ct135-loki_alloy-data"
-        }
-      }
-    }
+    "release_repo": "grafana/alloy"
   }
 }
