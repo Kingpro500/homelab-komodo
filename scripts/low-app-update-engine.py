@@ -51,6 +51,8 @@ def sql_health(paths):
  return out
 
 def version(p,v):
+ if p.get('version_command'):
+  text=run(p['version_command'],15);m=re.search(p['version_command_pattern'],text);assert m,'direct app version missing';return 'v'+m[1]
  if v['Image'] in p.get('known_image_versions',{}):return p['known_image_versions'][v['Image']]
  if p.get('version_url'):
   text=urllib.request.urlopen(p['version_url'],timeout=8).read().decode()
