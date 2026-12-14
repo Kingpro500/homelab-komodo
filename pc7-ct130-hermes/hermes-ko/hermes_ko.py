@@ -278,11 +278,23 @@ Svar til slutt med: hva som er endret, hva du kontrollerte, og hva som ikke er g
 def p_rett(t, ut):
     return f"""{REGLER}
 
-Oppgaven «{t['tittel']}» (lane {t.get('kategori')}) er utført, men kontrollkommandoen feiler. Rett det innenfor oppgaven, eller rull tilbake.
+Kontrollen feilet, forrige forsøk kan ha stoppet før endring. Retteforsøk har identisk omfang og krav, og skal ikke omgå påkrevd n8n-rute, backup, helse, faktisk rollback eller stoppregler for å få kontrollen grønn.
+Lane: {t.get('kategori', 'general')}. Ressurser: {', '.join(t.get('ressurser', [])) or 'ingen'}.
+READ ONLY lanes diagnostics, file-read, network-map-read og inventory må aldri skrive, deploye, restarte eller endre/publisere nettverkskartet. Avvis eller stopp dersom retteforsøket bryter dette.
+Oppgave «{t['tittel']}»:
+{t['oppgave']}
+{avgjort(t)}
+
+Godkjent forslag:
+{t.get('forslag', '')}
+{('Kontrollørens vurdering. Linjer som begynner med VILKÅR skal følges:' + chr(10) + t['vilkar']) if t.get('vilkar') else ''}
+
 Er lane diagnostics, file-read, network-map-read eller inventory, skal du ikke endre noe: rapporter bare.
 Kontrollkommando: {t['kontroll']}
 Utskrift:
-{ut}"""
+{ut}
+
+Hvis ruten mangler, rapportér presis feil; ikke gjør ad-hoc deploy eller fabrikkert proof. Retteforsøket skal ikke hevde at utføring allerede er gjennomført."""
 
 
 def p_slutt(t, resultat, ok, ut):
