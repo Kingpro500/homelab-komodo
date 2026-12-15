@@ -227,6 +227,13 @@ Kom ikke med nye innvendinger om forhold du kunne tatt opp sist. Motsi ikke din 
     return f"""Du er kontrollør for en billigere modell. Du skal BARE LESE. Ikke endre noe.
 {REGLER}
 
+DU VURDERER ET FORSLAG FØR UTFØRING. Vurder om stegene vil oppfylle kontrollen etter utføring.
+Nye proof-filer, backupfiler, kjøringer og oppdaterte versjoner som oppgaven ber utføreren lage,
+skal ikke kreves å eksistere allerede i forslagfasen. Kontroller eksisterende forutsetninger lesende.
+Manglende nødvendige utføringssteg er fortsatt avvisningsgrunn. Behold de fem avvisningsgrunnene,
+stoppreglene og DOM/VILKÅR-protokollen. Ikke utfør arbeidet eller finn på resultater.
+
+
 Oppgave «{t['tittel']}»:
 {t['oppgave']}
 {avgjort(t)}

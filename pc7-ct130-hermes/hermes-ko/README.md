@@ -185,3 +185,6 @@ Fra 19. nov 2026 lagrer køen også sluttresultatet: `resultat` (utførers rappo
 
 ## Eksplisitt kontrollørbinding, 15. desember 2026
 Både WORKER og REVIEWER er eksplisitt bundet til gpt-5.6-luna / openai-codex. Kontrolløren må ikke falle tilbake til Hermes sin globale standardmodell: den er fortsatt Claude og avviser innlogging. PR552 sin fullstendige p_rett beholdes. En runtimeinstallasjon må kontrollere disse bindingene i tillegg til source/runtimeSHA. Tidligere påståtte backup-/kartbevis fra k294 er ikke regnet som verifisert; denne rettingen tar en ny faktisk privat worker- og SQLite-backup før installasjon. Ingen apper eller eksisterende jobber endres av bindingen.
+
+## Forslag før utføring
+Kontrolløren vurderer om foreslåtte steg vil få kontrollen til å bestå etter utføring. Nye proof-/backupfiler og nye kjøringer trenger ikke finnes før forslaget godkjennes. Eksisterende forutsetninger kontrolleres lesende; de fem avvisningsgrunnene, VILKÅR og stoppreglene består. ChatGPT-bindingene og komplett p_rett beholdes.
