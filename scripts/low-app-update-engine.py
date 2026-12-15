@@ -54,6 +54,42 @@ def atomic_restore_roots(prepared,journal_path):
    if quarantine.exists():quarantine.rename(src)
   raise
 
+def restore_workspace(p,src,backup,index):
+ src=Path(src);backup=Path(backup)
+ if src.stat().st_dev==backup.stat().st_dev:
+  root_guard(src,backup);return backup
+ assert p.get('per_root_restore') is True,'cross-filesystem restore is not enabled for this profile'
+ assert str(src) in p['rw'],'unexpected restore root'
+ assert src.exists() and not src.is_symlink() and not os.path.ismount(src),'unsafe cross-filesystem data root'
+ assert src.resolve()==src,'data root contains symlink components'
+ import tempfile
+ space=Path(tempfile.mkdtemp(prefix='.low-app-restore-'+p['id']+'-',dir=str(src.parent)))
+ space.chmod(0o700)
+ assert not space.is_symlink() and space.parent==src.parent and space!=src,'unsafe private restore workspace'
+ root_guard(src,space)
+ needed=sum(v.get('size',0) for v in tree(src).values())*3+64*1024**2
+ assert shutil.disk_usage(space).free>needed,'insufficient space on application data filesystem'
+ return space
+
+def metube_idle(p):
+ def read(endpoint):
+  with urllib.request.urlopen(p['url'].rstrip('/')+'/'+endpoint,timeout=8) as response:
+   assert response.status==200,'MeTube API failed'
+   return json.loads(response.read())
+ history=read('history');subscriptions=read('subscriptions')
+ assert isinstance(history,dict) and all(k in history for k in ['done','queue','pending']),'unexpected MeTube history'
+ for key in ['done','queue','pending']:
+  assert isinstance(history[key],(dict,list)),'unexpected MeTube history collection'
+ assert len(history['queue'])==0 and len(history['pending'])==0,'MeTube has queued or active work'
+ assert isinstance(subscriptions,list) and not subscriptions,'MeTube subscriptions exclude automatic update'
+ version=read('version')
+ assert isinstance(version,dict),'unexpected MeTube version response'
+ items=history['done']
+ ids=list(items) if isinstance(items,dict) else [str(item['id']) for item in items if isinstance(item,dict) and 'id' in item]
+ assert len(ids)==len(items) and len(set(ids))==len(ids),'invalid MeTube history identities'
+ identity=hashlib.sha256(json.dumps(sorted(ids)).encode()).hexdigest()
+ return {'history_ids_sha256':identity,'history_count':len(history['done']),'queue_count':0,'pending_count':0,'subscriptions_count':0,'version':version}
+
 def inspect(name):return json.loads(run(['docker','inspect',name]))[0]
 def witnesses(name):
  ids=run(['docker','ps','-aq']).split();out={}
@@ -121,6 +157,7 @@ def health(p):
    body=response.read().decode();assert response.status==200 and re.search(check['pattern'],body,re.M),'functional HTTP check failed'
  if p.get('application_version_command'):
   h['application_version']=run(p['application_version_command'],15).strip();assert h['application_version'],'application version missing'
+ if p['id']=='metube':h['metube']=metube_idle(p)
  h['functional_http_checks']=len(p.get('http_checks',[]))
  h['sqlite']=sql_health(p['rw']);return h
 
@@ -265,7 +302,7 @@ def guest(app,mode,eid,qualified_candidate=''):
  r={'ok':False,'profile':app,'ct':p['ct'],'app':p['name'],'mode':mode,'execution_id':eid,'backup':str(backup),'rollback':{'attempted':False},'changed':False}
  command=['docker','compose','-p',p['project']]
  for f in p['compose']:command+=['-f',f]
- changed=False;snapshots=[];old=None;before=None;w=None;candidate_started=False;stage='preflight';image_archive=None
+ changed=False;snapshots=[];workspaces={};old=None;before=None;w=None;candidate_started=False;stage='preflight';image_archive=None
  try:
   before=inspect(p['name']);old=before['Image'];original_identity=rollback_identity(before);w=witnesses(p['name'])
   config=json.loads(run(command+['config','--format','json']));svc=config['services'][p['service']]
@@ -284,7 +321,9 @@ def guest(app,mode,eid,qualified_candidate=''):
   image_size=json.loads(run(['docker','image','inspect',old]))[0]['Size']
   assert shutil.disk_usage(state).free>max(image_size*2+data_bytes*3+256*1024**2,1024**3),'insufficient backup and rollback space'
   assert sum(f.stat().st_size for f in state.rglob('*') if f.is_file() and not f.is_symlink())<12*1024**3,'backup budget reached; no automatic deletion'
-  for root in p['rw']:root_guard(root,state)
+  for i,root in enumerate(p['rw']):
+   workspaces[str(Path(root))]=restore_workspace(p,Path(root),backup,i)
+  r['restore_workspaces']={k:str(v) for k,v in workspaces.items()}
   (backup/'container.json').write_text(json.dumps(before));(backup/'compose-config.json').write_text(json.dumps(config));(backup/'other-containers.json').write_text(json.dumps(w))
   images=state/'images';images.mkdir(mode=0o700,exist_ok=True);image_archive=images/(old.split(':')[-1]+'.tar')
   if not image_archive.exists():
@@ -293,6 +332,7 @@ def guest(app,mode,eid,qualified_candidate=''):
   run(['docker','tag',old,'codex-backup/low-'+app+':'+old.split(':')[-1][:16]])
   r['image_backup_verified']=True;r['image_archive']=str(image_archive)
   if p['rw']:
+   if p['id']=='metube':r['idle_before_stop']=metube_idle(p)
    stage='offline-backup';changed=True;run(['docker','stop','--time','30',p['name']],45,backup/'stop.log')
   for i,root in enumerate(p['rw']):
    src=Path(root);t=tree(src);archive=backup/('data-'+str(i)+'.tar')
@@ -315,6 +355,8 @@ def guest(app,mode,eid,qualified_candidate=''):
   baseline={(d['file'],t):n for d in r['offline_sqlite'] for t,n in d['history_rows'].items()}
   current={(d['file'],t):n for d in r['candidate_health']['sqlite'] for t,n in d['history_rows'].items()}
   assert all(current.get(k,-1)>=n for k,n in baseline.items()),'application history decreased after update' 
+  if p['id']=='metube':
+   assert r['candidate_health']['metube']['history_ids_sha256']==r['pre_health']['metube']['history_ids_sha256'],'MeTube history identities changed'
   assert mounts_key(after)==mounts_key(before) and runtime_key(after)==runtime_key(before),'container access/ports changed'
   assert witnesses(p['name'])==w,'unrelated container changed'
   if mode=='rehearse':stage='controlled-rejection';raise RuntimeError('intentional candidate rejection')
@@ -332,10 +374,11 @@ def guest(app,mode,eid,qualified_candidate=''):
      assert len(snapshots)==len(p['rw']),'missing verified data backup'
      prepared=[];journal=[]
      for i,(src,archive,t) in enumerate(snapshots):
-      staging=backup/('restore-'+str(i));staging.mkdir(mode=0o700)
+      workspace=workspaces[str(src)];root_guard(src,workspace)
+      staging=workspace/('restore-'+str(i));staging.mkdir(mode=0o700)
       run(['tar','--acls','--xattrs','--numeric-owner','-xpf',str(archive),'-C',str(staging)],180,backup/('restore-'+str(i)+'.log'))
       assert tree(staging/src.name)==t,'staged restored data differs'
-      prepared.append((src,staging/src.name,backup/('candidate-data-'+str(i)),t))
+      prepared.append((src,staging/src.name,workspace/('candidate-data-'+str(i)),t))
      atomic_restore_roots(prepared,backup/'restore.journal.json')
      r['rollback']['data_restored']=True;r['rollback']['restored_tree_verified']=True
     assert {f:digest_file(f) for f in p['compose']}==source_hash,'compose changed; automatic recreation blocked'

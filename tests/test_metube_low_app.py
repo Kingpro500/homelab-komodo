@@ -10,7 +10,7 @@ class MetubeQualification(unittest.TestCase):
         p = profiles['metube']
         self.assertEqual((p['ct'], p['node'], p['image']), (123, 'pc6', 'ghcr.io/alexta69/metube:latest'))
         self.assertEqual(p['rw'], ['/opt/metube/Cookies', '/media/metube/.metube'])
-        self.assertEqual(p['mounts'], [['/opt/metube/Cookies','/cookies',True,'bind'], ['/media/metube/.metube','/downloads',True,'bind']])
+        self.assertEqual(p['mounts'], [['/opt/metube/Cookies','/cookies',True,'bind'], ['/media/metube','/downloads',True,'bind']])
         workflow = json.loads((ROOT/'automations/low-app-update/workflow.json').read_text())
         code = next(n for n in workflow['nodes'] if n['id'] == 'validate')['parameters']['jsCode']
         self.assertIn('"metube"', code)
