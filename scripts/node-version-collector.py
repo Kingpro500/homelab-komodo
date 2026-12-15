@@ -14,6 +14,26 @@ import urllib.parse
 from pathlib import Path
 
 NODES={'pc6':'10.0.0.120','pc7':'10.0.0.107','pc8':'10.0.0.102','pc9':'10.0.0.103'}
+def persist_apt_refresh_evidence(record,result,base=None):
+ import os,tempfile,fcntl
+ from pathlib import Path
+ assert result.get('ok') is True and result.get('published') is True,'unverified collection cannot be evidence'
+ assert str(result.get('published_execution_id'))==str(record['execution_id']),'collection execution mismatch'
+ assert record['node'] in ['pc6','pc7','pc8','pc9'] and str(record['execution_id']).isdigit()
+ assert record['checked_ct']==record['expected_ct']==len(record['rows']) and not record['errors'],'incomplete collection'
+ rows={str(g['ct']):{'apt_refresh_ok':g.get('apt_refresh_ok') is True,'errors':g.get('errors',[])} for g in record['rows']}
+ assert len(rows)==record['checked_ct'],'duplicate collection target'
+ evidence={'schema':1,'node':record['node'],'execution_id':str(record['execution_id']),'checked':record['checked'],'published':True,'ct':rows}
+ base=Path(base) if base is not None else Path('/var/lib/node-version-check')
+ base.mkdir(mode=0o700,exist_ok=True);assert not base.is_symlink() and base.stat().st_uid==os.geteuid() and base.stat().st_mode&0o077==0,'unsafe evidence directory'
+ with (base/'.lock').open('a') as lock:
+  os.chmod(base/'.lock',0o600);fcntl.flock(lock,fcntl.LOCK_EX)
+  target=base/(record['node']+'.json')
+  with tempfile.NamedTemporaryFile(mode='w',dir=base,prefix=record['node']+'-',delete=False) as f:
+   json.dump(evidence,f);f.flush();os.fsync(f.fileno());tmp=Path(f.name)
+  tmp.chmod(0o600);tmp.replace(target)
+ return evidence
+
 NODE,EID=sys.argv[1:]
 if NODE not in NODES or not EID.isdecimal():
     raise SystemExit('invalid fixed node or execution ID')
@@ -235,6 +255,8 @@ print(json.dumps({'ok':not r['errors'],'published':True,'published_execution_id'
 '''
 try:
     out=run(['flock','-w','90','/run/lock/node-version-publish.lock','pct','exec','120','--','python3','-c',publish_code],210,payload)
+    result=json.loads(out.strip().splitlines()[-1])
+    persist_apt_refresh_evidence(record,result)
     print(out.strip())
 except Exception as e:
     print(json.dumps({'ok':False,'published':False,'published_execution_id':EID,'error':str(e)[:300]}))

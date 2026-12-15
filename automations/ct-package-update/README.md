@@ -56,3 +56,5 @@ Qualification requires original and candidate `.deb` evidence plus signed Docker
 Run proof tests with `python3 -m unittest -v test_docker_engine_artifact.py`. No runtime install is performed.
 
 Koordinatorene prøver CT-merking på nytt i maksimalt 30 forsøk bare ved det eksplisitte svaret om opptatt ct-ops-lås. Reelle blokkeringer og nettverkstimeout feiler umiddelbart. Ingen annen skrivevei brukes. Oppdatert koordinator installeres først når eksisterende kjøring har frigitt låsen.
+
+Daglig all-kjøring kan bruke en lesebasert kontroll for allerede innmeldte Compose-profiler. Den krever privat, publisert APT-fornyelsesbevis fra samme node og CT, maksimalt to timer gammelt, samt fersk kontroll av plassering, faktisk installert pakke, APT-kandidat, binærversjon, apphelse og uendrede containere. Bare helt gjeldende pakker hopper over endringsløpet og publiseres samlet én gang. Manglende, foreldet eller mislykket bevis, endret kandidat eller helseavvik går til det opprinnelige løpet med grønn forhåndskontroll, merking, backup og tilbakeføring. Kvalifisering bruker aldri snarveien. Ingen appbilder eller pakker endres av lesekontrollen.
