@@ -108,6 +108,18 @@ def runtime_key(v):
  for k in ['CapAdd','CapDrop']:
   out[k]=sorted(x.removeprefix('CAP_') for x in (out[k] or []))
  return out
+def source_networks(config,svc):
+ names=set()
+ for key in svc.get('networks',{}) or {}:
+  definition=(config.get('networks',{}) or {}).get(key,{}) or {}
+  names.add(definition.get('name',config.get('name','')+'_'+key))
+ return names
+def actual_networks(container):
+ return set((container.get('NetworkSettings',{}).get('Networks') or {}).keys())
+def rollback_identity(v):
+ return {'Id':v['Id'],'Image':v['Image'],'Mounts':mounts_key(v),'Runtime':runtime_key(v)}
+def same_rollback_identity(v,identity):
+ return rollback_identity(v)==identity
 def check_policy(p,before,svc,config):
  if p['id'].startswith('smokeping-'):
   text=run(['docker','exec',p['name'],'cat','/config/Targets'])
@@ -119,6 +131,8 @@ def check_policy(p,before,svc,config):
  assert before['Config']['Labels']['com.docker.compose.service']==p['service'],'unexpected compose service'
  assert mounts_key(before)==sorted(tuple(x) for x in p['mounts']),'mount inventory changed'
  assert svc['image'].removeprefix('docker.io/')==p['image'].removeprefix('docker.io/') and not svc.get('build'),'compose image changed'
+ intended_networks=source_networks(config,svc);actual=actual_networks(before)
+ assert intended_networks==actual, f'PREFLIGHT/POLICY network mismatch: source={sorted(intended_networks)} actual={sorted(actual)}'
  env=dict(e.split('=',1) for e in before['Config'].get('Env',[]) if '=' in e)
  image_config=json.loads(run(['docker','image','inspect',before['Image']]))[0]['Config']
  expected=dict(e.split('=',1) for e in image_config.get('Env',[]) if '=' in e)
@@ -194,7 +208,7 @@ def guest(app,mode,eid,qualified_candidate=''):
  for f in p['compose']:command+=['-f',f]
  changed=False;snapshots=[];old=None;before=None;w=None;candidate_started=False;stage='preflight';image_archive=None
  try:
-  before=inspect(p['name']);old=before['Image'];w=witnesses(p['name'])
+  before=inspect(p['name']);old=before['Image'];original_identity=rollback_identity(before);w=witnesses(p['name'])
   config=json.loads(run(command+['config','--format','json']));svc=config['services'][p['service']]
   check_policy(p,before,svc,config)
   source_hash={f:digest_file(f) for f in p['compose']}
@@ -274,8 +288,14 @@ def guest(app,mode,eid,qualified_candidate=''):
       raise
      r['rollback']['data_restored']=True;r['rollback']['restored_tree_verified']=True
     assert {f:digest_file(f) for f in p['compose']}==source_hash,'compose changed; automatic recreation blocked'
-    run(command+['up','-d','--no-deps','--force-recreate','--pull','never',p['service']],90,backup/'rollback.log')
-    r['post_health']=await_health(p);after=inspect(p['name']);r['version_after']=version(p,after);r['image_after']=after['Image']
+    try:
+     original=inspect(before['Id'])
+     assert same_rollback_identity(original,original_identity),'preserved original container identity changed; direct rollback start blocked'
+     run(['docker','start',before['Id']],45,backup/'rollback-start.log')
+    except Exception:
+     raise RuntimeError('preserved original container unavailable or identity mismatch; no unsafe rollback start')
+    r['rollback']['direct_original_start']=True
+    r['post_health']=await_health(p);after=inspect(before['Id']);r['version_after']=version(p,after);r['image_after']=after['Image']
     r['others_unchanged']=witnesses(p['name'])==w
     good=after['Image']==old and r['others_unchanged'] and mounts_key(after)==mounts_key(before) and runtime_key(after)==runtime_key(before)
     good=good and (not candidate_started or r['rollback'].get('restored_tree_verified',False))
