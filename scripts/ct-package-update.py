@@ -87,16 +87,92 @@ def qualify(profile,eid):
  enabled=one(profile,'enable',eid)
  assert enabled.get('ok') and enabled.get('published'),'target enrollment did not pass'
  return {'ok':True,'published':True,'profile':profile,'execution_id':eid,'status':'QUALIFIED_AND_DAILY_ENABLED','stages':[trial,applied,enabled],'normalization':normalization}
+def fresh_apt_evidence(profile,now=None,base=None):
+ import datetime
+ p=PROFILES[profile];base=Path(base) if base is not None else Path('/var/lib/node-version-check')
+ f=base/(p['node']+'.json')
+ try:
+  assert not f.is_symlink() and f.stat().st_uid==os.geteuid() and f.stat().st_mode&0o077==0
+  d=json.loads(f.read_text());assert d['schema']==1 and d['node']==p['node'] and d['published'] is True and str(d['execution_id']).isdigit()
+  checked=datetime.datetime.fromisoformat(d['checked']);assert checked.tzinfo is not None
+  now=now or datetime.datetime.now(datetime.timezone.utc);age=(now-checked).total_seconds()
+  assert -60<=age<=7200,'APT collection is stale'
+  g=d['ct'][str(p['ct'])];assert g['apt_refresh_ok'] is True and not g['errors']
+  return d
+ except (OSError,ValueError,KeyError,TypeError,AssertionError):return None
+
+def readonly_current_code(profile,engine_text):
+ import ast
+ t=ast.parse(engine_text);names={'run','health','witnesses'}
+ parts=[n for n in t.body if isinstance(n,(ast.Import,ast.ImportFrom)) or isinstance(n,ast.FunctionDef) and n.name in names]
+ assignment=next(n for n in t.body if isinstance(n,ast.Assign) and any(isinstance(a,ast.Name) and a.id=='EMPTY_WORKLOADS' for a in n.targets))
+ empty=ast.literal_eval(assignment.value)
+ source=ast.unparse(ast.Module(body=parts,type_ignores=[]))
+ return source+'\nEMPTY_WORKLOADS='+repr(empty)+'\n'+"""
+before=witnesses()
+installed=run(['dpkg-query','-W','-f=$'+'{Version}','docker-compose-plugin']).strip()
+policy=run(['apt-cache','policy','docker-compose-plugin'])
+candidate=re.search(r'^\\s*Candidate:\\s*(\\S+)',policy,re.M)
+assert candidate and candidate[1]!='(none)','missing APT candidate'
+candidate=candidate[1]
+if installed!=candidate:
+ print(json.dumps({'current':False,'installed':installed,'candidate':candidate}))
+else:
+ h=health(PROFILE)
+ assert h['compose'].lstrip('v')==installed.split('-',1)[0],'Compose binary and package differ'
+ assert witnesses()==before,'runtime changed during read-only check'
+ print(json.dumps({'current':True,'installed':installed,'candidate':candidate,'health':h,'others_unchanged':True}))
+""".replace('PROFILE',repr(profile))
+
+def fast_current(profile,eid):
+ evidence=fresh_apt_evidence(profile)
+ if evidence is None:return None
+ p=PROFILES[profile]
+ try:
+  rows=json.loads(sp.check_output(['pvesh','get','/cluster/resources','--type','vm','--output-format','json'],text=True))
+  vm=next(r for r in rows if r.get('type')=='lxc' and r.get('vmid')==p['ct'])
+  assert vm['node']==p['node'] and vm['status']=='running'
+  code=readonly_current_code(profile,Path(__file__).with_name('ct-package-update-engine.py').read_text())
+  a=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','root@'+p['address'],shlex.join(['pct','exec',str(p['ct']),'--','python3','-'])]
+  x=sp.run(a,input=code,capture_output=True,text=True,timeout=60);assert x.returncode==0
+  d=json.loads(x.stdout.strip().splitlines()[-1])
+  if d.get('current') is not True:return None
+  assert d['installed']==d['candidate'] and d['others_unchanged'] is True
+  return {'ok':True,'published':False,'status':'CURRENT_NOOP','profile':profile,'ct':p['ct'],'node':p['node'],'execution_id':eid,'mode':'daily','changed':False,'package_before':d['installed'],'package_after':d['installed'],'package_candidate':d['candidate'],'version_before':d['health']['compose'],'version_after':d['health']['compose'],'pre_health':d['health'],'post_health':d['health'],'others_unchanged':True,'read_only_check':True,'apt_refresh_execution_id':evidence['execution_id'],'apt_refresh_checked':evidence['checked']}
+ except Exception:return None
+
+def daily_target(profile,mode,eid,use_fast=False):
+ if use_fast:
+  current=fast_current(profile,eid)
+  if current is not None:return current
+ return one(profile,mode,eid)
+
+def publish_fast_results(results,eid):
+ fast=[r for r in results if r.get('read_only_check') is True]
+ if not fast:return
+ history=load('history.json',[])
+ history.extend(dict(r) for r in fast);save('history.json',history[-40:])
+ publish(eid)
+ for r in fast:r.update(published=True,published_execution_id=eid)
+ history=load('history.json',[])
+ for row in history:
+  match=next((r for r in fast if r['profile']==row.get('profile') and str(row.get('execution_id'))==eid),None)
+  if match:row.update(match)
+ save('history.json',history[-40:])
+
 def main(profile,mode,eid):
  assert eid.isdecimal() and ((profile in PROFILES and mode in ['rehearse','apply','enable','daily','qualify']) or profile=='all' and mode=='daily' or profile in BATCHES and mode=='qualify')
  os.umask(0o077);lock=open('/run/lock/low-app-update-coordinator.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
  if profile=='all' or profile in BATCHES:
+  if profile=='all' and mode=='daily':
+   drift=json.load(urllib.request.urlopen('http://10.0.0.135:9118/drift',timeout=15));assert drift['level']!='kritisk','red drift'
   targets=BATCHES[profile] if profile in BATCHES else [k for k in PROFILES if k in load('enrolled.json',{})]
   if profile=='compose-remaining':targets=[k for k in targets if k not in load('enrolled.json',{})]
   results=[]
   for key in targets:
-   try:results.append(qualify(key,eid) if mode=='qualify' else one(key,'apply',eid))
+   try:results.append(qualify(key,eid) if mode=='qualify' else daily_target(key,'apply',eid,profile=='all' and mode=='daily'))
    except Exception as exc:results.append({'profile':key,'ok':False,'published':False,'status':'TARGET_BLOCKED','error':str(exc) if isinstance(exc,AssertionError) else type(exc).__name__})
+  if profile=='all' and mode=='daily':publish_fast_results(results,eid)
   ok=bool(results) and all(r.get('ok') and r.get('published') for r in results)
   out={'ok':ok,'published':ok,'execution_id':eid,'status':'BATCH_FINISHED' if ok else 'BATCH_HAS_BLOCKERS','results':results}
   save('batch-last-result.json',out);return out
