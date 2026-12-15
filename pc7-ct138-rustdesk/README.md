@@ -22,3 +22,15 @@ and `ct-ops verify 138`. Full remote desktop acceptance requires two configured
 RustDesk clients; server installation alone does not prove a desktop session.
 
 Source: https://rustdesk.com/docs/en/self-host/rustdesk-server-oss/docker/
+
+## Verified 2026-12-15
+
+Installed official latest image: hbbs/hbbr 1.1.16, image ID
+`sha256:8ecdab65deb7c84652a626380e31d11a8f1fbafd97916d57f95c20628f943c00`.
+Both containers running, zero restarts. TCP 21115–21119 reachable from PC6.
+UDP 21116 answered a protocol RegisterPeer with RegisterPeerResponse.
+Two authenticated relay connections paired on TCP 21117 and successfully
+exchanged payloads in both directions. No desktop client session was tested.
+`ct-ops verify 138`: ok true, status OK, no deviations; two application containers,
+Komodo server Ok, stack running, correct server ID/repo/run directory, no missing files.
+Initial deployed Compose hash matched main `9e0a4d6`.
