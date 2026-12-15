@@ -1,5 +1,9 @@
 # Low-critical app updates
 
+## Seerr network preflight correction
+
+The Seerr managed profile must use the already existing external Docker network `seerr_default`. The previous `pc6-ct109-seerr_default` value came from rendering the original Compose source without the original `-p seerr` project context; the running container's inspected `NetworkSettings.Networks` contains only `seerr_default`. The update engine now compares every source-intended network name with the exact runtime set before pull, stop, deploy, or any other app mutation. A mismatch, missing network, or extra network fails closed. Rollback never recreates Seerr from candidate Compose: after verified data restore it may start the preserved original container only when its ID, image, mounts, and runtime identity all match.
+
 The n8n workflow calls the fixed PC6 coordinator; static profiles determine the node, running CT, container, compose source and exact mounts. No arbitrary command or path is accepted. Existing Dozzle and Speedtest Tracker pilots retain separate schedules.
 
 Manual authenticated POST `/webhook/low-app-auto-update` accepts `{app,mode}` with allowlisted apps and `rehearse`, `apply` or `enable`. `all/daily` runs only enrolled apps sequentially. Daily schedule: 07:00 Europe/Oslo. Enrollment requires a published rehearsal with a verified image archive, offline app-data archive, healthy candidate, controlled rejection, exact data restoration, original image health, unchanged neighbours, and a later successful apply. A current image is not restarted by apply. Same-image rehearsal intentionally recreates the target and tests restore; it is not described as a version upgrade.

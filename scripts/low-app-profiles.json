@@ -1120,7 +1120,7 @@
       "networks": {
         "default": {
           "external": true,
-          "name": "pc6-ct109-seerr_default"
+          "name": "seerr_default"
         }
       }
     }
