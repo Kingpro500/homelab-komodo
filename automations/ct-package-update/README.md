@@ -45,3 +45,12 @@ The fixed ct250-compose/qualify profile first handles only the diagnosed unowned
 The shadow is actually restored and its old CLI/config behavior verified, then moved back into the protected archive and the canonical plugin verified again. Any failure restores the original search path where possible and blocks package qualification. Only after that does normal signed-package rehearsal, exact candidate apply and daily enrollment run. No Docker Engine install, app restart, data mutation or change to namespaces occurs. The normalize mode is internal to this fixed qualifier, not exposed as an arbitrary webhook action. Three actual CT250 projects were checked read-only with both parsers before source approval. Fresh strict ct-ops preflight on CT250 was green. Current source runs 32 checks including existing flow and new missing-source/access/no-create safety checks.
 
 Autentisert forespørsel med profile=all og mode=daily kjører samme faste koordinator som tidsplanen, bare for allerede innmeldte profiler. Andre kombinasjoner for all avvises.
+
+
+## CT132 Docker Engine artifact (non-installable source)
+
+`docker_engine_artifact.py` is a source-only control-flow model for **ct132-engine / PC7 CT132**. It is not an installer and does not alter `workflow.json`, Compose, Periphery, app images, containers, CTs, backups, or production. The fixed allowlist is exactly `docker-ce`, `docker-ce-cli`, `docker-ce-rootless-extras`, `containerd.io`, and `docker-buildx-plugin`; extras, removals, holds, and pin breaks are rejected.
+
+Qualification requires original and candidate `.deb` evidence plus signed Docker APT metadata and hashes before index refresh. A private NAS backup is accepted only when mounted, sufficiently free, mode 600 in a mode 700 directory, containing no other data, and carrying a full CT vzdump manifest. It never creates/destroys/restores/forces a CT. Rehearsal follows candidate install → exact old five + appdata restore → Engine/containerd/app RRD/systemd Periphery health → matching candidate apply. Rollback failure blocks reinstall and enrollment. Container ID, image, and mounts must remain exact. This artifact does **not** claim `restore_tested=true` or a full CT restore test.
+
+Run proof tests with `python3 -m unittest -v test_docker_engine_artifact.py`. No runtime install is performed.
