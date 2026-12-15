@@ -8,9 +8,20 @@ STATE=Path('/var/lib/ct-package-update');STATE.mkdir(mode=0o700,exist_ok=True);S
 def load(n,default):return json.loads((STATE/n).read_text()) if (STATE/n).exists() else default
 def save(n,d):
  p=STATE/n;q=p.with_suffix('.tmp');q.write_text(json.dumps(d,indent=2));q.chmod(0o600);q.replace(p)
+def ctops_request(data,timeout):
+ import time
+ for attempt in range(30):
+  q=urllib.request.Request('http://10.0.0.119:5678/webhook/ct-ops',data=json.dumps(data).encode(),headers={'Content-Type':'application/json'})
+  r=json.load(urllib.request.urlopen(q,timeout=timeout))
+  if r.get('ok') is True:return r
+  error=r.get('resultat',{}).get('error','')
+  if 'en annen ct-ops-endring kjører allerede' not in error:
+   raise AssertionError('ct-ops '+data['action']+' blocked: '+str(r.get('status'))+' '+str(error))
+  if attempt<29:time.sleep(2)
+ raise AssertionError('ct-ops '+data['action']+' busy after bounded retries')
+
 def ct(action,vmid):
- q=urllib.request.Request('http://10.0.0.119:5678/webhook/ct-ops',data=json.dumps({'action':action,'vmid':vmid,'av':'codex','text':'Avgrenset Compose pakke med backup og verifisert tilbakeforing'}).encode(),headers={'Content-Type':'application/json'})
- r=json.load(urllib.request.urlopen(q,timeout=160));assert r.get('ok'), 'ct-ops '+action+' blocked';return r
+ return ctops_request({'action':action,'vmid':vmid,'av':'codex','text':'Avgrenset Compose pakke med backup og verifisert tilbakeforing'},160)
 def publish(eid):
  payload={'execution_id':eid,'history':load('history.json',[]),'enrolled':load('enrolled.json',{}),'profiles':{k:{'ct':v['ct'],'node':v['node']} for k,v in PROFILES.items()}}
  code=Path(__file__).with_name('ct-package-map-publish.py').read_text()

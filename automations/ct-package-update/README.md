@@ -54,3 +54,5 @@ Autentisert forespørsel med profile=all og mode=daily kjører samme faste koord
 Qualification requires original and candidate `.deb` evidence plus signed Docker APT metadata and hashes before index refresh. A private NAS backup is accepted only when mounted, sufficiently free, mode 600 in a mode 700 directory, containing no other data, and carrying a full CT vzdump manifest. It never creates/destroys/restores/forces a CT. Rehearsal follows candidate install → exact old five + appdata restore → Engine/containerd/app RRD/systemd Periphery health → matching candidate apply. Rollback failure blocks reinstall and enrollment. Container ID, image, and mounts must remain exact. This artifact does **not** claim `restore_tested=true` or a full CT restore test.
 
 Run proof tests with `python3 -m unittest -v test_docker_engine_artifact.py`. No runtime install is performed.
+
+Koordinatorene prøver CT-merking på nytt i maksimalt 30 forsøk bare ved det eksplisitte svaret om opptatt ct-ops-lås. Reelle blokkeringer og nettverkstimeout feiler umiddelbart. Ingen annen skrivevei brukes. Oppdatert koordinator installeres først når eksisterende kjøring har frigitt låsen.

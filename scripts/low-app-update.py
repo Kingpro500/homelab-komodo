@@ -9,10 +9,21 @@ def load(n,default):
  p=STATE/n;return json.loads(p.read_text()) if p.exists() else default
 def save(n,x):
  p=STATE/n;tmp=p.with_suffix('.tmp');tmp.write_text(json.dumps(x,indent=2));tmp.chmod(0o600);tmp.replace(p)
+def ctops_request(data,timeout):
+ import time
+ for attempt in range(30):
+  q=urllib.request.Request('http://10.0.0.119:5678/webhook/ct-ops',data=json.dumps(data).encode(),headers={'Content-Type':'application/json'})
+  r=json.load(urllib.request.urlopen(q,timeout=timeout))
+  if r.get('ok') is True:return r
+  error=r.get('resultat',{}).get('error','')
+  if 'en annen ct-ops-endring kjører allerede' not in error:
+   raise AssertionError('ct-ops '+data['action']+' blocked: '+str(r.get('status'))+' '+str(error))
+  if attempt<29:time.sleep(2)
+ raise AssertionError('ct-ops '+data['action']+' busy after bounded retries')
+
 def ctops(action,p):
  data={'action':action,'vmid':p['ct'],'av':'hermes','text':'Avgrenset appoppdatering: '+p['id']+', backup, helse og tilbakeføring'}
- req=urllib.request.Request('http://10.0.0.119:5678/webhook/ct-ops',data=json.dumps(data).encode(),headers={'Content-Type':'application/json'})
- r=json.load(urllib.request.urlopen(req,timeout=90));assert r.get('ok') is True,'ct-ops '+action+' failed';return r
+ return ctops_request(data,90)
 
 def publish(eid):
  data={'execution_id':eid,'profiles':PROFILES,'history':load('history.json',{}),'enrolled':load('enrolled.json',{}),'watchtower':load('watchtower-control.json',{}),'scope':json.loads(Path(__file__).with_name('low-app-scope.json').read_text())}
