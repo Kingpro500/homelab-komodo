@@ -20,6 +20,7 @@ Rutine: pc7-ct130-hermes/drift-vakt/README.md. Logger aldri tokens.
 import json
 import os
 import subprocess
+import time
 import sys
 import urllib.error
 import urllib.parse
@@ -224,9 +225,58 @@ def check_komodo(main_sha):
 
 
 # --------------------------------------------------------------------------- Kartkilden (CT120)
+def has_publication_transition(report):
+    keys = {"map:dirty", "map:unpushed", "map:live-differs"}
+    return any(i.get("level") == "kritisk" and i.get("key") in keys
+               for i in report.get("issues", []))
+
+
+def refresh_current_map_snapshot():
+    import shlex
+    code = ("from pathlib import Path;import subprocess;"
+            "subprocess.run(['/usr/local/sbin/nettkart-drift'],check=True,capture_output=True);"
+            "print(Path('/srv/nettkart/www/nettkart-drift.json').read_text())")
+    command = shlex.join(["pct", "exec", "120", "--", "python3", "-c", code])
+    result = subprocess.run(
+        ["ssh", "-i", os.path.expanduser("~/.ssh/id_ed25519_hermes"),
+         "-o", "BatchMode=yes", "-o", "IdentitiesOnly=yes",
+         "-o", "ConnectTimeout=5", "root@10.0.0.120", command],
+        capture_output=True, text=True, timeout=12)
+    if result.returncode:
+        raise RuntimeError("CT120 publication snapshot refresh failed")
+    return json.loads(result.stdout)
+
+
+def resample_publication_snapshot(report, refresh, attempts=5, pause=time.sleep):
+    if not has_publication_transition(report):
+        return report
+    latest = report
+    for attempt in range(attempts):
+        try:
+            fresh = refresh()
+            assert fresh["source"] == "/opt/moved-services/nettkart-repo"
+            assert isinstance(fresh["issues"], list)
+            assert all(isinstance(i.get("key"), str)
+                       and isinstance(i.get("title"), str)
+                       and i.get("level") in {"kritisk", "advarsel", "kjent"}
+                       for i in fresh["issues"])
+            age = (datetime.now(timezone.utc) -
+                   datetime.fromisoformat(fresh["generated"])).total_seconds()
+            assert -30 <= age <= 60
+        except Exception:
+            return latest
+        latest = fresh
+        if not has_publication_transition(latest):
+            return latest
+        if attempt + 1 < attempts:
+            pause(2)
+    return latest
+
+
 def check_map():
     try:
         d = http_json(CT120_JSON, timeout=10)
+        d = resample_publication_snapshot(d, refresh_current_map_snapshot)
     except Exception as exc:  # noqa: BLE001
         issue("map:check", "advarsel", "Nettverkskart",
               "Kartkilde-sjekken på CT120 svarer ikke (%s)" % type(exc).__name__, CT120_JSON,

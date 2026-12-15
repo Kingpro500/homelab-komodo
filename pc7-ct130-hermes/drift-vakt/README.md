@@ -89,3 +89,6 @@ install -m 755 homelab-blokkert /usr/local/sbin/homelab-blokkert
 # pc6-verten (videresender til CT120)
 install -m 755 homelab-blokkert.pc6-wrapper /usr/local/sbin/homelab-blokkert
 ```
+
+## Ny måling ved publiseringsovergang
+Når CT120-rapporten viser map:dirty, map:unpushed eller map:live-differs, måles den på nytt via samme CT120-kontroll og dokumentert lesende Hermes/SSH-rute. Maksimalt fem målinger med to sekunders pause hindrer at et mellomøyeblikk mellom commit, push og atomisk publisering blir et langvarig rødt funn. Vedvarende avvik, ugyldig/gammel rapport og feil i ny måling beholdes som kritiske. Andre funn og terskler endres ikke; ingen kartkilde eller publisering rettes av målingen.
