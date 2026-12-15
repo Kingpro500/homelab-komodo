@@ -1,0 +1,28 @@
+name: pc7-ct138-rustdesk
+services:
+  hbbs:
+    image: rustdesk/rustdesk-server:latest
+    command: ["hbbs", "-r", "10.0.0.214:21117", "-k", "_"]
+    network_mode: host
+    volumes:
+      - /opt/rustdesk/data:/root
+    restart: unless-stopped
+    depends_on:
+      - hbbr
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  hbbr:
+    image: rustdesk/rustdesk-server:latest
+    command: ["hbbr", "-k", "_"]
+    network_mode: host
+    volumes:
+      - /opt/rustdesk/data:/root
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
