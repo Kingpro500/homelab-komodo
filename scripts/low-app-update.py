@@ -10,7 +10,7 @@ def load(n,default):
 def save(n,x):
  p=STATE/n;tmp=p.with_suffix('.tmp');tmp.write_text(json.dumps(x,indent=2));tmp.chmod(0o600);tmp.replace(p)
 def ctops(action,p):
- data={'action':action,'vmid':p['ct'],'av':'codex','text':'Avgrenset appoppdatering: '+p['id']+', backup, helse og tilbakeføring'}
+ data={'action':action,'vmid':p['ct'],'av':'hermes','text':'Avgrenset appoppdatering: '+p['id']+', backup, helse og tilbakeføring'}
  req=urllib.request.Request('http://10.0.0.119:5678/webhook/ct-ops',data=json.dumps(data).encode(),headers={'Content-Type':'application/json'})
  r=json.load(urllib.request.urlopen(req,timeout=90));assert r.get('ok') is True,'ct-ops '+action+' failed';return r
 
