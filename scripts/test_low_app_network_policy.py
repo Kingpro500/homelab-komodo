@@ -1,5 +1,6 @@
 import importlib.util
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location('engine', Path(__file__).with_name('low-app-update-engine.py'))
@@ -38,11 +39,14 @@ class NetworkPolicyTests(unittest.TestCase):
         changed = dict(original, Image='sha256:other')
         self.assertFalse(engine.same_rollback_identity(changed, identity))
 
-    def test_rollback_has_no_compose_fallback(self):
-        text = Path(__file__).with_name('low-app-update-engine.py').read_text()
-        self.assertIn("run(['docker','start',before['Id']]", text)
-        self.assertNotIn("rollback.log')\n    r['post_health']", text)
-        self.assertIn('no unsafe rollback start', text)
+    def test_recreated_container_uses_validated_compose_fallback(self):
+        before = {'Id': 'original', 'Image': 'sha256:old', 'Config': {}, 'State': {'Running': False}, 'Mounts': [], 'HostConfig': {}}
+        candidate = dict(before, Id='new-candidate', Image='sha256:new')
+        command = ['docker', 'compose', '-p', 'seerr', '-f', 'validated.json']
+        with patch.object(engine, 'inspect', return_value=candidate), patch.object(engine, 'run', return_value='') as run:
+            direct = engine.restore_original_runtime({'name':'seerr','service':'seerr'}, before, 'sha256:old', command, Path('/protected'))
+        self.assertFalse(direct)
+        run.assert_called_once_with(command+['up','-d','--no-deps','--force-recreate','--pull','never','seerr'],90,Path('/protected/rollback.log'))
 
 
 if __name__ == '__main__':

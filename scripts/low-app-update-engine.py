@@ -120,6 +120,36 @@ def rollback_identity(v):
  return {'Id':v['Id'],'Image':v['Image'],'Mounts':mounts_key(v),'Runtime':runtime_key(v)}
 def same_rollback_identity(v,identity):
  return rollback_identity(v)==identity
+def check_networks(p,before,svc,config):
+ networks=svc.get('networks') or {'default':None}
+ assert isinstance(networks,dict),'normalized service networks missing'
+ definitions=config.get('networks') or {};expected=set()
+ for key in networks:
+  definition=definitions.get(key) or {}
+  expected.add(definition.get('name') or (key if definition.get('external') else p['project']+'_'+key))
+ attached=before.get('NetworkSettings',{}).get('Networks') or {}
+ assert expected==set(attached),'source networks differ from attached runtime networks; application untouched'
+ rows=json.loads(run(['docker','network','inspect',*sorted(expected)]))
+ live={v['Name']:v['Id'] for v in rows}
+ assert set(live)==expected,'declared runtime network does not exist'
+ assert all(attached[name].get('NetworkID')==live[name] for name in expected),'runtime network identity changed'
+
+def restart_preserved_container(p,before,old,log):
+ try:existing=inspect(p['name'])
+ except Exception:return False
+ good=existing['Id']==before['Id'] and existing['Image']==old
+ good=good and existing.get('Config')==before.get('Config')
+ good=good and mounts_key(existing)==mounts_key(before) and runtime_key(existing)==runtime_key(before)
+ if not good:return False
+ if not existing['State']['Running']:run(['docker','start',p['name']],45,log)
+ return True
+
+def restore_original_runtime(p,before,old,command,backup):
+ direct=restart_preserved_container(p,before,old,backup/'rollback-start.log')
+ if not direct:
+  run(command+['up','-d','--no-deps','--force-recreate','--pull','never',p['service']],90,backup/'rollback.log')
+ return direct
+
 def check_policy(p,before,svc,config):
  if p['id'].startswith('smokeping-'):
   text=run(['docker','exec',p['name'],'cat','/config/Targets'])
@@ -159,6 +189,7 @@ def check_policy(p,before,svc,config):
  image_volumes=set((image_config.get('Volumes') or {}).keys());defined={m['target'] for m in svc.get('volumes',[])}
  assert set(actual_mounts)-defined<=image_volumes,'compose omits an existing application mount' 
  assert not svc.get('network_mode'),'custom network namespace requires separate plan'
+ check_networks(p,before,svc,config)
  for name,x in config['services'].items():
   if name!=p['service']:
    assert x.get('network_mode') not in ['service:'+p['service'],'container:'+p['name']],'network namespace dependent exists'
@@ -288,14 +319,9 @@ def guest(app,mode,eid,qualified_candidate=''):
       raise
      r['rollback']['data_restored']=True;r['rollback']['restored_tree_verified']=True
     assert {f:digest_file(f) for f in p['compose']}==source_hash,'compose changed; automatic recreation blocked'
-    try:
-     original=inspect(before['Id'])
-     assert same_rollback_identity(original,original_identity),'preserved original container identity changed; direct rollback start blocked'
-     run(['docker','start',before['Id']],45,backup/'rollback-start.log')
-    except Exception:
-     raise RuntimeError('preserved original container unavailable or identity mismatch; no unsafe rollback start')
-    r['rollback']['direct_original_start']=True
-    r['post_health']=await_health(p);after=inspect(before['Id']);r['version_after']=version(p,after);r['image_after']=after['Image']
+    direct=restore_original_runtime(p,before,old,command,backup)
+    r['rollback']['direct_original_start']=direct
+    r['post_health']=await_health(p);after=inspect(p['name']);r['version_after']=version(p,after);r['image_after']=after['Image']
     r['others_unchanged']=witnesses(p['name'])==w
     good=after['Image']==old and r['others_unchanged'] and mounts_key(after)==mounts_key(before) and runtime_key(after)==runtime_key(before)
     good=good and (not candidate_started or r['rollback'].get('restored_tree_verified',False))
