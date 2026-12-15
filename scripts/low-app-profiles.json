@@ -1124,5 +1124,42 @@
         }
       }
     }
+  },
+  "metube": {
+    "id": "metube",
+    "ct": 123,
+    "node": "pc6",
+    "name": "metube",
+    "service": "metube",
+    "image": "ghcr.io/alexta69/metube:latest",
+    "project": "pc6-ct123-metube",
+    "compose": [
+      "/opt/komodo/stacks/pc6-ct123-metube/docker-compose.yml"
+    ],
+    "rw": [
+      "/opt/metube/Cookies",
+      "/media/metube/.metube"
+    ],
+    "mounts": [
+      ["/opt/metube/Cookies", "/cookies", true, "bind"],
+      ["/media/metube/.metube", "/downloads", true, "bind"]
+    ],
+    "url": "http://127.0.0.1:8081/",
+    "contains": "MeTube",
+    "managed_compose": {
+      "services": {
+        "metube": {
+          "image": "ghcr.io/alexta69/metube:latest",
+          "container_name": "metube",
+          "volumes": [
+            "/opt/metube/Cookies:/cookies",
+            "/media/metube/.metube:/downloads"
+          ],
+          "ports": ["8081:8081"],
+          "restart": "unless-stopped"
+        }
+      }
+    },
+    "release_repo": "alexta69/MeTube"
   }
 }

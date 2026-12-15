@@ -26,6 +26,34 @@ def tree(p):
   out['.' if f==p else str(f.relative_to(p))]=v
  return out
 
+def root_guard(root,backup_root):
+ root=Path(root);backup_root=Path(backup_root)
+ assert root.exists() and not root.is_symlink() and not os.path.ismount(root),'unsafe data mount root'
+ assert backup_root.exists() and not backup_root.is_symlink() and not os.path.ismount(backup_root),'unsafe backup root'
+ assert root.stat().st_dev==backup_root.stat().st_dev,'data and backup require same filesystem for atomic restore'
+ return root
+
+def atomic_restore_roots(prepared,journal_path):
+ journal=[]
+ def record(item):
+  journal.append(item);journal_path.write_text(json.dumps(journal));
+  with journal_path.open('rb') as f:os.fsync(f.fileno())
+ try:
+  for src,staged,quarantine,expected in prepared:
+   root_guard(src,quarantine.parent)
+   assert staged.stat().st_dev==src.stat().st_dev,'staging filesystem differs from data root'
+   assert not os.path.ismount(src),'data root became a mountpoint'
+   src.rename(quarantine);record([str(src),str(staged),str(quarantine)])
+   staged.rename(src)
+   assert tree(src)==expected,'restored data differs'
+  return True
+ except Exception:
+  for src,staged,quarantine in reversed([(Path(a),Path(b),Path(c)) for a,b,c in journal]):
+   if src.exists() and not src.is_symlink():
+    src.rename(staged)
+   if quarantine.exists():quarantine.rename(src)
+  raise
+
 def inspect(name):return json.loads(run(['docker','inspect',name]))[0]
 def witnesses(name):
  ids=run(['docker','ps','-aq']).split();out={}
@@ -256,7 +284,7 @@ def guest(app,mode,eid,qualified_candidate=''):
   image_size=json.loads(run(['docker','image','inspect',old]))[0]['Size']
   assert shutil.disk_usage(state).free>max(image_size*2+data_bytes*3+256*1024**2,1024**3),'insufficient backup and rollback space'
   assert sum(f.stat().st_size for f in state.rglob('*') if f.is_file() and not f.is_symlink())<12*1024**3,'backup budget reached; no automatic deletion'
-  for root in p['rw']:assert Path(root).stat().st_dev==state.stat().st_dev,'data and backup require same filesystem for atomic restore'
+  for root in p['rw']:root_guard(root,state)
   (backup/'container.json').write_text(json.dumps(before));(backup/'compose-config.json').write_text(json.dumps(config));(backup/'other-containers.json').write_text(json.dumps(w))
   images=state/'images';images.mkdir(mode=0o700,exist_ok=True);image_archive=images/(old.split(':')[-1]+'.tar')
   if not image_archive.exists():
@@ -308,15 +336,7 @@ def guest(app,mode,eid,qualified_candidate=''):
       run(['tar','--acls','--xattrs','--numeric-owner','-xpf',str(archive),'-C',str(staging)],180,backup/('restore-'+str(i)+'.log'))
       assert tree(staging/src.name)==t,'staged restored data differs'
       prepared.append((src,staging/src.name,backup/('candidate-data-'+str(i)),t))
-     try:
-      for src,staged,quarantine,t in prepared:
-       src.rename(quarantine);journal.append((src,staged,quarantine))
-       staged.rename(src);assert tree(src)==t,'restored data differs'
-     except Exception:
-      for src,staged,quarantine in reversed(journal):
-       if src.exists():src.rename(staged)
-       quarantine.rename(src)
-      raise
+     atomic_restore_roots(prepared,backup/'restore.journal.json')
      r['rollback']['data_restored']=True;r['rollback']['restored_tree_verified']=True
     assert {f:digest_file(f) for f in p['compose']}==source_hash,'compose changed; automatic recreation blocked'
     direct=restore_original_runtime(p,before,old,command,backup)
