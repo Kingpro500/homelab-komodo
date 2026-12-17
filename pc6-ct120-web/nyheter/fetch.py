@@ -573,7 +573,7 @@ def write_usage():
         if not m:
             continue
         try:
-            t = datetime.fromisoformat(m.group(1))
+            t = datetime.fromisoformat(m.group(1)).astimezone()  # nginx logger i UTC; dagene telles i norsk tid (TZ i containeren)
         except ValueError:
             continue
         q = {k: v[0] for k, v in urllib.parse.parse_qs(m.group(3)).items()}
