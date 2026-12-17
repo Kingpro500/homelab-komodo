@@ -3,7 +3,7 @@
 import subprocess as sp,json,os,sys,re,hashlib,tarfile,fcntl,shutil
 from pathlib import Path
 PROFILES={"ct104-compose":104,"ct113-compose":113,"ct114-compose":114,"ct116-compose":116,"ct123-compose":123,"ct132-compose":132,"ct133-compose":133,"ct134-compose":134,"ct135-compose":135,"ct210-compose":210,"ct340-compose":340,"ct400-compose":400,"ct101-compose":101,"ct109-compose":109,"ct117-compose":117,"ct121-compose":121,"ct122-compose":122,"ct128-compose":128,"ct143-compose":143,"ct154-compose":154,"ct155-compose":155,"ct172-compose":172,"ct215-compose":215,"ct391-compose":391,"ct112-compose":112,"ct115-compose":115,"ct124-compose":124,"ct138-compose":138,"ct139-compose":139,"ct141-compose":141,"ct126-compose":126,"ct127-compose":127,"ct129-compose":129,"ct131-compose":131,"ct136-compose":136,"ct137-compose":137,"ct103-compose":103,"ct111-compose":111,"ct250-compose":250}
-EMPTY_WORKLOADS=["ct122-compose","ct128-compose","ct155-compose","ct391-compose","ct138-compose","ct139-compose","ct141-compose","ct127-compose","ct129-compose","ct131-compose","ct136-compose","ct137-compose"]
+EMPTY_WORKLOADS=['ct122-compose', 'ct128-compose', 'ct155-compose', 'ct391-compose', 'ct139-compose', 'ct141-compose', 'ct127-compose', 'ct129-compose', 'ct131-compose', 'ct136-compose', 'ct137-compose']
 PACKAGE='docker-compose-plugin'
 BINARY=Path('/usr/libexec/docker/cli-plugins/docker-compose')
 def run(args,timeout=45,cwd=None):
@@ -28,6 +28,10 @@ def health(profile):
  assert all(x['State']['Running'] and x['State'].get('Health',{}).get('Status')!='unhealthy' for x in rows),'existing application healthcheck is unhealthy'
  rrds={'ct113-compose':'smokeping','ct132-compose':'smokeping-slave','ct133-compose':'smokeping-slave','ct134-compose':'smokeping-slave'}
  if profile in ['ct132-compose','ct133-compose','ct134-compose']:assert names==['smokeping-slave'],'unexpected pilot workload'
+ if profile=='ct138-compose':
+  expected={'pc7-ct138-rustdesk-hbbs-1':'hbbs','pc7-ct138-rustdesk-hbbr-1':'hbbr'}
+  assert set(names)==set(expected),'RustDesk workload inventory changed'
+  for name,binary in expected.items():assert run(['docker','exec',name,binary,'--version'],15).strip(),'RustDesk version health failed'
  if profile in rrds:
   assert rrds[profile] in names,'expected Smokeping workload missing'
   run(['docker','exec',rrds[profile],'sh','-c','f=$(find /data -type f -name "*.rrd" -print -quit); test -n "$f" && rrdtool info "$f" >/dev/null'],15)
