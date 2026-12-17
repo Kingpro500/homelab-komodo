@@ -1249,6 +1249,16 @@
           ]
         }
       }
-    }
+    },
+    "require_docker_healthy": true,
+    "health_attempts": 60,
+    "sqlite_identity_checks": [
+      {
+        "file": "/opt/netalertx/db/app.db",
+        "table": "Devices",
+        "column": "devMac",
+        "casefold": true
+      }
+    ]
   }
 }
