@@ -1167,5 +1167,88 @@
       65534,
       65534
     ]
+  },
+  "netalertx-340": {
+    "id": "netalertx-340",
+    "ct": 340,
+    "node": "pc6",
+    "name": "netalertx",
+    "project": "pc6-ct340-additional-services-v2",
+    "service": "netalertx",
+    "image": "ghcr.io/netalertx/netalertx:latest",
+    "allowed_previous_images": [
+      "ghcr.io/netalertx/netalertx:26.10.0"
+    ],
+    "network_profile": "host",
+    "compose": [
+      "/opt/low-app-update/netalertx-340/compose.json"
+    ],
+    "rw": [
+      "/opt/netalertx"
+    ],
+    "mounts": [
+      [
+        "/etc/localtime",
+        "/etc/localtime",
+        false,
+        "bind"
+      ],
+      [
+        "/opt/netalertx",
+        "/data",
+        true,
+        "bind"
+      ]
+    ],
+    "url": "http://127.0.0.1:20211/",
+    "contains": "NetAlertX",
+    "release_repo": "netalertx/NetAlertX",
+    "managed_compose": {
+      "name": "pc6-ct340-additional-services-v2",
+      "services": {
+        "netalertx": {
+          "restart": "unless-stopped",
+          "container_name": "netalertx",
+          "cap_add": [
+            "CHOWN",
+            "SETUID",
+            "SETGID",
+            "NET_RAW",
+            "NET_ADMIN",
+            "NET_BIND_SERVICE"
+          ],
+          "cap_drop": [
+            "ALL"
+          ],
+          "environment": {
+            "PGID": "20211",
+            "PORT": "20211",
+            "PUID": "20211",
+            "TZ": "Europe/Oslo"
+          },
+          "image": "ghcr.io/netalertx/netalertx:latest",
+          "network_mode": "host",
+          "read_only": true,
+          "tmpfs": [
+            "/tmp:mode=1700,uid=0,gid=0,rw,noexec,nosuid,nodev,async,noatime,nodiratime"
+          ],
+          "volumes": [
+            {
+              "type": "bind",
+              "source": "/opt/netalertx",
+              "target": "/data",
+              "bind": {}
+            },
+            {
+              "type": "bind",
+              "source": "/etc/localtime",
+              "target": "/etc/localtime",
+              "read_only": true,
+              "bind": {}
+            }
+          ]
+        }
+      }
+    }
   }
 }
