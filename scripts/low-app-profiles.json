@@ -1159,6 +1159,13 @@
     "release_repo": "alexta69/MeTube",
     "per_root_restore": true,
     "version_url": "http://127.0.0.1:8081/version",
-    "version_pattern": "\"version\"\\s*:\\s*\"([^\"]+)\""
+    "version_pattern": "\"version\"\\s*:\\s*\"([^\"]+)\"",
+    "nfs4_restore_roots": [
+      "/media/metube/.metube"
+    ],
+    "nfs4_restore_owner": [
+      65534,
+      65534
+    ]
   }
 }
