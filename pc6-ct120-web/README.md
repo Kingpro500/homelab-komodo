@@ -114,3 +114,5 @@ Egen temaseksjon (`t-agg`, rett etter Storbritannia) med 29 aggregatorer på tve
 Lenkesider uten RSS merkes `"scrape": true` i feeds.json: `parse_links` i fetch.py leser lenkene med setningstekst rett fra forsiden (i sidens rekkefølge, uten sidens egne menylenker); i boksen står «fra forsiden», og sakene har ikke tidspunkt. Ikke med (blokkerer, krever JavaScript eller er nede): Democratic Underground, Popurls, Kagi News, OSNews, 1440, Scienceurls, Spike.news, There's An AI For That.
 
 **Nye kilder hentes med en gang (fra v1.028):** temaer og land hentes ellers på omgang over 12 t. Har en seksjon fått et avisnavn i feeds.json som ikke finnes i forrige data.json, hentes den i neste runde.
+
+**Døde feeder (fra v1.029):** er nyeste sak i en RSS-feed eldre enn 90 dager (`STALE_DAYS` i fetch.py), brukes nyhetssøk på kildens domene i stedet (f.eks. Middle East Eye og CSIS, der feedene stoppet i 2016–2019). Gir søket ingenting, vises feeden likevel. Siden henter data.json og extra.json uten cache-knekker; nginx svarer 304 når filene ikke er endret, så et nytt besøk laster ikke ned ca. 2,7 MB på nytt.

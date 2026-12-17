@@ -370,11 +370,15 @@ def save_json(path, obj):
     os.replace(tmp, path)
 
 
+STALE_DAYS = 90
+
+
 def fetch_paper(pp, c, n=None, engines=("bing", "gnews")):
     """Hent én avis/kilde. Returnerer (oppføring, uoversatte saker)."""
     plang = pp.get("lang", c.get("lang", "en"))
     n = n or c.get("per_paper", PER_PAPER)
     entry = {"name": pp["name"], "home": pp.get("home", pp["url"]), "lang": plang, "lean": pp.get("lean"), "items": [], "error": None, "via": "rss"}
+    stale = []  # død feed (nyeste sak eldre enn STALE_DAYS): prøv søk, men behold feeden om søket ikke gir noe
     try:
         if pp.get("scrape"):  # lenkeside uten RSS: les overskriftene rett fra siden
             got = parse_links(get(pp["url"]), pp["url"])
@@ -385,6 +389,10 @@ def fetch_paper(pp, c, n=None, engines=("bing", "gnews")):
         got = parse_feed(get(find_feed(pp["url"])), "rss")
         if not got:
             raise ValueError("tom feed")
+        newest = max((x["published"] for x in got if x["published"]), default=None)
+        if newest and time.time() - datetime.fromisoformat(newest).timestamp() > STALE_DAYS * 86400:
+            stale = got
+            raise ValueError(f"feeden er død, nyeste sak {newest[:10]}")
     except Exception as e:
         # reserve: nyhetssøk på kildens eget domene — Bing først, Google News til slutt
         log(c["name"], pp["name"], "ingen RSS, bruker søk:", f"{type(e).__name__}: {e}"[:100])
@@ -404,7 +412,9 @@ def fetch_paper(pp, c, n=None, engines=("bing", "gnews")):
                     break
             except Exception as e2:
                 errs.append(f"{engine}: {type(e2).__name__}: {e2}"[:120])
-        if not got:
+        if not got and stale:
+            got, entry["via"] = stale, "rss"
+        elif not got:
             entry["error"] = "; ".join(errs) or "no stories found"
             log(c["name"], pp["name"], "feilet:", entry["error"])
     return entry, got[:n]
