@@ -144,7 +144,7 @@ body.cfg #cfg{border-color:var(--accent)}
     <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: only your favourites (or one of your groups – choose below). 🔀 in a box reserves that place for a random wildcard; the favourite moves down">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
   <div class="ctl">
-    <span id="meta"></span><a class="meta" href="/">← Network map</a>
+    <span id="meta"></span><a class="meta" href="/">← Network map</a> <a class="meta" href="bruk.html" title="How the page is used: visits, time away, refreshes">📊 usage</a>
     <span style="margin-left:10px">Leaning (click to hide):</span> <span id="chips"></span>
     <label><input type="checkbox" id="optWrap"> full titles</label>
     <label title="Short summary under the headline, where the source provides one (not for Google News top stories)"><input type="checkbox" id="optIng"> summary</label>
@@ -386,16 +386,49 @@ function renderSources(code){
   s.querySelector("h2 .cnt").textContent = show.length < all.length ? `${show.length} of ${all.length} sources` : `${all.length} source${all.length === 1 ? "" : "s"}`;
 }
 const renderAllSources = () => Object.keys(MAIN).forEach(renderSources);
+// 📊 Bruksmåling: små hendelser til /nyheter/ping (nginx logger dem, fetch.py lager usage.json, vist i bruk.html).
+// Ingen innhold, bare hendelse, økt-id for denne fanen, skjermbredde og tall.
+const SID = Math.random().toString(36).slice(2, 8);
+function ping(e, x = {}){
+  try { const q = "ping?" + new URLSearchParams({e, s: SID, w: innerWidth, ...x}); navigator.sendBeacon ? navigator.sendBeacon(q) : fetch(q, {method: "POST", keepalive: true}); } catch(_) {}
+}
+// Rulleanker: hvilken sak/boks som står øverst på skjermen, så vi kommer tilbake dit etter ombygging eller ny innlasting
+// (f.eks. når nettleseren har lagt fanen i dvale mens du leste en sak i en annen fane).
+history.scrollRestoration = "manual";
+const hdrH = () => { const h = document.querySelector("header"); return getComputedStyle(h).position === "sticky" ? h.offsetHeight : 0; };
+function anchor(){
+  if (scrollY < 50) return null;
+  // øverste sak på skjermen (helst), ellers boksen den står i
+  const y0 = hdrH() + 8; let box = null;
+  for (let y = y0; y < innerHeight * 0.6; y += 20) for (const x of [24, innerWidth / 4, innerWidth * 3 / 4]) {
+    const el = document.elementFromPoint(x, y), s = el && el.closest("main section");
+    if (!s) continue;
+    const li = el.closest("li"), a = li && li.querySelector("a[href]");
+    if (a) return {sec: s.id, href: a.getAttribute("href"), off: Math.round(li.getBoundingClientRect().top)};
+    box = box || {sec: s.id, href: null, off: Math.round(s.getBoundingClientRect().top)};
+  }
+  return box;
+}
+function restore(a){
+  if (!a) return;
+  const s = document.getElementById(a.sec); if (!s || !s.offsetParent) return;
+  let el = s;
+  if (a.href) { const l = [...s.querySelectorAll("li a[href]")].find(x => x.getAttribute("href") === a.href); if (l && l.offsetParent) el = l.closest("li"); }
+  window.scrollBy(0, el.getBoundingClientRect().top - a.off);
+}
+const saveAnchor = () => { try { sessionStorage.setItem("nyh-anchor", JSON.stringify({...anchor(), t: Date.now()})); } catch(_) {} };
+let FIRST = true;
 // data.json bygges bare på nytt hvert 30. min: er filen uendret (samme Last-Modified), hoppes hele ombyggingen over
 let LAST_MOD = null, LAST_LOAD = 0;
-async function load(){
+async function load(why = "start"){
   let d;
   LAST_LOAD = Date.now();
+  const t0 = performance.now();
   try {
     const r = await fetch("data.json");
     if (!r.ok) throw new Error(r.status);
     const lm = r.headers.get("last-modified");
-    if (lm && lm === LAST_MOD) return;
+    if (lm && lm === LAST_MOD) { ping("load", {why, r: "same", ms: Math.round(performance.now() - t0)}); return; }
     d = await r.json();
     LAST_MOD = lm;
   } catch(e) {
@@ -406,7 +439,13 @@ async function load(){
   meta.textContent = "Updated " + (up.toDateString() === new Date().toDateString() ? up.toLocaleTimeString("en-GB", {timeStyle: "short"}) : up.toLocaleString("en-GB", {dateStyle: "short", timeStyle: "short"})) + " · every " + Math.round(d.interval/60) + " min";
   meta.title = "Foreign headlines are machine-translated – to Norwegian in Scandinavia, otherwise to English. Hover over a headline to see the original.";
   lastCols = 0;
-  document.getElementById("main").innerHTML = d.countries.map(c => {
+  // før ombygging: husk hvor du står; ved første innlasting i fanen: der du sto sist (lagret i sessionStorage)
+  let anc = null;
+  if (FIRST) { try { const v = JSON.parse(sessionStorage.getItem("nyh-anchor") || "null"); if (v && v.sec && Date.now() - v.t < 12 * 3600e3) anc = v; } catch(_) {} }
+  else anc = anchor();
+  const mainEl = document.getElementById("main");
+  mainEl.style.minHeight = mainEl.offsetHeight + "px";
+  mainEl.innerHTML = d.countries.map(c => {
     const items = c.items.map((it, i) => li(it, i >= SHOW ? "extra" : "", true)).join("");
     MAIN[c.code] = c.papers || [];
     const from = TRANSLATED_FROM[c.lang];
@@ -422,8 +461,12 @@ async function load(){
   refreshGroupUI();
   renderAllSources();
   layout();
+  mainEl.style.minHeight = "";
+  if (!location.hash) restore(anc);
+  ping("load", {why, r: FIRST ? "first" : "full", ms: Math.round(performance.now() - t0), anc: anc ? 1 : 0});
+  FIRST = false;
   EXTRA = null;
-  getExtra().then(d => { XTRA = d.countries || {}; renderAllSources(); relayout(); });
+  getExtra().then(d => { const a = anchor(); XTRA = d.countries || {}; renderAllSources(); relayout(); restore(a); });
   // hopp til #kode i adressen én gang, og fjern den etterpå – ellers åpnes den boksen igjen ved hver innlasting
   if (location.hash) { goTo(decodeURIComponent(location.hash.slice(1))); history.replaceState(null, "", location.pathname + location.search); }
 }
@@ -543,6 +586,7 @@ document.getElementById("jnext").onclick = () => {
 document.getElementById("jtop").onclick = () => window.scrollTo({top: 0, behavior: "smooth"});
 const atTop = () => document.body.classList.toggle("attop", scrollY < 200);
 window.addEventListener("scroll", atTop, {passive: true});
+document.addEventListener("click", e => { if (e.target.closest("main a[href]")) { saveAnchor(); ping("click"); } }, true);
 applyPrefs();
 // Ny versjon av siden? Last den inn automatisk (ved retur til fanen og hvert 10. min), så gamle kopier i mobilen ikke blir hengende.
 const MY_VER = (document.querySelector(".ver b") || {}).textContent;
@@ -550,18 +594,24 @@ async function checkVersion(){
   try {
     const t = await (await fetch("./?v=" + Date.now(), {cache: "no-store"})).text();
     const v = (t.match(/class="ver"[^>]*>(?:versjon |version |v)<b>([\d.]+)<\/b>/) || [])[1];
-    if (v && MY_VER && v !== MY_VER) location.reload();
+    if (v && MY_VER && v !== MY_VER) { ping("vreload", {from: MY_VER, to: v}); saveAnchor(); location.reload(); }
   } catch(e) {}
 }
 // Bare oppdater mens fanen er synlig; ved retur etter lengre fravær oppdateres den én gang, litt etter at fanen er vist
 const REFRESH = 10 * 60 * 1000;
+let SHOWN = Date.now(), HIDDEN = 0;
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) return;
+  if (document.hidden) { saveAnchor(); HIDDEN = Date.now(); ping("hide", {vis: Math.round((HIDDEN - SHOWN) / 1000)}); return; }
+  SHOWN = Date.now();
+  ping("show", {away: HIDDEN ? Math.round((SHOWN - HIDDEN) / 1000) : -1});
   checkVersion();
-  if (Date.now() - LAST_LOAD > REFRESH) setTimeout(load, 800);
+  if (Date.now() - LAST_LOAD > REFRESH) setTimeout(() => load("return"), 800);
 });
+window.addEventListener("pagehide", saveAnchor);
+const nav = (performance.getEntriesByType("navigation")[0] || {}).type || "?";
+ping("open", {nav, disc: document.wasDiscarded ? 1 : 0, hidden: document.hidden ? 1 : 0});
 load();
-setInterval(() => { if (!document.hidden) { checkVersion(); load(); } }, REFRESH);
+setInterval(() => { if (!document.hidden) { checkVersion(); load("timer"); } }, REFRESH);
 </script>
 </body>
 </html>

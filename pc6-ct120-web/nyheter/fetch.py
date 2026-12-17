@@ -551,9 +551,87 @@ def run_once():
         sum(len(p["items"]) for c in out for p in c["papers"]), "kildesaker fra", len(out), "seksjoner")
 
 
+# 📊 Bruk av nyhetssiden: nginx logger /nyheter/ping i LOGS/ping.log; her lages /data/usage.json (vist i bruk.html) hvert minutt.
+LOGS = os.environ.get("LOGS_DIR", "/logs")
+_PING = re.compile(r'^(\S+) (\S+) "(.*)"$')
+
+
+def write_usage():
+    path = os.path.join(LOGS, "ping.log")
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8", errors="replace") as f:
+        lines = f.read().splitlines()
+    if len(lines) > 40000:  # hold loggen liten: behold de nyeste 20 000 linjene
+        with open(path, "r+", encoding="utf-8") as f:
+            f.truncate(0)
+            f.write("\n".join(lines[-20000:]) + "\n")
+        lines = lines[-20000:]
+    ev = []
+    for ln in lines:
+        m = _PING.match(ln)
+        if not m:
+            continue
+        try:
+            t = datetime.fromisoformat(m.group(1))
+        except ValueError:
+            continue
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(m.group(3)).items()}
+        if q.get("e"):
+            ev.append((t, m.group(2), q))
+    days, gaps = {}, {"under 1 min": 0, "1–10 min": 0, "10–60 min": 0, "1–6 h": 0, "6–24 h": 0, "over 24 h": 0}
+    num = lambda q, k: float(q.get(k) or 0)
+    for t, ip, q in ev:
+        e = q["e"]
+        d = days.setdefault(t.strftime("%Y-%m-%d"), {"opens": 0, "reopen_after_sleep": 0, "returns": 0, "clicks": 0, "visible_min": 0,
+                                                    "loads_full": 0, "loads_same": 0, "load_ms_full": [], "version_reloads": 0, "devices": set()})
+        d["devices"].add(ip + (" mobile" if num(q, "w") < 760 else " desktop"))
+        if e == "open":
+            d["opens"] += 1
+            if q.get("disc") == "1" or q.get("nav") == "reload":
+                d["reopen_after_sleep"] += 1
+        elif e == "show":
+            d["returns"] += 1
+            a = num(q, "away")
+            if a >= 0:
+                gaps["under 1 min" if a < 60 else "1–10 min" if a < 600 else "10–60 min" if a < 3600 else "1–6 h" if a < 6 * 3600 else "6–24 h" if a < 86400 else "over 24 h"] += 1
+        elif e == "hide":
+            d["visible_min"] += num(q, "vis") / 60
+        elif e == "click":
+            d["clicks"] += 1
+        elif e == "load":
+            if q.get("r") == "same":
+                d["loads_same"] += 1
+            else:
+                d["loads_full"] += 1
+                d["load_ms_full"].append(num(q, "ms"))
+        elif e == "vreload":
+            d["version_reloads"] += 1
+    out_days = []
+    for k in sorted(days, reverse=True)[:60]:
+        d = days[k]
+        ms = d.pop("load_ms_full")
+        out_days.append({"day": k, **d, "devices": len(d["devices"]), "visible_min": round(d["visible_min"]),
+                         "load_ms_avg": round(sum(ms) / len(ms)) if ms else None, "load_ms_max": round(max(ms)) if ms else None})
+    recent = [{"t": t.isoformat(timespec="seconds"), "dev": ip, **{k: v for k, v in q.items()}} for t, ip, q in ev[-80:]][::-1]
+    save_json(os.path.join(DATA, "usage.json"), {"updated": datetime.now(timezone.utc).isoformat(), "events": len(ev),
+                                                "since": ev[0][0].isoformat(timespec="seconds") if ev else None,
+                                                "days": out_days, "gaps": gaps, "recent": recent})
+
+
+def usage_loop():
+    while True:
+        try:
+            write_usage()
+        except Exception as e:
+            log("bruk feilet:", type(e).__name__, e)
+        time.sleep(60)
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     load_cache()
+    threading.Thread(target=usage_loop, daemon=True).start()
     while True:
         try:
             run_once()
