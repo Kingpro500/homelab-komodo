@@ -139,7 +139,7 @@ body.cfg #cfg{border-color:var(--accent)}
 <body>
 <header>
   <div class="row">
-    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.029</b></a>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.030</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><span class="zv" id="zv" title="Text size"></span><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
     <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: only your favourites (or one of your groups – choose below). 🔀 in a box reserves that place for a random wildcard; the favourite moves down">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
@@ -386,12 +386,18 @@ function renderSources(code){
   s.querySelector("h2 .cnt").textContent = show.length < all.length ? `${show.length} of ${all.length} sources` : `${all.length} source${all.length === 1 ? "" : "s"}`;
 }
 const renderAllSources = () => Object.keys(MAIN).forEach(renderSources);
+// data.json bygges bare på nytt hvert 30. min: er filen uendret (samme Last-Modified), hoppes hele ombyggingen over
+let LAST_MOD = null, LAST_LOAD = 0;
 async function load(){
   let d;
+  LAST_LOAD = Date.now();
   try {
     const r = await fetch("data.json");
     if (!r.ok) throw new Error(r.status);
+    const lm = r.headers.get("last-modified");
+    if (lm && lm === LAST_MOD) return;
     d = await r.json();
+    LAST_MOD = lm;
   } catch(e) {
     document.getElementById("meta").textContent = "No data yet (the first fetch takes a few minutes)."; document.getElementById("meta").classList.add("err");
     return;
@@ -517,8 +523,11 @@ function layout(force){
   const cols = Array.from({length: n}, () => { const c = document.createElement("div"); c.className = "col"; return c; });
   main.style.minHeight = main.offsetHeight + "px";  // hindrer at nettleseren ruller til toppen mens kolonnene bygges på nytt
   main.replaceChildren(...cols);
-  const h = new Array(n).fill(0);
-  for (const s of all) { const i = h.indexOf(Math.min(...h)); cols[i].appendChild(s); h[i] += s.offsetHeight ? s.offsetHeight + 10 : 0; }
+  // mål alle boksene i én omgang (i første kolonne, samme bredde) og fordel dem etterpå:
+  // å lese høyden etter hver flytting tvang nettleseren til å regne ut hele siden på nytt for hver boks
+  cols[0].append(...all);
+  const hs = all.map(s => s.offsetHeight), h = new Array(n).fill(0);
+  all.forEach((s, k) => { const i = h.indexOf(Math.min(...h)); if (i) cols[i].appendChild(s); h[i] += hs[k] ? hs[k] + 10 : 0; });
   main.style.minHeight = "";
 }
 window.addEventListener("resize", () => layout());
@@ -544,9 +553,15 @@ async function checkVersion(){
     if (v && MY_VER && v !== MY_VER) location.reload();
   } catch(e) {}
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion(); });
+// Bare oppdater mens fanen er synlig; ved retur etter lengre fravær oppdateres den én gang, litt etter at fanen er vist
+const REFRESH = 10 * 60 * 1000;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  checkVersion();
+  if (Date.now() - LAST_LOAD > REFRESH) setTimeout(load, 800);
+});
 load();
-setInterval(() => { checkVersion(); load(); }, 10 * 60 * 1000);
+setInterval(() => { if (!document.hidden) { checkVersion(); load(); } }, REFRESH);
 </script>
 </body>
 </html>
