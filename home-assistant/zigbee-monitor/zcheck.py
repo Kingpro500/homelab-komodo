@@ -5,11 +5,13 @@ rows=[json.loads(l) for l in open('/root/zigbee-monitor/zmon.jsonl')]
 last={};parents={}
 for r in rows:
   if True:  # alle LUMI-sensorer (tidl. fast liste W)
+    if not r.get('hb_parent') and r.get('nbr_parent'): r['hb_parent']=r['nbr_parent'][0][0]
     last[r['ieee']]=r
     if r['hb_parent']: parents.setdefault(r['ieee'],[]).append(r['hb_parent'])
 import datetime as dt
 age=(dt.datetime.now()-dt.datetime.strptime(rows[-1]['ts'],'%Y-%m-%d %H:%M:%S')).total_seconds()/60
 if age>20: print(f'DROP LOGGER STALE {age:.0f} min')
+if last and all((r['last_seen_min'] or 0)>120 for r in last.values()): print('DROP ALLE STILLE - sjekk zigbee.db-skjema (ZHA-oppdatering?)')
 for i,r in last.items():
   ch=[];[ch.append(p) for p in parents.get(i,[]) if not ch or ch[-1]!=p]
   flag='DROP' if (r['last_seen_min'] or 0)>120 else 'ok'
