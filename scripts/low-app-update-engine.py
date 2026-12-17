@@ -429,7 +429,8 @@ def guest(app,mode,eid,qualified_candidate=''):
   stage='deploy';changed=True;candidate_started=True
   run(command+['up','-d','--no-deps','--force-recreate','--pull','never',p['service']],90,backup/'deploy.log')
   r['candidate_health']=await_health(p);after=inspect(p['name']);r['candidate_version']=version(p,after)
-  verify_sqlite_identities(identity_baseline,sqlite_identities(p));r['sqlite_identities_preserved']=True;r['sqlite_identity_counts']={key:len(values) for key,values in identity_baseline.items()}
+  if identity_baseline:
+   verify_sqlite_identities(identity_baseline,sqlite_identities(p));r['sqlite_identities_preserved']=True;r['sqlite_identity_counts']={key:len(values) for key,values in identity_baseline.items()}
   assert after['Image']==candidate,'target did not run pulled candidate image'
   baseline={(d['file'],t):n for d in r['offline_sqlite'] for t,n in d['history_rows'].items()}
   current={(d['file'],t):n for d in r['candidate_health']['sqlite'] for t,n in d['history_rows'].items()}
@@ -460,7 +461,8 @@ def guest(app,mode,eid,qualified_candidate=''):
     direct=restore_original_runtime(p,before,old,command,backup)
     r['rollback']['direct_original_start']=direct
     r['post_health']=await_health(p);after=inspect(p['name']);r['version_after']=version(p,after);r['image_after']=after['Image']
-    verify_sqlite_identities(identity_baseline,sqlite_identities(p));r['rollback']['sqlite_identities_preserved']=True
+    if identity_baseline:
+     verify_sqlite_identities(identity_baseline,sqlite_identities(p));r['rollback']['sqlite_identities_preserved']=True
     r['others_unchanged']=witnesses(p['name'])==w
     good=after['Image']==old and r['others_unchanged'] and mounts_key(after)==mounts_key(before) and runtime_key(after)==runtime_key(before)
     good=good and (not candidate_started or r['rollback'].get('restored_tree_verified',False))
