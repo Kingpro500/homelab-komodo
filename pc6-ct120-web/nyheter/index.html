@@ -139,7 +139,7 @@ body.cfg #cfg{border-color:var(--accent)}
 <body>
 <header>
   <div class="row">
-    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.032</b></a>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.033</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><span class="zv" id="zv" title="Text size"></span><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
     <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: only your favourites (or one of your groups – choose below). 🔀 in a box reserves that place for a random wildcard; the favourite moves down">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
@@ -149,6 +149,7 @@ body.cfg #cfg{border-color:var(--accent)}
     <label><input type="checkbox" id="optWrap"> full titles</label>
     <label title="Short summary under the headline, where the source provides one (not for Google News top stories)"><input type="checkbox" id="optIng"> summary</label>
     <label><input type="checkbox" id="optOrig"> show original text</label>
+    <label title="Open foreign-language stories through Google Translate, so the whole article is translated (to Norwegian in Scandinavia, otherwise English). Mobile = phones and tablets.">open stories <select id="optTr"><option value="mob">translated on mobile</option><option value="all">always translated</option><option value="off">as published</option></select></label>
     <label>stories per source <select id="optPP"><option>2</option><option>3</option><option>5</option><option>10</option></select></label>
     <label title="How many sources each box shows (the number is in the box heading). The country's main newspapers first, then random additional sources. Sources without stories and sources with a hidden leaning are not counted.">sources per country <select id="optXN"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="0">all</option></select></label>
     <label title="Where the wildcards in every tab are drawn from: all topics and smaller countries, or one of your groups (🎲 in each box heading)">wildcards from <select id="optWS"></select></label>
@@ -283,6 +284,7 @@ function applyPrefs(){
   document.getElementById("optWrap").checked = !!store("wrap");
   document.getElementById("optPP").value = String(store("pp") || (store("three") ? 3 : 2));
   document.getElementById("optXN").value = String(xMax());
+  document.getElementById("optTr").value = store("tr") || "mob";
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("off", hidden.has(c.dataset.l)));
   document.querySelectorAll(".tabs b").forEach(b => b.classList.toggle("on", b.dataset.v === (store("view") || "alle")));
   applyQuery();
@@ -294,6 +296,7 @@ document.getElementById("chips").onclick = e => {
   hidden.has(l) ? hidden.delete(l) : hidden.add(l); store("hidden", [...hidden]); applyPrefs(); renderAllSources(); relayout();
 };
 document.getElementById("tabs").onclick = e => { const v = e.target.dataset?.v; if (!v) return; if (v === "tilf") [...RND.keys()].forEach(k => k.startsWith("all|") && RND.delete(k)); if (v === "fav") WSEL = {}; [...RND.keys()].forEach(k => (k.startsWith("tp|") || k.startsWith("fv|") || k.startsWith("fw|")) && RND.delete(k)); [...RND.keys()].forEach(k => (k.startsWith("nt|") || k.startsWith("top|")) && RND.delete(k)); store("view", v); applyPrefs(); relayout(); };
+document.getElementById("optTr").onchange = e => store("tr", e.target.value);
 document.getElementById("optWrap").onchange = e => { store("wrap", e.target.checked); applyPrefs(); relayout(); };
 document.getElementById("optOrig").onchange = e => { store("orig", e.target.checked); applyPrefs(); relayout(); };
 const zoomBy = d => { store("zoom", Math.round(Math.min(2.2, Math.max(0.7, (store("zoom") || (innerWidth < 760 ? 1 : 1.2)) + d)) * 10) / 10); applyPrefs(); relayout(); };
@@ -349,7 +352,7 @@ function goTo(code){
   setTimeout(() => s.scrollIntoView({behavior: "smooth", block: "start"}), 50);
 }
 const li = (it, extraCls, showSource) => `
-  <li class="${extraCls}"><span class="t">${esc(ago(it.published))}</span><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" title="${esc(it.title)}${it.ingress ? "\n\n" + esc(it.ingress) : ""}${it.original ? "\n\n" + esc(it.original) : ""}${showSource && it.source ? "\n— " + esc(it.source) : ""}">${esc(it.title)}</a>${showSource && it.source ? `<span class="m"> · ${esc(it.source)}</span>` : ""}${it.original ? `<span class="orig">${esc(it.original)}</span>` : ""}${it.ingress ? `<span class="ing">${esc(it.ingress)}</span>` : ""}</li>`;
+  <li class="${extraCls}"><span class="t">${esc(ago(it.published))}</span><a href="${esc(it.link)}"${it.original && it.title && it.original !== it.title ? ' data-tr="1"' : ""} target="_blank" rel="noopener noreferrer" title="${esc(it.title)}${it.ingress ? "\n\n" + esc(it.ingress) : ""}${it.original ? "\n\n" + esc(it.original) : ""}${showSource && it.source ? "\n— " + esc(it.source) : ""}">${esc(it.title)}</a>${showSource && it.source ? `<span class="m"> · ${esc(it.source)}</span>` : ""}${it.original ? `<span class="orig">${esc(it.original)}</span>` : ""}${it.ingress ? `<span class="ing">${esc(it.ingress)}</span>` : ""}</li>`;
 function papersHtml(l, code){
   const fp = fpap();
   return l.map(p => { const k = code + "|" + p.name, on = fp.has(k); return `
@@ -586,7 +589,20 @@ document.getElementById("jnext").onclick = () => {
 document.getElementById("jtop").onclick = () => window.scrollTo({top: 0, behavior: "smooth"});
 const atTop = () => document.body.classList.toggle("attop", scrollY < 200);
 window.addEventListener("scroll", atTop, {passive: true});
-document.addEventListener("click", e => { if (e.target.closest("main a[href]")) { saveAnchor(); ping("click"); } }, true);
+// 🌐 sak på fremmedspråk (overskriften er oversatt): åpnes via Google Translate, se valget «open stories».
+// Google News-lenker går via /nyheter/go, som finner avisens egen adresse først.
+const trMode = () => store("tr") || "mob";
+function translatedUrl(a){
+  const tl = a.closest("section")?.dataset.region === "norden" ? "no" : "en", u = a.href;
+  return new URL(u).host === "news.google.com" ? "go?" + new URLSearchParams({u, tl}) : "https://translate.google.com/translate?" + new URLSearchParams({sl: "auto", tl, hl: tl, u});
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("main a[href]"); if (!a) return;
+  saveAnchor();
+  const m = trMode(), tr = a.dataset.tr && (m === "all" || (m === "mob" && matchMedia("(pointer: coarse)").matches));
+  ping("click", tr ? {tr: 1} : {});
+  if (tr && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); window.open(translatedUrl(a), "_blank", "noopener"); }
+}, true);
 applyPrefs();
 // Ny versjon av siden? Last den inn automatisk (ved retur til fanen og hvert 10. min), så gamle kopier i mobilen ikke blir hengende.
 const MY_VER = (document.querySelector(".ver b") || {}).textContent;

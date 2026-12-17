@@ -628,9 +628,67 @@ def usage_loop():
         time.sleep(60)
 
 
+# 🌐 Åpne en sak oversatt: /nyheter/go?u=<lenke>&tl=en|no (nginx -> denne containeren, port 8080).
+# Google News-lenker skjuler avisens adresse; den slås opp her bare for saken du klikker på (2 kall til Google, huskes i minnet),
+# og så sendes du videre til Google Translate med hele artikkelen. Feiler oppslaget, får du den vanlige lenken.
+import http.server
+_gn_cache = {}
+
+
+def gnews_real_url(link):
+    gid = urllib.parse.urlparse(link).path.rstrip("/").split("/")[-1]
+    if gid in _gn_cache:
+        return _gn_cache[gid]
+    # ikke i Google-køen (der er det 10 s mellom kall): dette er to kall per klikk, som når nettleseren selv åpner lenken
+    with urllib.request.urlopen(urllib.request.Request("https://news.google.com/rss/articles/" + gid, headers={"User-Agent": UA}), timeout=15) as r:
+        page = r.read().decode("utf-8", "replace")
+    sg = re.search(r'data-n-a-sg="([^"]+)"', page).group(1)
+    ts = re.search(r'data-n-a-ts="([^"]+)"', page).group(1)
+    inner = f'["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],"X","X",1,[1,1,1],1,1,null,0,0,null,0],"{gid}",{ts},"{sg}"]'
+    body = urllib.parse.urlencode({"f.req": json.dumps([[["Fbv4je", inner, None, "generic"]]])}).encode()
+    req = urllib.request.Request("https://news.google.com/_/DotsSplashUi/data/batchexecute", data=body,
+                                 headers={"User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        raw = r.read().decode("utf-8", "replace")
+    url = json.loads(json.loads(raw.split("\n\n")[1])[0][2])[1]
+    if not url.startswith("http"):
+        raise ValueError("ingen adresse")
+    if len(_gn_cache) > 5000:
+        _gn_cache.clear()
+    _gn_cache[gid] = url
+    return url
+
+
+class GoHandler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        link, tl = (q.get("u") or [""])[0], (q.get("tl") or ["en"])[0]
+        if not link.startswith("http") or tl not in ("en", "no"):
+            self.send_response(400); self.end_headers(); return
+        dest = link
+        try:
+            if urllib.parse.urlparse(link).netloc == "news.google.com":
+                link = gnews_real_url(link)
+            dest = f"https://translate.google.com/translate?sl=auto&tl={tl}&hl={tl}&u=" + urllib.parse.quote(link, safe="")
+        except Exception as e:
+            log("go: fant ikke adressen bak Google News-lenken:", type(e).__name__, str(e)[:80])
+        self.send_response(302)
+        self.send_header("Location", dest)
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
+    def log_message(self, *a):
+        pass
+
+
+def go_server():
+    http.server.ThreadingHTTPServer(("0.0.0.0", 8080), GoHandler).serve_forever()
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     load_cache()
+    threading.Thread(target=go_server, daemon=True).start()
     threading.Thread(target=usage_loop, daemon=True).start()
     while True:
         try:
