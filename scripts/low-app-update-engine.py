@@ -163,9 +163,30 @@ def version(p,v):
   except Exception:pass
  return 'image '+v['Image'].split(':')[-1][:12]
 
+def sqlite_identities(p):
+ out={}
+ for check in p.get('sqlite_identity_checks',[]):
+  path=Path(check['file'])
+  assert path.exists() and not path.is_symlink(),'identity database missing or symlinked'
+  assert any(path.resolve().is_relative_to(Path(root).resolve()) for root in p['rw']),'identity database outside backed up roots'
+  table=check['table'];column=check['column']
+  assert re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*',table) and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*',column),'unsafe identity selector'
+  db=sqlite3.connect('file:'+str(path)+'?mode=ro',uri=True,timeout=8)
+  try:values={str(row[0]).strip() for row in db.execute('SELECT "'+column+'" FROM "'+table+'"') if row[0] is not None}
+  finally:db.close()
+  if check.get('casefold'):values={v.casefold() for v in values}
+  out[table+'.'+column]=values
+ return out
+
+def verify_sqlite_identities(before,after):
+ assert set(before)==set(after),'identity checks disappeared'
+ assert all(values<=after[key] for key,values in before.items()),'application inventory identities disappeared'
+ return True
+
 def health(p):
  v=inspect(p['name']);assert v['State']['Running'],'target stopped'
  if v['State'].get('Health',{}).get('Status')=='unhealthy':raise RuntimeError('Docker health is unhealthy')
+ if p.get('require_docker_healthy'):assert v['State'].get('Health',{}).get('Status')=='healthy','Docker health has not become healthy'
  if p.get('health_command'):
   text=run(p['health_command'],15).strip();assert p['health_contains'] in text,'CLI health identity mismatch';h={'cli_version':text}
  elif p.get('url'):
@@ -193,10 +214,11 @@ def health(p):
  h['sqlite']=sql_health(p['rw']);return h
 
 def await_health(p):
- for _ in range(20):
+ attempts=p.get('health_attempts',20);assert isinstance(attempts,int) and 1<=attempts<=60,'health retry budget invalid'
+ for _ in range(attempts):
   try:return health(p)
   except Exception:time.sleep(2)
- raise RuntimeError('application health failed within 40-second retry window')
+ raise RuntimeError('application health failed within configured retry window')
 
 def mounts_key(v):return sorted((m['Source'],m['Destination'],m.get('RW'),m['Type']) for m in v['Mounts'])
 def runtime_key(v):
@@ -350,7 +372,7 @@ def guest(app,mode,eid,qualified_candidate=''):
  r={'ok':False,'profile':app,'ct':p['ct'],'app':p['name'],'mode':mode,'execution_id':eid,'backup':str(backup),'rollback':{'attempted':False},'changed':False}
  command=['docker','compose','-p',p['project']]
  for f in p['compose']:command+=['-f',f]
- changed=False;snapshots=[];prepared_restore=[];workspaces={};old=None;before=None;w=None;candidate_started=False;stage='preflight';image_archive=None
+ changed=False;snapshots=[];prepared_restore=[];workspaces={};identity_baseline={};old=None;before=None;w=None;candidate_started=False;stage='preflight';image_archive=None
  try:
   before=inspect(p['name']);old=before['Image'];original_identity=rollback_identity(before);w=witnesses(p['name'])
   config=json.loads(run(command+['config','--format','json']));svc=config['services'][p['service']]
@@ -403,9 +425,11 @@ def guest(app,mode,eid,qualified_candidate=''):
   r['data_restore_staging_verified']=True
   r['offline_sqlite']=sql_health(p['rw']);r['data_backup_verified']=True
   assert {f:digest_file(f) for f in p['compose']}==source_hash,'compose source changed during operation'
+  identity_baseline=sqlite_identities(p)
   stage='deploy';changed=True;candidate_started=True
   run(command+['up','-d','--no-deps','--force-recreate','--pull','never',p['service']],90,backup/'deploy.log')
   r['candidate_health']=await_health(p);after=inspect(p['name']);r['candidate_version']=version(p,after)
+  verify_sqlite_identities(identity_baseline,sqlite_identities(p));r['sqlite_identities_preserved']=True;r['sqlite_identity_counts']={key:len(values) for key,values in identity_baseline.items()}
   assert after['Image']==candidate,'target did not run pulled candidate image'
   baseline={(d['file'],t):n for d in r['offline_sqlite'] for t,n in d['history_rows'].items()}
   current={(d['file'],t):n for d in r['candidate_health']['sqlite'] for t,n in d['history_rows'].items()}
@@ -436,6 +460,7 @@ def guest(app,mode,eid,qualified_candidate=''):
     direct=restore_original_runtime(p,before,old,command,backup)
     r['rollback']['direct_original_start']=direct
     r['post_health']=await_health(p);after=inspect(p['name']);r['version_after']=version(p,after);r['image_after']=after['Image']
+    verify_sqlite_identities(identity_baseline,sqlite_identities(p));r['rollback']['sqlite_identities_preserved']=True
     r['others_unchanged']=witnesses(p['name'])==w
     good=after['Image']==old and r['others_unchanged'] and mounts_key(after)==mounts_key(before) and runtime_key(after)==runtime_key(before)
     good=good and (not candidate_started or r['rollback'].get('restored_tree_verified',False))
