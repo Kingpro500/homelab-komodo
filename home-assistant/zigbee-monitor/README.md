@@ -28,3 +28,6 @@ Laget i HA via API (UI-hjelpere, ikke YAML):
 
 Tilbakestilling: sett target_sensor tilbake i Termostat B-alternativene, og slett hjelperen og automasjonen.
 Termostaten «stue» (`sensor.100_stue_aq_temperatur`, gammel lumi.weather) har ikke dette vernet ennå.
+
+## 2026-12-17: ZHA-skjema v17
+HA 2026.12 (ca. 8. des.) migrerte `zigbee.db` fra `*_v16` til `*_v17` (`devices` → `zigbee_devices_v17`). zmon leste de gamle tabellene og logget frosne verdier i 9 dager uten å feile. `zmon_inner.py` bruker nå v17. `zcheck.py` faller tilbake til `nbr_parent` (naboskapstabellen) for forelder, og skriver `DROP ALLE STILLE` hvis alle sensorer samtidig er stille, som tegn på nytt skjemabytte.
