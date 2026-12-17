@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Bounded signed-package canary. Only Docker Compose CLI on the fixed green-CT allowlist."""
-import subprocess as sp,json,os,sys,re,hashlib,tarfile,fcntl,shutil
+import subprocess as sp,json,os,sys,re,hashlib,tarfile,fcntl,shutil,stat
 from pathlib import Path
-PROFILES={"ct104-compose":104,"ct113-compose":113,"ct114-compose":114,"ct116-compose":116,"ct123-compose":123,"ct132-compose":132,"ct133-compose":133,"ct134-compose":134,"ct135-compose":135,"ct210-compose":210,"ct340-compose":340,"ct400-compose":400,"ct101-compose":101,"ct109-compose":109,"ct117-compose":117,"ct121-compose":121,"ct122-compose":122,"ct128-compose":128,"ct143-compose":143,"ct154-compose":154,"ct155-compose":155,"ct172-compose":172,"ct215-compose":215,"ct391-compose":391,"ct112-compose":112,"ct115-compose":115,"ct124-compose":124,"ct138-compose":138,"ct139-compose":139,"ct141-compose":141,"ct126-compose":126,"ct127-compose":127,"ct129-compose":129,"ct131-compose":131,"ct136-compose":136,"ct137-compose":137,"ct103-compose":103,"ct111-compose":111,"ct250-compose":250}
+PROFILES={"ct104-compose":104,"ct113-compose":113,"ct114-compose":114,"ct116-compose":116,"ct123-compose":123,"ct132-compose":132,"ct133-compose":133,"ct134-compose":134,"ct135-compose":135,"ct210-compose":210,"ct340-compose":340,"ct400-compose":400,"ct101-compose":101,"ct109-compose":109,"ct117-compose":117,"ct121-compose":121,"ct122-compose":122,"ct128-compose":128,"ct143-compose":143,"ct154-compose":154,"ct155-compose":155,"ct172-compose":172,"ct215-compose":215,"ct391-compose":391,"ct112-compose":112,"ct115-compose":115,"ct124-compose":124,"ct138-compose":138,"ct139-compose":139,"ct141-compose":141,"ct126-compose":126,"ct127-compose":127,"ct129-compose":129,"ct131-compose":131,"ct136-compose":136,"ct137-compose":137,"ct103-compose":103,"ct111-compose":111,"ct250-compose":250,"ct310-compose":310}
 EMPTY_WORKLOADS=['ct122-compose', 'ct128-compose', 'ct155-compose', 'ct391-compose', 'ct139-compose', 'ct141-compose', 'ct127-compose', 'ct129-compose', 'ct131-compose', 'ct136-compose', 'ct137-compose']
 PACKAGE='docker-compose-plugin'
 BINARY=Path('/usr/libexec/docker/cli-plugins/docker-compose')
@@ -90,6 +90,205 @@ def download(version,folder,binary_sha=None,expected_files=None):
  path=files[0];assert sha(path)==wanted,'signed-index package checksum mismatch'
  validate_deb(path,version,binary_sha,expected_files);return path,wanted
 
+#SUITE-BEGIN
+SUITE_PROFILES=['ct310-compose']
+DOCKER_URL='https://download.docker.com/linux/debian'
+SUITE_OLD,SUITE_NEW='bookworm','trixie'
+APT=Path('/etc/apt');BACKUP_ROOT=Path('/var/backups/ct-package-update');LOCKFILE='/run/lock/ct-package-update.lock';OSREL=Path('/etc/os-release');ROOT_UID=0
+KEYDIRS=('/etc/apt/keyrings','/usr/share/keyrings')
+INSECURE=re.compile(r'allow[-_ ]?insecure|allowdowngradetoinsecure|allowunauthenticated|trusted\s*[=:]\s*["\']?(yes|true)|\[\s*trusted|verify-(peer|host)\W+(false|no|0)|force-yes',re.I)
+def mark(suite):return DOCKER_URL+' '+suite+'/stable amd64 Packages'
+def apt_insecure():
+ files=[APT/'apt.conf',APT/'sources.list']
+ for d in ('apt.conf.d','sources.list.d'):
+  if (APT/d).is_dir():files+=sorted((APT/d).iterdir())
+ bad=[]
+ for p in files:
+  try:text=p.read_text(errors='replace')
+  except OSError:continue
+  for line in text.splitlines():
+   s=line.strip()
+   if not s or s.startswith(('#','//')):continue
+   if INSECURE.search(s) and not re.search(r'(allow|unauth|insecure)[^;]*["\s](false|no|0)"?\s*;?\s*$',s,re.I):bad.append(str(p))
+ return bad
+def debian13():
+ d=dict(l.split('=',1) for l in OSREL.read_text().splitlines() if '=' in l and not l.startswith('#'))
+ return d.get('VERSION_ID','').strip('"')=='13' and d.get('VERSION_CODENAME','').strip('"')==SUITE_NEW
+def docker_sources():
+ found=[]
+ for p in [APT/'sources.list']+sorted((APT/'sources.list.d').glob('*')):
+  try:text=p.read_bytes().decode()
+  except (OSError,UnicodeDecodeError):continue
+  if 'download.docker.com' not in text:continue
+  st=os.lstat(p)
+  assert not p.is_symlink() and stat.S_ISREG(st.st_mode),'Docker APT source is a symlink or special file'
+  assert p.parent==APT/'sources.list.d' and p.suffix in ('.list','.sources'),'Docker APT source in unsupported location'
+  assert st.st_uid==ROOT_UID and st.st_nlink==1 and not st.st_mode&0o022,'Docker APT source ownership or mode is unsafe'
+  if p.suffix=='.list':
+   lines=[l for l in text.splitlines() if l.strip() and not l.strip().startswith('#')];dock=[l for l in lines if 'download.docker.com' in l]
+   assert len(dock)==1,'ambiguous Docker APT repositories'
+   m=re.fullmatch(r'deb\s+(?:\[([^\]]*)\]\s+)?'+re.escape(DOCKER_URL)+r'/?\s+(\S+)\s+stable',dock[0].strip());assert m,'Docker APT source is not the official stable repository'
+   opts=dict(x.split('=',1) for x in (m[1] or '').split() if '=' in x);signed=opts.get('signed-by');suite=m[2];unit=dock[0];kind='list'
+  else:
+   stanzas=[s for s in re.split(r'\n\s*\n',text) if 'download.docker.com' in s];assert len(stanzas)==1,'ambiguous Docker APT repositories'
+   f={k.lower():v.strip() for k,v in (l.split(':',1) for l in stanzas[0].splitlines() if ':' in l and not l.startswith((' ','#')))}
+   assert f.get('types')=='deb' and f.get('uris','').rstrip('/')==DOCKER_URL and f.get('components')=='stable' and len(f.get('suites','').split())==1,'Docker APT source is not the official stable repository'
+   signed=f.get('signed-by');suite=f['suites'];unit=stanzas[0];kind='sources'
+  assert signed and any(signed.startswith(d+'/') for d in KEYDIRS) and '..' not in signed,'Docker APT key path is not a trusted keyring path'
+  k=Path(signed);ks=os.lstat(k);assert not k.is_symlink() and stat.S_ISREG(ks.st_mode) and ks.st_uid==ROOT_UID and not ks.st_mode&0o022 and ks.st_size>0,'Docker APT key file is unsafe'
+  found.append({'path':p,'kind':kind,'unit':unit,'suite':suite,'signed_by':signed,'bytes':text.encode(),'sha256':hashlib.sha256(text.encode()).hexdigest(),'uid':st.st_uid,'gid':st.st_gid,'mode':st.st_mode&0o777})
+ assert len(found)==1,'Docker APT source missing or ambiguous'
+ return found
+def origin_block(version):
+ policy=run(['apt-cache','policy',PACKAGE])
+ b=re.search(r'^\s*(?:\*\*\*\s*)?'+re.escape(version)+r'\s+\d+\n(.*?)(?=^\s*(?:\*\*\*\s*)?\d+\.\d+[^\n]*\s+\d+\s*$|\Z)',policy,re.M|re.S)
+ return b[1] if b else ''
+def suite_current(version):
+ if apt_insecure() or not debian13():return False
+ s=docker_sources()[0]
+ return s['suite']==SUITE_NEW and mark(SUITE_NEW) in origin_block(version)
+#SUITE-END
+
+def suite_download(version,suite,folder,binary_sha=None,expected_files=None):
+ assert mark(suite) in origin_block(version),'package is not from the signed official Docker suite'
+ return download(version,folder,binary_sha,expected_files)
+def packages():
+ return dict(l.split(' ',1) for l in run(['dpkg-query','-W','-f=$'+'{Package} $'+'{Version}\\n']).splitlines())
+def plugin_path():
+ return next(x for x in json.loads(run(['docker','info','--format','{{json .ClientInfo.Plugins}}'])) if x['Name']=='compose')['Path']
+def service_pids():
+ out={}
+ for unit in ['docker','periphery']:
+  d=dict(l.split('=',1) for l in run(['systemctl','show',unit,'-p','MainPID','-p','ActiveState','-p','ActiveEnterTimestampMonotonic']).splitlines() if '=' in l)
+  assert d.get('ActiveState')=='active' and d.get('MainPID','0')!='0','service is not active'
+  out[unit]=[d['MainPID'],d['ActiveEnterTimestampMonotonic']]
+ return out
+def runtime_proof():
+ ids=run(['docker','ps','-aq']).split();rows=json.loads(run(['docker','inspect',*ids])) if ids else []
+ mounts={v['Name']:sorted([str(m.get('Type')),str(m.get('Source') or m.get('Name')),str(m.get('Destination')),str(m.get('RW'))] for m in v.get('Mounts',[])) for v in rows}
+ return {'services':service_pids(),'mounts':mounts,'intent':compose_intent(),'plugin':plugin_path(),'containers':witnesses()}
+def apt_refresh():
+ u=sp.run(['apt-get','update','-o','Acquire::Retries=1','-o','Acquire::http::Timeout=15','-o','Acquire::https::Timeout=15'],capture_output=True,text=True,timeout=90)
+ out=u.stdout+u.stderr
+ assert u.returncode==0 and 'Failed to fetch' not in out and 'Some index files failed' not in out,'incomplete APT metadata'
+def write_source(p,data,uid,gid,mode):
+ assert p.parent==APT/'sources.list.d' and p.suffix in ('.list','.sources'),'refusing to write outside the discovered Docker source'
+ tmp=p.with_name(p.name+'.ct-update')
+ fd=os.open(tmp,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+ try:
+  with os.fdopen(fd,'wb') as f:
+   f.write(data);f.flush();os.fchown(f.fileno(),uid,gid);os.fchmod(f.fileno(),mode);os.fsync(f.fileno())
+  os.replace(tmp,p)
+ except BaseException:
+  try:os.unlink(tmp)
+  except OSError:pass
+  raise
+def switched_bytes(s):
+ assert s['suite']==SUITE_OLD
+ if s['kind']=='list':new=re.sub(r'(\s)'+SUITE_OLD+r'(\s+stable)',r'\1'+SUITE_NEW+r'\2',s['unit'],count=1)
+ else:new=re.sub(r'(?im)^(Suites:\s*)'+SUITE_OLD+r'\s*$',r'\g<1>'+SUITE_NEW,s['unit'],count=1)
+ assert new!=s['unit']
+ text=s['bytes'].decode();assert text.count(s['unit'])==1
+ return text.replace(s['unit'],new).encode()
+def verify_sources(saved):
+ for s in saved:
+  p=s['path'];st=os.lstat(p)
+  assert not p.is_symlink() and stat.S_ISREG(st.st_mode),'restored source is not a regular file'
+  assert hashlib.sha256(p.read_bytes()).hexdigest()==s['sha256'] and (st.st_uid,st.st_gid,st.st_mode&0o777)==(s['uid'],s['gid'],s['mode']),'restored source differs from the original'
+ return True
+def restore_sources(saved):
+ for s in saved:write_source(s['path'],s['bytes'],s['uid'],s['gid'],s['mode'])
+ return verify_sources(saved)
+
+def execute_suite(profile,mode,eid,qualified_candidate=''):
+ assert profile in SUITE_PROFILES and mode in ['rehearse','apply']
+ os.umask(0o077);lock=open(LOCKFILE,'w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ root=BACKUP_ROOT/profile;root.mkdir(parents=True,mode=0o700,exist_ok=True)
+ backup=root/(eid+'-'+mode);backup.mkdir(mode=0o700)
+ r={'ok':False,'profile':profile,'ct':PROFILES[profile],'execution_id':eid,'mode':mode,'backup':str(backup),'changed':False,'rollback':{'attempted':False},'suite_migration':True,'sources_restored':False}
+ pkg_changed=src_changed=False;olddeb=None;before=manifest=saved=proof=pkgs0=None;stage='preflight'
+ try:
+  assert shutil.disk_usage(root).free>512*1024**2,'insufficient protected package backup space'
+  assert debian13(),'guest is not Debian 13';assert not apt_insecure(),'insecure APT configuration present'
+  saved=docker_sources();s=saved[0];suite0=s['suite'];assert suite0 in (SUITE_OLD,SUITE_NEW),'unsupported Docker APT suite'
+  if mode=='rehearse':assert suite0==SUITE_OLD,'rehearsal requires the original Bookworm sources'
+  before=witnesses();r['pre_health']=health(profile);old=installed()
+  assert PACKAGE not in [v.split(':')[0] for v in run(['apt-mark','showhold']).split()],'package is held'
+  r['package_before']=old;r['version_before']=r['pre_health']['compose'];r['source_suite_before']=suite0;manifest=file_manifest();pkgs0=packages();proof=runtime_proof()
+  assert proof['plugin']==str(BINARY),'Compose plugin is not the canonical package path'
+  stage='backup'
+  olddeb,oldsha=suite_download(old,suite0,backup/'original',manifest[str(BINARY)]['sha256'],manifest)
+  (backup/'sources').mkdir(mode=0o700)
+  for x in saved:(backup/'sources'/(x['path'].name+'.orig')).write_bytes(x['bytes'])
+  (backup/'sources.json').write_text(json.dumps([{k:(str(v) if k=='path' else v) for k,v in x.items() if k not in ('bytes','unit')} for x in saved]))
+  (backup/'original-files.json').write_text(json.dumps(manifest));(backup/'container-witnesses.json').write_text(json.dumps(before))
+  r.update(package_backup_verified=True,sources_backup_verified=True,original_deb_sha256=oldsha,source_sha256_before=s['sha256'])
+  assert file_manifest()==manifest and witnesses()==before and docker_sources()[0]['sha256']==s['sha256'],'package, sources or workload changed during backup'
+  if suite0==SUITE_OLD:
+   stage='source-switch';src_changed=True;write_source(s['path'],switched_bytes(s),s['uid'],s['gid'],s['mode'])
+   n=docker_sources()[0];assert n['suite']==SUITE_NEW and n['path']==s['path'] and (n['uid'],n['gid'],n['mode'])==(s['uid'],s['gid'],s['mode']),'source normalization changed more than the suite'
+  stage='refresh-metadata';apt_refresh()
+  m=re.search(r'^\s*Candidate:\s*(\S+)',run(['apt-cache','policy',PACKAGE]),re.M);assert m,'missing APT candidate';candidate=m[1];r['package_candidate']=candidate
+  official=[l.split('|')[1].strip() for l in run(['apt-cache','madison',PACKAGE]).splitlines() if l.count('|')>=2 and mark(SUITE_NEW) in l];assert official,'official stable version unavailable'
+  latest=official[0]
+  for v in official[1:]:
+   if sp.run(['dpkg','--compare-versions',v,'gt',latest],capture_output=True).returncode==0:latest=v
+  r['package_latest']=latest;assert candidate==latest,'APT pin prevents the official latest stable version'
+  expected_version,_,expected_hash=qualified_candidate.partition('@')
+  if expected_version:assert candidate==expected_version,'candidate changed after rehearsal'
+  assert old.startswith('5.') and candidate.startswith('5.'),'major version outside qualified family'
+  assert mark(SUITE_NEW) in origin_block(candidate),'candidate is not official Docker stable'
+  if candidate==old and not src_changed and mode=='apply':
+   assert mark(SUITE_NEW) in origin_block(old),'installed package is not from the Trixie suite'
+   if expected_hash:
+    _,verified=suite_download(old,SUITE_NEW,backup/'candidate');assert verified==expected_hash,'qualified package checksum changed'
+    r.update(original_deb_sha256=verified,candidate_deb_sha256=verified)
+   r.update(ok=True,status='CURRENT_NOOP',version_after=health(profile)['compose'],package_after=old,others_unchanged=witnesses()==before);assert r['others_unchanged'];return r
+  assert candidate!=old,'candidate equals installed package after source migration'
+  sim=run(['apt-get','-s','--only-upgrade','--no-install-recommends','install',PACKAGE+'='+candidate])
+  assert not re.search(r'^Remv ',sim,re.M) and set(re.findall(r'^Inst (\S+)',sim,re.M))<=set([PACKAGE]),'dependency changes outside package scope'
+  newdeb,newsha=suite_download(candidate,SUITE_NEW,backup/'candidate')
+  if expected_hash:assert newsha==expected_hash,'qualified package checksum changed'
+  r['candidate_deb_sha256']=newsha
+  stage='install-candidate';pkg_changed=True
+  (backup/'install.log').write_text(run(['dpkg','-i',str(newdeb)],90));assert installed()==candidate
+  r['candidate_health']=health(profile);assert r['candidate_health']['compose'].lstrip('v')==candidate.split('-')[0]
+  assert witnesses()==before,'container runtime changed'
+  cp=runtime_proof();assert cp==proof,'runtime, mounts, compose configuration or service processes changed'
+  assert {k:v for k,v in packages().items() if k!=PACKAGE}=={k:v for k,v in pkgs0.items() if k!=PACKAGE},'packages outside docker-compose-plugin changed'
+  r['candidate_version']=r['candidate_health']['compose']
+  if mode=='rehearse':stage='controlled-rejection';raise RuntimeError('intentional canary rejection')
+  assert docker_sources()[0]['suite']==SUITE_NEW
+  r.update(ok=True,status='PACKAGE_UPDATED',version_after=r['candidate_version'],package_after=installed(),others_unchanged=True,source_suite_after=SUITE_NEW)
+ except Exception as exc:
+  r.update(status='PACKAGE_FAILED',failed_stage=stage,error=str(exc) if isinstance(exc,AssertionError) else 'Fixed package stage failed: '+stage)
+  if pkg_changed or src_changed:
+   r['rollback']['attempted']=True;good=True
+   if pkg_changed:
+    try:
+     assert olddeb and sha(olddeb)==r['original_deb_sha256'],'backup archive changed'
+     (backup/'rollback.log').write_text(run(['dpkg','-i',str(olddeb)],90))
+     assert installed()==r['package_before'] and file_manifest()==manifest,'original package not restored exactly';r['rollback']['original_files_restored']=True
+    except Exception:good=False
+   else:r['rollback']['original_files_restored']=True
+   if src_changed:
+    try:
+     restore_sources(saved);r['sources_restored']=True;r['source_sha256_after']=saved[0]['sha256']
+     apt_refresh();assert mark(saved[0]['suite']) in origin_block(r['package_before']),'APT state does not show the original signed suite'
+     assert docker_sources()[0]['sha256']==saved[0]['sha256']
+    except Exception:good=False
+   if good:
+    try:
+     r['post_health']=health(profile);assert witnesses()==before and runtime_proof()==proof and packages()==pkgs0,'runtime or packages changed'
+     r.update(version_after=r['post_health']['compose'],package_after=installed(),others_unchanged=True)
+    except Exception:good=False
+   r['rollback']['success']=good
+   if good:r['status']='ROLLBACK_REHEARSAL_PASSED' if mode=='rehearse' and stage=='controlled-rejection' and r['sources_restored'] else 'PACKAGE_ROLLED_BACK'
+   else:r['status']='PACKAGE_ROLLBACK_FAILED';r['ok']=False
+  elif before:r.update(others_unchanged=witnesses()==before,version_after=r.get('version_before'))
+ finally:r['changed']=pkg_changed or src_changed;(backup/'result.json').write_text(json.dumps(r,indent=2))
+ return r
+
 SHADOW=Path('/usr/local/lib/docker/cli-plugins/docker-compose')
 SHADOW_SHA='383ce6698cd5d5bbf958d2c8489ed75094e34a77d340404d9f32c4ae9e12baf0'
 def normalize_existing_bind_defaults(service):
@@ -174,6 +373,8 @@ def normalize_shadow(profile,eid):
 
 def execute(profile,mode,eid,qualified_candidate=''):
  assert profile in PROFILES and mode in ['rehearse','apply','normalize'] and eid.isdecimal()
+ if profile in SUITE_PROFILES:
+  assert mode in ['rehearse','apply'];return execute_suite(profile,mode,eid,qualified_candidate)
  if mode=='normalize':return normalize_shadow(profile,eid)
  os.umask(0o077);lock=open('/run/lock/ct-package-update.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
  root=Path('/var/backups/ct-package-update')/profile;root.mkdir(parents=True,mode=0o700,exist_ok=True)
