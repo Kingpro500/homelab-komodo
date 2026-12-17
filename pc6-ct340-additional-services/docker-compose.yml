@@ -117,7 +117,7 @@ services:
     command: ["--config", "/app/config.yaml", "--port", "4000"]
 
   netalertx:
-    image: ghcr.io/netalertx/netalertx:26.10.0
+    image: ghcr.io/netalertx/netalertx:latest
     container_name: netalertx
     restart: unless-stopped
     network_mode: host
