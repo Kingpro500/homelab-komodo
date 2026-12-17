@@ -45,3 +45,11 @@ Protected proof: CT130 `/home/hermes/.hermes/state/low-app-auto-update-proof.jso
 
 ### Corrected rollback dispatch after PR554
 A normal force-recreate removes the original container ID. The validated Compose rollback MUST remain available in that case after restoring the original image/data. Direct start is only the faster branch when the exact original container still exists unchanged. The previous absolute no-Compose-fallback restriction is superseded. Eighteen behavioral regression tests cover live network identities, mismatch rejection, preserved originals and genuinely recreated/missing originals. Source-only tests are followed by a real n8n qualification before Seerr enrollment.
+
+## NetAlertX (CT340, `netalertx-340`)
+
+Fixed profile for `ghcr.io/netalertx/netalertx:latest` (previous `:26.10.0` allowed). The only RW backup root is `/opt/netalertx` (appdata ~11 MB, ext4). Health is HTTP on port 20211 (follows the redirect to `devices.php`, identity `NetAlertX`) plus Docker health.
+
+NetAlertX runs with `network_mode: host`. The engine allows this only for profiles listed in `HOST_PROFILES` that set `network_profile: host`. Source and actual `HostConfig.NetworkMode` must be `host`, the only attached network must be `host`, and its `NetworkID` must equal `docker network inspect host`. No ports or networks may be declared. All other profiles keep the bridge guard (host/none/container modes rejected). Env, caps, mounts, read-only root, user and published ports are still compared against the running container; rollback restarts only the target.
+
+Entries in the n8n validator and forced-SSH `ALLOWED` are exactly `netalertx-340` with `rehearse|apply|enable|qualify` and a numeric execution ID. Not enabled for daily runs.

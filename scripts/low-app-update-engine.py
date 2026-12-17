@@ -216,6 +216,19 @@ def rollback_identity(v):
  return {'Id':v['Id'],'Image':v['Image'],'Mounts':mounts_key(v),'Runtime':runtime_key(v)}
 def same_rollback_identity(v,identity):
  return rollback_identity(v)==identity
+HOST_PROFILES={'netalertx-340'}
+def host_network_profile(p):
+ return p.get('id') in HOST_PROFILES and p.get('network_profile')=='host'
+def check_host_network(p,before,svc):
+ assert host_network_profile(p),'host network requires explicit qualified profile'
+ assert svc.get('network_mode')=='host','source network mode is not host'
+ assert not svc.get('networks') and not svc.get('ports'),'host profile cannot declare networks or ports'
+ assert before['HostConfig'].get('NetworkMode')=='host','runtime network mode is not host'
+ attached=before.get('NetworkSettings',{}).get('Networks') or {}
+ assert set(attached)=={'host'},'attached network is not host'
+ rows=json.loads(run(['docker','network','inspect','host']))
+ assert len(rows)==1 and rows[0].get('Name')=='host' and rows[0].get('Driver')=='host','actual host network identity invalid'
+ assert attached['host'].get('NetworkID')==rows[0]['Id'],'host network identity changed'
 def check_networks(p,before,svc,config):
  networks=svc.get('networks') or {'default':None}
  assert isinstance(networks,dict),'normalized service networks missing'
@@ -257,8 +270,11 @@ def check_policy(p,before,svc,config):
  assert before['Config']['Labels']['com.docker.compose.service']==p['service'],'unexpected compose service'
  assert mounts_key(before)==sorted(tuple(x) for x in p['mounts']),'mount inventory changed'
  assert svc['image'].removeprefix('docker.io/')==p['image'].removeprefix('docker.io/') and not svc.get('build'),'compose image changed'
- intended_networks=source_networks(config,svc);actual=actual_networks(before)
- assert intended_networks==actual, f'PREFLIGHT/POLICY network mismatch: source={sorted(intended_networks)} actual={sorted(actual)}'
+ host=host_network_profile(p)
+ if host:check_host_network(p,before,svc)
+ if not host:
+  intended_networks=source_networks(config,svc);actual=actual_networks(before)
+  assert intended_networks==actual, f'PREFLIGHT/POLICY network mismatch: source={sorted(intended_networks)} actual={sorted(actual)}'
  env=dict(e.split('=',1) for e in before['Config'].get('Env',[]) if '=' in e)
  image_config=json.loads(run(['docker','image','inspect',before['Image']]))[0]['Config']
  expected=dict(e.split('=',1) for e in image_config.get('Env',[]) if '=' in e)
@@ -284,8 +300,9 @@ def check_policy(p,before,svc,config):
    assert volume_name==a.get('Name'),'compose changes named volume'
  image_volumes=set((image_config.get('Volumes') or {}).keys());defined={m['target'] for m in svc.get('volumes',[])}
  assert set(actual_mounts)-defined<=image_volumes,'compose omits an existing application mount' 
- assert not svc.get('network_mode'),'custom network namespace requires separate plan'
- check_networks(p,before,svc,config)
+ if not host:
+  assert not svc.get('network_mode'),'custom network namespace requires separate plan'
+  check_networks(p,before,svc,config)
  for name,x in config['services'].items():
   if name!=p['service']:
    assert x.get('network_mode') not in ['service:'+p['service'],'container:'+p['name']],'network namespace dependent exists'
