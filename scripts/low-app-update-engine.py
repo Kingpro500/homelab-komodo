@@ -90,6 +90,37 @@ def metube_idle(p):
  identity=hashlib.sha256(json.dumps(sorted(ids)).encode()).hexdigest()
  return {'history_ids_sha256':identity,'history_count':len(history['done']),'queue_count':0,'pending_count':0,'subscriptions_count':0,'version':version}
 
+def extract_restore_data(p,src,archive,staging,log):
+ src=Path(src);archive=Path(archive);staging=Path(staging)
+ nfs=str(src) in p.get('nfs4_restore_roots',[])
+ with tarfile.open(archive) as tar:
+  members=tar.getmembers()
+  for member in members:
+   assert member.name==src.name or member.name.startswith(src.name+'/'),'unsafe restore archive path'
+   assert '..' not in Path(member.name).parts and not Path(member.name).is_absolute(),'unsafe restore archive traversal'
+ if not nfs:
+  run(['tar','--acls','--xattrs','--numeric-owner','-xpf',str(archive),'-C',str(staging)],180,log)
+  return {'nfs4_acl_verified':False,'method':'posix'}
+ assert p['id']=='metube' and p['ct']==123 and p['node']=='pc6','unqualified NFSv4 restore profile'
+ expected_owner=tuple(p['nfs4_restore_owner'])
+ assert expected_owner==(65534,65534),'unqualified NFSv4 ownership'
+ for member in members:
+  assert (member.uid,member.gid)==expected_owner,'NFSv4 archive ownership changed'
+  attrs={k:v for k,v in member.pax_headers.items() if 'xattr.' in k}
+  assert set(attrs)=={'SCHILY.xattr.system.nfs4_acl'},'unqualified NFSv4 attributes'
+  for key,value in member.pax_headers.items():
+   if 'acl' in key.lower() and key!='SCHILY.xattr.system.nfs4_acl':
+    for line in value.replace(',','\n').splitlines():
+     assert re.fullmatch(r'(?:user|group|other)::[rwx-]{3}',line.strip()),'extended POSIX ACL not supported'
+ run(['tar','--no-same-owner','--no-acls','--no-xattrs','-xpf',str(archive),'-C',str(staging)],180,log)
+ for member in members:
+  target=staging/member.name
+  assert set(os.listxattr(target,follow_symlinks=False))<=set(['system.nfs4_acl']),'unexpected restored extended attribute'
+  value=member.pax_headers['SCHILY.xattr.system.nfs4_acl'].encode('utf-8','surrogateescape')
+  if os.getxattr(target,'system.nfs4_acl',follow_symlinks=False)!=value:os.setxattr(target,'system.nfs4_acl',value,follow_symlinks=False)
+  assert os.getxattr(target,'system.nfs4_acl',follow_symlinks=False)==value,'NFSv4 ACL restore mismatch'
+ return {'nfs4_acl_verified':True,'method':'verified-nfs4','entries':len(members)}
+
 def inspect(name):return json.loads(run(['docker','inspect',name]))[0]
 def witnesses(name):
  ids=run(['docker','ps','-aq']).split();out={}
@@ -302,7 +333,7 @@ def guest(app,mode,eid,qualified_candidate=''):
  r={'ok':False,'profile':app,'ct':p['ct'],'app':p['name'],'mode':mode,'execution_id':eid,'backup':str(backup),'rollback':{'attempted':False},'changed':False}
  command=['docker','compose','-p',p['project']]
  for f in p['compose']:command+=['-f',f]
- changed=False;snapshots=[];workspaces={};old=None;before=None;w=None;candidate_started=False;stage='preflight';image_archive=None
+ changed=False;snapshots=[];prepared_restore=[];workspaces={};old=None;before=None;w=None;candidate_started=False;stage='preflight';image_archive=None
  try:
   before=inspect(p['name']);old=before['Image'];original_identity=rollback_identity(before);w=witnesses(p['name'])
   config=json.loads(run(command+['config','--format','json']));svc=config['services'][p['service']]
@@ -346,6 +377,13 @@ def guest(app,mode,eid,qualified_candidate=''):
       assert h.hexdigest()==t[rel]['sha256'],'data archive checksum mismatch'
    assert tree(src)==t,'offline application data changed'
    (backup/('data-'+str(i)+'.tree.json')).write_text(json.dumps(t,sort_keys=True));snapshots.append((src,archive,t))
+  r['restore_metadata']=[]
+  for i,(src,archive,expected) in enumerate(snapshots):
+   workspace=workspaces[str(src)];staging=workspace/('verified-restore-'+str(i));staging.mkdir(mode=0o700)
+   metadata=extract_restore_data(p,src,archive,staging,backup/('verify-restore-'+str(i)+'.log'))
+   assert tree(staging/src.name)==expected,'preverified restore data or metadata differs'
+   prepared_restore.append((src,staging/src.name,workspace/('candidate-data-'+str(i)),expected));r['restore_metadata'].append(metadata)
+  r['data_restore_staging_verified']=True
   r['offline_sqlite']=sql_health(p['rw']);r['data_backup_verified']=True
   assert {f:digest_file(f) for f in p['compose']}==source_hash,'compose source changed during operation'
   stage='deploy';changed=True;candidate_started=True
@@ -372,14 +410,10 @@ def guest(app,mode,eid,qualified_candidate=''):
     if candidate_started:
      run(['docker','stop','--time','30',p['name']],45,backup/'stop-rollback.log')
      assert len(snapshots)==len(p['rw']),'missing verified data backup'
-     prepared=[];journal=[]
-     for i,(src,archive,t) in enumerate(snapshots):
-      workspace=workspaces[str(src)];root_guard(src,workspace)
-      staging=workspace/('restore-'+str(i));staging.mkdir(mode=0o700)
-      run(['tar','--acls','--xattrs','--numeric-owner','-xpf',str(archive),'-C',str(staging)],180,backup/('restore-'+str(i)+'.log'))
-      assert tree(staging/src.name)==t,'staged restored data differs'
-      prepared.append((src,staging/src.name,workspace/('candidate-data-'+str(i)),t))
-     atomic_restore_roots(prepared,backup/'restore.journal.json')
+     assert len(prepared_restore)==len(p['rw']),'missing preverified restore staging'
+     for src,staged,quarantine,expected in prepared_restore:
+      root_guard(src,quarantine.parent);assert tree(staged)==expected,'restore staging changed'
+     atomic_restore_roots(prepared_restore,backup/'restore.journal.json')
      r['rollback']['data_restored']=True;r['rollback']['restored_tree_verified']=True
     assert {f:digest_file(f) for f in p['compose']}==source_hash,'compose changed; automatic recreation blocked'
     direct=restore_original_runtime(p,before,old,command,backup)
