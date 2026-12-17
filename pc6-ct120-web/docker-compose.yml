@@ -24,6 +24,8 @@ services:
       # på den gamle inoden når Git bytter ut fila, så nginx ville vist gammel side.
       - ./nyheter:/usr/share/nginx/nyheter:ro
       - nyheter-data:/usr/share/nginx/nyheter-data:ro
+      # Bruksmåling: nginx skriver ping.log hit, nyheter-containeren lager usage.json av den
+      - nyheter-logs:/var/log/nyheter
 
   # Henter toppsaker per land (Google News) + dine aviser (RSS), oversetter
   # overskrifter (til norsk i Skandinavia, ellers til engelsk) og skriver data.json. Land og aviser: nyheter/feeds.json.
@@ -40,6 +42,8 @@ services:
     volumes:
       - ./nyheter:/app:ro
       - nyheter-data:/data
+      - nyheter-logs:/logs
 
 volumes:
   nyheter-data:
+  nyheter-logs:

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>News – usage</title>
+<style>
+:root{--bg:#0f1115;--card:#161920;--line:#252a35;--text:#e6e8ef;--dim:#878fa3;--accent:#7dcfff}
+html,body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 6px}
+p{color:var(--dim);margin:0 0 12px}
+a{color:var(--accent);text-decoration:none}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;background:var(--card);min-width:100%}
+th,td{text-align:right;padding:5px 9px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{color:var(--dim);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+td.l{text-align:left}
+</style>
+</head>
+<body>
+<main>
+<h1>📊 News – usage</h1>
+<p>What the news page does when you use it, so the refresh logic can be tuned. Only events are logged (open, away, back, click, refresh, version reload) with a random id per tab and the screen width; no headlines or links. Updated every minute. <a href="./">← Back to the news page</a></p>
+<p id="meta"></p>
+<h2>Per day</h2>
+<div class="wrap"><table id="days"></table></div>
+<h2>How long you were away before coming back to the tab</h2>
+<div class="wrap"><table id="gaps"></table></div>
+<h2>Latest events</h2>
+<div class="wrap"><table id="recent"></table></div>
+</main>
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+const dur = s => s == null || s < 0 ? "" : s < 60 ? s + " s" : s < 3600 ? Math.round(s / 60) + " min" : s < 86400 ? (s / 3600).toFixed(1) + " h" : (s / 86400).toFixed(1) + " d";
+const COLS = [["day", "Day"], ["opens", "Page opened"], ["reopen_after_sleep", "of which reloaded"], ["returns", "Back to tab"], ["clicks", "Stories clicked"],
+  ["visible_min", "Visible (min)"], ["loads_full", "Full rebuilds"], ["loads_same", "Refresh, no change"], ["load_ms_avg", "Rebuild avg ms"], ["load_ms_max", "max ms"],
+  ["version_reloads", "New version"], ["devices", "Devices"]];
+const WHAT = {open: "page opened", show: "back to tab", hide: "left tab", click: "clicked a story", load: "refresh", vreload: "new page version"};
+function detail(r){
+  if (r.e === "open") return (r.nav === "reload" ? "reload" : r.nav === "back_forward" ? "back/forward" : "new") + (r.disc === "1" ? ", tab had been put to sleep" : "") + (r.hidden === "1" ? ", in background" : "");
+  if (r.e === "show") return "away " + dur(+r.away);
+  if (r.e === "hide") return "visible " + dur(+r.vis);
+  if (r.e === "load") return ({first: "first load", full: "rebuilt", same: "no new data"})[r.r] + " · " + ({start: "on open", timer: "every 10 min", return: "on return"})[r.why] + " · " + r.ms + " ms" + (r.anc === "1" ? " · scroll restored" : "");
+  if (r.e === "vreload") return r.from + " → " + r.to;
+  return "";
+}
+fetch("usage.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(u => {
+  document.getElementById("meta").textContent = u.events + " events since " + (u.since ? new Date(u.since).toLocaleString("en-GB") : "–") + " · updated " + new Date(u.updated).toLocaleTimeString("en-GB", {timeStyle: "short"});
+  document.getElementById("days").innerHTML = "<tr>" + COLS.map(c => `<th>${c[1]}</th>`).join("") + "</tr>" + u.days.map(d => "<tr>" + COLS.map(c => `<td>${esc(d[c[0]])}</td>`).join("") + "</tr>").join("");
+  document.getElementById("gaps").innerHTML = "<tr>" + Object.keys(u.gaps).map(k => `<th>${esc(k)}</th>`).join("") + "</tr><tr>" + Object.values(u.gaps).map(v => `<td>${v}</td>`).join("") + "</tr>";
+  document.getElementById("recent").innerHTML = "<tr><th>Time</th><th>Device</th><th>Tab</th><th>Width</th><th>Event</th><th>Details</th></tr>" + u.recent.map(r =>
+    `<tr><td>${esc(new Date(r.t).toLocaleString("en-GB", {dateStyle: "short", timeStyle: "medium"}))}</td><td class="l">${esc(r.dev)}</td><td class="l">${esc(r.s)}</td><td>${esc(r.w)}</td><td class="l">${esc(WHAT[r.e] || r.e)}</td><td class="l">${esc(detail(r))}</td></tr>`).join("");
+}).catch(() => { document.getElementById("meta").textContent = "No usage data yet – it appears a minute after the news page has been used."; });
+</script>
+</body>
+</html>
