@@ -47,7 +47,7 @@ HERMES_ENV = os.path.join(HOME, ".hermes", ".env")
 HERMES = os.path.join(HOME, ".local", "bin", "hermes")
 N8N = "http://10.0.0.119:5678"
 QUEUE = "http://10.0.0.135:9121/queue"
-WORKER = ("gpt-5.6-luna", "openai-codex")     # billig: foreslår og utfører
+WORKER = ("sonnet", "claude-subscription-directsdk-experimental")     # billig: foreslår og utfører
 REVIEWER = ("gpt-5.6-luna", "openai-codex")                        # kontrollør: eksplisitt ChatGPT, aldri global Claude-standard
 T_WORK, T_REVIEW, T_CHECK = 1500, 900, 180
 LOKAL_URL = "http://10.0.0.133:11434/api/generate"
@@ -60,6 +60,7 @@ READ_ONLY_LANES = ("diagnostics", "file-read", "network-map-read", "inventory")
 SLOTS = {"infra": 3, "diagnostics": 6}
 
 REGLER = """FASTE REGLER (gjelder alltid):
+- Bruk faste kvalifiserte n8n-jobber uten AI per app. AI brukes bare til en ny oppdateringsklasse eller konkret feil. Ingen kjøp, API-fallback, ekstrakreditter eller endring av abonnement/betalingsinnstillinger. Hold rapporten under 150 ord og les bare relevante filer. Ikke gjenta en kjent blokkering.
 - Les AGENTS.md øverst i ~/homelab-komodo før du gjør noe. Start med `git switch main && git pull --ff-only`.
 - GitHub-endringer leveres bare med `homelab-pr "tittel"` i ~/homelab-komodo. Den kan bruke over fem minutter: vent på den.
 - Kartet endres bare i CT120:/opt/moved-services/nettkart-repo og publiseres med `nettkart-publish`.
@@ -104,12 +105,62 @@ def ko(action, **kw):
     return http(QUEUE, kw, {"X-Ko-Token": env(KO_ENV).get("KO_TOKEN", "")})
 
 
+def subscription_worker_ready():
+    """Metadata-only, fail-closed subscription gate; never purchase or infer."""
+    from pathlib import Path
+    import yaml
+    home = Path(HOME)
+    state = home / ".hermes/state/sonnet-route-status.json"
+    stamp = tuple(p.stat().st_mtime_ns if p.exists() else 0 for p in
+                  [home / ".claude/.credentials.json", home / ".claude.json", home / ".hermes/config.yaml", Path(HERMES_ENV)])
+    try:
+        previous = json.loads(state.read_text())
+        if previous.get("credential_stamp") == list(stamp) and time.time()-previous["checked_epoch"] < 300:
+            return previous.get("ready") is True
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    result = {"ready": False, "provider": WORKER[1], "model": WORKER[0],
+              "checked_epoch": time.time(), "credential_stamp": list(stamp),
+              "inference_verified": False, "paid_fallback": False}
+    try:
+        settings = yaml.safe_load((home / ".hermes/config.yaml").read_text()) or {}
+        assert not settings.get("fallback_providers"), "FALLBACK_CONFIGURED"
+        values = dict(os.environ)
+        values.update(env(HERMES_ENV))
+        prohibited = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL",
+                      "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY"]
+        assert not any(values.get(k) for k in prohibited), "PAID_OR_ALTERNATE_ROUTE_CONFIGURED"
+        account = json.loads((home / ".claude.json").read_text()).get("oauthAccount", {})
+        assert account.get("hasExtraUsageEnabled") is False, "EXTRA_USAGE_OFF_NOT_CONFIRMED"
+        values["PATH"] = str(home / ".local/bin") + ":" + values.get("PATH", "")
+        values["USER"] = "hermes"
+        values["DISABLE_EXTRA_USAGE_COMMAND"] = "1"
+        r = subprocess.run([str(home / ".local/bin/claude"), "auth", "status"],
+                           capture_output=True, text=True, timeout=15, env=values)
+        auth = json.loads(r.stdout)
+        assert auth.get("loggedIn") is True, "CLAUDE_LOGIN_REQUIRED"
+        assert auth.get("apiProvider") == "firstParty", "NON_SUBSCRIPTION_PROVIDER"
+        assert auth.get("subscriptionType") in ["pro", "max", "team", "enterprise"], "SUBSCRIPTION_NOT_CONFIRMED"
+        result.update(ready=True, status="AUTHENTICATED_SUBSCRIPTION", extra_usage_enabled=False)
+    except AssertionError as exc:
+        result["status"] = str(exc)
+    except Exception:
+        result["status"] = "SUBSCRIPTION_CHECK_FAILED"
+    state.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    tmp = state.with_suffix(".tmp")
+    tmp.write_text(json.dumps(result)); tmp.chmod(0o600); tmp.replace(state)
+    return result["ready"]
+
 def hermes(prompt, who, timeout):
     cmd = [HERMES, "-z", prompt, "--yolo"]
     if who[0]:
         cmd += ["-m", who[0], "--provider", who[1]]
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=HOME)
+        launch_env = dict(os.environ)
+        launch_env["PATH"] = os.path.join(HOME, ".local/bin") + ":" + launch_env.get("PATH", "")
+        launch_env["USER"] = "hermes"
+        launch_env["DISABLE_EXTRA_USAGE_COMMAND"] = "1"
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=HOME, env=launch_env)
         out = (r.stdout or "").strip()
         return out if out else "(tomt svar) " + (r.stderr or "")[-500:]
     except subprocess.TimeoutExpired:
@@ -418,6 +469,14 @@ def run(lane="general"):
         if tidspunkt > time.time():
             return
         os.unlink(pausefil)
+    # One AI task at a time; fixed n8n operations use no model or this lock.
+    budget = open(os.path.join(KO_DIR, "model-budget.lock"), "a")
+    try:
+        fcntl.flock(budget, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return
+    if not subscription_worker_ready():
+        return
     # Lokal lås er kun per lane. n8n sin atomiske lane- og ressurslås
     # er autoritativ og skal ikke serialisere uavhengige lanes.
     # Én lokal lås per plass i lanen (lock-infra, lock-infra.2, lock-infra.3).
@@ -446,7 +505,7 @@ def run(lane="general"):
             return utfor(t)
         kritikk = t.get("tilbakemelding", "")
         forrige = ""
-        for forsok in (1, 2):
+        for forsok in (1,):
             forslag = hermes(p_forslag(t, kritikk), WORKER, T_WORK)
             if forsok == 1:
                 lokal_dom, lokal_tekst = lokal_sjekk(t, forslag)
@@ -479,7 +538,7 @@ def run(lane="general"):
             forrige = vurdering
         else:
             r = ko("update", id=t["id"], status="parkert",
-                   sammendrag="forslaget ble avvist to ganger av kontrolløren: " + kort(vurdering))
+                   sammendrag="forslaget ble avvist; ingen automatisk ny modellrunde: " + kort(vurdering))
             return
         if t.get("godkjenning") == "claude":
             ko("update", id=t["id"], status="venter_godkjenning", sammendrag="forslag klart, venter på Claude eller Roger")
