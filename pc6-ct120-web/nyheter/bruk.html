@@ -5,54 +5,225 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>News – usage</title>
 <style>
-:root{--bg:#0f1115;--card:#161920;--line:#252a35;--text:#e6e8ef;--dim:#878fa3;--accent:#7dcfff}
+:root{--bg:#0f1115;--card:#161920;--line:#252a35;--grid:#1f2430;--text:#e6e8ef;--dim:#878fa3;--accent:#7dcfff;--bar:#5fb8e8;--barh:#9ddcff}
 html,body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1100px;margin:0 auto;padding:16px}
-h1{font-size:18px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 6px}
+h1{font-size:18px;margin:0 0 4px}
+h2{font-size:14px;margin:26px 0 8px}
+h3{font-size:12.5px;margin:0 0 8px;color:var(--dim);font-weight:600}
 p{color:var(--dim);margin:0 0 12px}
 a{color:var(--accent);text-decoration:none}
+small,.dim{color:var(--dim)}
 .wrap{overflow-x:auto}
 table{border-collapse:collapse;background:var(--card);min-width:100%}
 th,td{text-align:right;padding:5px 9px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 th{color:var(--dim);font-weight:600}
 th:first-child,td:first-child{text-align:left}
-td.l{text-align:left}
+td.l,th.l{text-align:left}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tile .big{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile .big small{font-size:13px;font-weight:400}
+.tile dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:10px 0 0;font-variant-numeric:tabular-nums}
+.tile dt{color:var(--dim)}.tile dd{margin:0;text-align:right}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .k{color:var(--dim);font-size:12px}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px}
+.seg button{background:var(--card);color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
+.seg button.on{color:var(--text);border-color:var(--accent)}
+svg.chart{display:block;width:100%;height:auto;overflow:visible}
+svg.chart text{fill:var(--dim);font-size:11px;font-variant-numeric:tabular-nums}
+svg.chart .gl{stroke:var(--grid);stroke-width:1}
+svg.chart .base{stroke:var(--line);stroke-width:1}
+svg.chart .b{fill:var(--bar)}
+svg.chart .hit{fill:transparent;cursor:default}
+svg.chart g.m:hover .b{fill:var(--barh)}
+.hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:5px 8px;align-items:center;font-variant-numeric:tabular-nums}
+.hb .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .t{height:10px;background:var(--grid);border-radius:4px;overflow:hidden}
+.hb .f{height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.hb .c{color:var(--dim);text-align:right}
+.empty{color:var(--dim);font-style:italic}
+#tip{position:fixed;pointer-events:none;background:#232835;border:1px solid var(--line);color:var(--text);padding:5px 8px;border-radius:6px;font-size:12px;display:none;z-index:9;white-space:nowrap}
+details{margin-top:10px}summary{cursor:pointer;color:var(--accent);margin-bottom:8px}
 </style>
 </head>
 <body>
 <main>
 <h1>📊 News – usage</h1>
-<p>What the news page does when you use it, so the refresh logic can be tuned. Only events are logged (open, away, back, click, refresh, version reload) with a random id per tab and the screen width; no headlines or links. Updated every minute. <a href="./">← Back to the news page</a></p>
+<p>How the news page is used, so the refresh logic and layout can be tuned. Only events are logged (open, away, back, click, refresh, version reload) with a random id per tab, screen width and – for clicks – <i>where</i> on the page (section, top story or paper, position, paper name). No headlines or links. A <b>visit</b> is the page opened, or coming back to the tab after more than 30 minutes away. Updated every minute. <a href="./">← Back to the news page</a></p>
 <p id="meta"></p>
+
+<div class="grid" id="tiles"></div>
+
 <h2>Per day</h2>
-<div class="wrap"><table id="days"></table></div>
-<h2>How long you were away before coming back to the tab</h2>
-<div class="wrap"><table id="gaps"></table></div>
-<h2>Latest events</h2>
-<div class="wrap"><table id="recent"></table></div>
+<div class="card">
+  <div class="seg" id="dayMetric"></div>
+  <div id="dayChart"></div>
+</div>
+
+<h2>When the page is used <small>(last 30 days, visits and returns to the tab)</small></h2>
+<div class="grid">
+  <div class="card"><h3>By hour of day</h3><div id="hourChart"></div></div>
+  <div class="card"><h3>By weekday</h3><div id="wdChart"></div></div>
+</div>
+
+<h2>One visit <small>(last 30 days, background tabs that were never seen left out)</small></h2>
+<div class="kpis" id="kpis"></div>
+
+<div class="grid" style="margin-top:12px">
+  <div class="card"><h3>Away from the tab before coming back</h3><div id="gapChart"></div></div>
+  <div class="card"><h3>Refreshes</h3><div id="loads"></div></div>
+</div>
+
+<h2>What you click <small>(last 30 days)</small></h2>
+<div class="grid">
+  <div class="card"><h3>Sections</h3><div id="secs"></div></div>
+  <div class="card"><h3>Papers</h3><div id="paps"></div></div>
+  <div class="card"><h3>Position in the list</h3><div id="posChart"></div><h3 style="margin-top:14px">Kind of link</h3><div id="kinds"></div></div>
+</div>
+
+<h2>Devices <small>(last 30 days)</small></h2>
+<div class="wrap"><table id="devs"></table></div>
+
+<h2>Latest visits</h2>
+<div class="wrap"><table id="sess"></table></div>
+
+<details><summary>All days as a table</summary><div class="wrap"><table id="days"></table></div></details>
+<details><summary>Latest raw events</summary><div class="wrap"><table id="recent"></table></div></details>
 </main>
+<div id="tip"></div>
 <script>
+const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
-const dur = s => s == null || s < 0 ? "" : s < 60 ? s + " s" : s < 3600 ? Math.round(s / 60) + " min" : s < 86400 ? (s / 3600).toFixed(1) + " h" : (s / 86400).toFixed(1) + " d";
-const COLS = [["day", "Day"], ["opens", "Page opened"], ["reopen_after_sleep", "of which reloaded"], ["returns", "Back to tab"], ["clicks", "Stories clicked"],
-  ["visible_min", "Visible (min)"], ["loads_full", "Full rebuilds"], ["loads_same", "Refresh, no change"], ["load_ms_avg", "Rebuild avg ms"], ["load_ms_max", "max ms"],
-  ["version_reloads", "New version"], ["devices", "Devices"]];
-const WHAT = {open: "page opened", show: "back to tab", hide: "left tab", click: "clicked a story", load: "refresh", vreload: "new page version"};
+const dur = s => s == null || s < 0 ? "–" : s < 60 ? Math.round(s) + " s" : s < 3600 ? Math.round(s / 60) + " min" : s < 86400 ? (s / 3600).toFixed(1) + " h" : (s / 86400).toFixed(1) + " d";
+const mins = m => m == null ? "–" : m < 60 ? m + " min" : (m / 60).toFixed(1) + " h";
+const nf = v => v == null ? "–" : String(v);
+const tm = t => new Date(t).toLocaleString("en-GB", {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+const dev = d => esc(d.host || d.ip || d.dev) + (d.host ? ` <small>${esc(d.ip || d.dev)}</small>` : "");
+
+// --- tooltip ---
+const tip = $("tip");
+document.addEventListener("mousemove", e => {
+  const g = e.target.closest && e.target.closest("[data-tip]");
+  if (!g) { tip.style.display = "none"; return; }
+  tip.innerHTML = g.dataset.tip; tip.style.display = "block";
+  const w = tip.offsetWidth; tip.style.left = Math.min(innerWidth - w - 8, e.clientX + 12) + "px"; tip.style.top = (e.clientY - 34) + "px";
+});
+
+// --- vertical bar chart, one series, SVG ---
+function bars(el, labels, values, {fmt = nf, every = 1, h = 150, tipLabel = l => l} = {}){
+  if (!values.length || values.every(v => !v)) { el.innerHTML = '<div class="empty">No data yet.</div>'; return; }
+  const W = 600, P = {l: 34, r: 6, t: 8, b: 20}, iw = W - P.l - P.r, ih = h - P.t - P.b;
+  const max = Math.max(...values), step = niceStep(max), top = Math.ceil(max / step) * step || 1;
+  const bw = iw / values.length, gap = Math.min(2, bw * .2), y = v => P.t + ih - (v / top) * ih;
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img">`;
+  for (let v = 0; v <= top; v += step) s += `<line class="gl" x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${P.l - 5}" y="${y(v) + 3.5}" text-anchor="end">${fmt(v)}</text>`;
+  values.forEach((v, i) => {
+    const x = P.l + i * bw + gap / 2, w = Math.max(1, bw - gap), bh = ih * (v / top), r = Math.min(4, w / 2, bh);
+    const d = bh > 0 ? `M${x},${P.t + ih}V${P.t + ih - bh + r}q0,${-r} ${r},${-r}h${w - 2 * r}q${r},0 ${r},${r}V${P.t + ih}Z` : "";
+    s += `<g class="m" data-tip="${esc(tipLabel(labels[i]))}: <b>${esc(fmt(v))}</b>">${d ? `<path class="b" d="${d}"/>` : ""}<rect class="hit" x="${P.l + i * bw}" y="${P.t}" width="${bw}" height="${ih}"/></g>`;
+    if (i % every === 0) s += `<text x="${P.l + i * bw + bw / 2}" y="${h - 5}" text-anchor="middle">${esc(labels[i])}</text>`;
+  });
+  el.innerHTML = s + `<line class="base" x1="${P.l}" x2="${W - P.r}" y1="${P.t + ih}" y2="${P.t + ih}"/></svg>`;
+}
+function niceStep(max){
+  if (max <= 0) return 1;
+  const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p;
+  return Math.max(1, (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p);
+}
+// --- horizontal bars (ranked list), values printed ---
+function hbars(el, rows, fmt = nf){
+  if (!rows.length) { el.innerHTML = '<div class="empty">Nothing yet – shows up after the next clicks on the news page.</div>'; return; }
+  const max = Math.max(...rows.map(r => r.n)) || 1;
+  el.innerHTML = '<div class="hb">' + rows.map(r => `<div class="n" title="${esc(r.name)}">${esc(r.name)}</div><div class="t"><div class="f" style="width:${(r.n / max * 100).toFixed(1)}%"></div></div><div class="c">${esc(fmt(r.n))}</div>`).join("") + "</div>";
+}
+
+const WHAT = {open: "page opened", show: "back to tab", hide: "left tab", click: "clicked", load: "refresh", vreload: "new page version"};
+const KIND = {top: "top story", paper: "paper story", home: "paper's front page", other: "other link"};
 function detail(r){
-  if (r.e === "open") return (r.nav === "reload" ? "reload" : r.nav === "back_forward" ? "back/forward" : "new") + (r.disc === "1" ? ", tab had been put to sleep" : "") + (r.hidden === "1" ? ", in background" : "");
+  if (r.e === "open") return (r.nav === "reload" ? "reload" : r.nav === "back_forward" ? "back/forward" : "new") + (r.disc === "1" ? ", tab had been put to sleep" : "") + (r.hidden === "1" ? ", in background" : "") + (r.v ? ", v" + r.v : "");
   if (r.e === "show") return "away " + dur(+r.away);
-  if (r.e === "hide") return "visible " + dur(+r.vis);
-  if (r.e === "load") return ({first: "first load", full: "rebuilt", same: "no new data"})[r.r] + " · " + ({start: "on open", timer: "every 10 min", return: "on return"})[r.why] + " · " + r.ms + " ms" + (r.anc === "1" ? " · scroll restored" : "");
+  if (r.e === "hide") return "visible " + dur(+r.vis) + (r.scr && +r.scr > 0 ? ` · scrolled ${r.scr} screens` : "");
+  if (r.e === "click") return [KIND[r.k], r.sec, r.pap, r.pos ? "#" + r.pos : "", r.tr === "1" ? "translated" : ""].filter(Boolean).join(" · ");
+  if (r.e === "load") return ({first: "first load", full: "rebuilt", same: "no new data"})[r.r] + " · " + ({start: "on open", timer: "timer", return: "on return"})[r.why] + " · " + r.ms + " ms" + (r.anc === "1" ? " · scroll restored" : "");
   if (r.e === "vreload") return r.from + " → " + r.to;
   return "";
 }
-fetch("usage.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(u => {
-  document.getElementById("meta").textContent = u.events + " events since " + (u.since ? new Date(u.since).toLocaleString("en-GB") : "–") + " · updated " + new Date(u.updated).toLocaleTimeString("en-GB", {timeStyle: "short"});
-  document.getElementById("days").innerHTML = "<tr>" + COLS.map(c => `<th>${c[1]}</th>`).join("") + "</tr>" + u.days.map(d => "<tr>" + COLS.map(c => `<td>${esc(d[c[0]])}</td>`).join("") + "</tr>").join("");
-  document.getElementById("gaps").innerHTML = "<tr>" + Object.keys(u.gaps).map(k => `<th>${esc(k)}</th>`).join("") + "</tr><tr>" + Object.values(u.gaps).map(v => `<td>${v}</td>`).join("") + "</tr>";
-  document.getElementById("recent").innerHTML = "<tr><th>Time</th><th>Device</th><th>Tab</th><th>Width</th><th>Event</th><th>Details</th></tr>" + u.recent.map(r =>
+
+const DAY_METRICS = [["visible_min", "Time visible", v => mins(v)], ["visits", "Visits", nf], ["clicks", "Stories clicked", nf], ["returns", "Back to tab", nf], ["load_ms_avg", "Rebuild ms (avg)", nf]];
+let U = null, METRIC = "visible_min";
+function drawDays(){
+  const m = DAY_METRICS.find(x => x[0] === METRIC), days = [];
+  const byDay = Object.fromEntries(U.days.map(d => [d.day, d]));
+  const end = new Date(), n = Math.min(30, Math.max(7, U.days.length));
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(end); d.setDate(d.getDate() - i); const k = d.toLocaleDateString("sv-SE"); days.push([k, (byDay[k] || {})[METRIC] || 0]); }
+  bars($("dayChart"), days.map(d => d[0].slice(8) + "." + d[0].slice(5, 7)), days.map(d => d[1]), {fmt: m[2], every: n > 14 ? 3 : 1, h: 170,
+    tipLabel: l => new Date(days.find(d => d[0].slice(8) + "." + d[0].slice(5, 7) === l)[0]).toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short"})});
+  $("dayMetric").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === METRIC));
+}
+
+function render(u){
+  U = u; const s = u.stats || {};
+  $("meta").textContent = `${u.events} events in the log since ${u.since ? tm(u.since) : "–"}` + (u.history_since ? ` · daily history since ${u.history_since}` : "") + ` · updated ${new Date(u.updated).toLocaleTimeString("en-GB", {timeStyle: "short"})}`;
+
+  const T = s.totals || {};
+  $("tiles").innerHTML = [["today", "Today"], ["7d", "Last 7 days"], ["30d", "Last 30 days"]].map(([k, name]) => { const t = T[k] || {}; return `
+    <div class="card tile"><h3>${name}</h3><div class="big">${mins(t.visible_min)} <small>visible</small></div>
+    <dl><dt>Visits</dt><dd>${nf(t.visits)}</dd><dt>Stories clicked</dt><dd>${nf(t.clicks)}</dd><dt>Back to tab</dt><dd>${nf(t.returns)}</dd><dt>Devices</dt><dd>${nf(t.devices)}</dd></dl></div>`; }).join("");
+
+  $("dayMetric").innerHTML = DAY_METRICS.map(m => `<button data-k="${m[0]}">${m[1]}</button>`).join("");
+  $("dayMetric").onclick = e => { const b = e.target.closest("button"); if (b) { METRIC = b.dataset.k; drawDays(); } };
+  drawDays();
+
+  bars($("hourChart"), [...Array(24).keys()].map(h => String(h).padStart(2, "0")), s.hours || [], {every: 3, tipLabel: l => l + ":00–" + l + ":59"});
+  const wd = s.weekdays || {}; bars($("wdChart"), Object.keys(wd), Object.values(wd));
+
+  const S = s.sessions || {};
+  $("kpis").innerHTML = [
+    [nf(S.n), "visits"], [dur(S.visible_median_s), "time visible, typical (median)"], [dur(S.visible_p90_s), "long visits (90th percentile)"],
+    [S.with_click_pct == null ? "–" : S.with_click_pct + " %", "visits with at least one click"], [nf(S.clicks_median), "clicks per visit (median)"],
+    [dur(S.first_click_median_s), "from open to first click (median)"], [nf(S.returns_median), "returns to the tab per visit"],
+    [S.screens_median == null ? "–" : S.screens_median, "screens scrolled down (median)"], [S.mobile_pct == null ? "–" : S.mobile_pct + " %", "visits on mobile"],
+  ].map(([v, k]) => `<div class="card kpi"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+
+  const g = s.gaps || u.gaps || {}; bars($("gapChart"), Object.keys(g), Object.values(g), {h: 140});
+
+  const L = s.loads || {}, c = L.counts || {}, why = {start: "On open", return: "On return", timer: "Timer"}, res = {first: "First load", full: "Rebuilt", same: "No new data"};
+  $("loads").innerHTML = `<div class="wrap"><table><tr><th></th>${Object.values(res).map(r => `<th>${r}</th>`).join("")}</tr>` +
+    Object.entries(why).map(([w, wn]) => `<tr><td>${wn}</td>${Object.keys(res).map(r => `<td>${c[w + "|" + r] || 0}</td>`).join("")}</tr>`).join("") + `</table></div>
+    <p style="margin:10px 0 0">Rebuild time: typical <b>${nf(L.full_ms && L.full_ms.p50)} ms</b>, slow (90th pct.) <b>${nf(L.full_ms && L.full_ms.p90)} ms</b>, max ${nf(L.full_ms && L.full_ms.max)} ms <small>(${nf(L.full_ms && L.full_ms.n)} rebuilds)</small>. Unchanged data: ${nf(L.same_ms && L.same_ms.p50)} ms.</p>`;
+
+  const C = s.clicks || {};
+  hbars($("secs"), C.sections || []);
+  hbars($("paps"), C.papers || []);
+  const P = C.positions || {}; bars($("posChart"), Object.keys(P), Object.values(P), {h: 120, tipLabel: l => "Position " + l});
+  const K = C.kinds || {};
+  hbars($("kinds"), Object.entries(K).filter(([, n]) => n).map(([k, n]) => ({name: KIND[k], n})));
+  if (C.total) $("kinds").insertAdjacentHTML("beforeend", `<p style="margin:10px 0 0">${C.total} clicks · ${nf(C.translated_pct)} % opened translated</p>`);
+
+  const D = s.devices || [];
+  $("devs").innerHTML = "<tr><th>Device</th><th class='l'>Type</th><th>Visits</th><th>Clicks</th><th>Visible</th><th>Last seen</th></tr>" +
+    (D.length ? D.map(d => `<tr><td class="l">${dev(d)}</td><td class="l">${d.kind}</td><td>${d.sessions}</td><td>${d.clicks}</td><td>${mins(d.visible_min)}</td><td>${tm(d.last)}</td></tr>`).join("") : `<tr><td colspan="6" class="empty">No data</td></tr>`);
+
+  const R = s.recent_sessions || [];
+  $("sess").innerHTML = "<tr><th>Started</th><th class='l'>Device</th><th>Visible</th><th>Clicks</th><th>Translated</th><th>Back to tab</th><th>Scrolled</th><th>Last activity</th></tr>" +
+    R.map(r => `<tr><td>${tm(r.start)}</td><td class="l">${dev(r)} <small>${r.kind}</small></td><td>${dur(r.vis)}</td><td>${r.clicks}</td><td>${r.tr || ""}</td><td>${r.returns}</td><td>${r.screens ? r.screens + " scr" : ""}</td><td>${new Date(r.end).toLocaleTimeString("en-GB", {timeStyle: "short"})}</td></tr>`).join("");
+
+  const COLS = [["day", "Day"], ["visits", "Visits"], ["opens", "Page opened"], ["reopen_after_sleep", "of which reloaded"], ["returns", "Back to tab"], ["clicks", "Clicked"], ["clicks_tr", "translated"],
+    ["visible_min", "Visible (min)"], ["loads_full", "Full rebuilds"], ["loads_same", "Refresh, no change"], ["load_ms_avg", "Rebuild avg ms"], ["load_ms_max", "max ms"], ["version_reloads", "New version"], ["devices", "Devices"]];
+  $("days").innerHTML = "<tr>" + COLS.map(c => `<th>${c[1]}</th>`).join("") + "</tr>" + u.days.map(d => "<tr>" + COLS.map(c => `<td>${esc(d[c[0]] ?? "")}</td>`).join("") + "</tr>").join("");
+  $("recent").innerHTML = "<tr><th>Time</th><th class='l'>Device</th><th class='l'>Tab</th><th>Width</th><th class='l'>Event</th><th class='l'>Details</th></tr>" + u.recent.map(r =>
     `<tr><td>${esc(new Date(r.t).toLocaleString("en-GB", {dateStyle: "short", timeStyle: "medium"}))}</td><td class="l">${esc(r.dev)}</td><td class="l">${esc(r.s)}</td><td>${esc(r.w)}</td><td class="l">${esc(WHAT[r.e] || r.e)}</td><td class="l">${esc(detail(r))}</td></tr>`).join("");
-}).catch(() => { document.getElementById("meta").textContent = "No usage data yet – it appears a minute after the news page has been used."; });
+}
+
+function refresh(){
+  fetch("usage.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(render)
+    .catch(() => { if (!U) $("meta").textContent = "No usage data yet – it appears a minute after the news page has been used."; });
+}
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 60000);
 </script>
 </body>
 </html>
