@@ -460,7 +460,7 @@ def execute_conversion(profile,mode,eid,qualified_candidate=''):
   p=artifacts['docker-compose-plugin'];expected_version,_,expected_hash=qualified_candidate.partition('@')
   if expected_version:assert expected_version==p['version'] and expected_hash==p['sha256'],'qualified Compose candidate changed'
   r.update(package_candidate=p['version'],package_latest=p['version'],candidate_deb_sha256=p['sha256'],conversion_proof_sha256=CONVERSION_PROOF_SHA)
-  sim=run(['apt-get','-s','--no-install-recommends','install',*[n+'='+artifacts[n]['version'] for n in NEW_PLUGINS]])
+  sim=run(['apt-get','-s','--no-install-recommends','install',*[n+'-' for n in OLD_PLUGINS],*[n+'='+artifacts[n]['version'] for n in NEW_PLUGINS]])
   assert set(re.findall(r'^Remv (\S+)',sim,re.M))==set(OLD_PLUGINS),'unexpected package removals'
   assert set(re.findall(r'^Inst (\S+)',sim,re.M))==set(NEW_PLUGINS),'unexpected package installations'
   stage='replace-plugins';changed=True

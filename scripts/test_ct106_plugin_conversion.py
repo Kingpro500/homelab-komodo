@@ -33,6 +33,7 @@ class Conversion(unittest.TestCase):
   if a[:2]==["apt-cache","show"]:
    n=a[2].split("=")[0];d=self.artifacts[n];return "Version: "+d["version"]+"\nArchitecture: amd64\nSHA256: "+d["sha256"]
   if a[:2]==["apt-get","-s"]:
+   self.assertTrue(set(n+"-" for n in m.OLD_PLUGINS)<=set(a),"simulation must explicitly request both intended removals")
    return "\n".join(["Remv "+n for n in m.OLD_PLUGINS]+["Inst "+n for n in m.NEW_PLUGINS]+(["Inst docker-ce"] if self.extra else []))
   if a[:2] in (["dpkg","--remove"],["dpkg","--purge"]):
    for n in a[2:]:
