@@ -31,7 +31,7 @@ class SubscriptionGuard(unittest.TestCase):
  def test_unknown_subscription_rejected(self):
   with mock.patch.dict(os.environ,{},clear=True),mock.patch('subprocess.run',return_value=self.auth(True,None)):
    self.assertFalse(self.ns['subscription_worker_ready']())
- def test_guard_precedes_task_claim_and_review_stays_chatgpt(self):
+ def test_guard_precedes_task_claim_and_all_hermes_roles_use_sonnet(self):
   source=WORKER.read_text();run=source[source.index('def run(lane='):source.index('def setup_n8n')]
   self.assertLess(run.index('subscription_worker_ready()'),run.index('ko("next"'))
   tree=ast.parse(source);values={}
@@ -40,5 +40,5 @@ class SubscriptionGuard(unittest.TestCase):
     for a in n.targets:
      if isinstance(a,ast.Name) and a.id in ['WORKER','REVIEWER']:values[a.id]=ast.literal_eval(n.value)
   self.assertEqual(values['WORKER'],('sonnet','claude-subscription-directsdk-experimental'))
-  self.assertEqual(values['REVIEWER'],('gpt-5.6-luna','openai-codex'))
+  self.assertEqual(values['REVIEWER'],('sonnet','claude-subscription-directsdk-experimental'))
 if __name__=='__main__':unittest.main()

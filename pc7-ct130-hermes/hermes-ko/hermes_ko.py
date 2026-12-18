@@ -48,7 +48,7 @@ HERMES = os.path.join(HOME, ".local", "bin", "hermes")
 N8N = "http://10.0.0.119:5678"
 QUEUE = "http://10.0.0.135:9121/queue"
 WORKER = ("sonnet", "claude-subscription-directsdk-experimental")     # billig: foreslår og utfører
-REVIEWER = ("gpt-5.6-luna", "openai-codex")                        # kontrollør: eksplisitt ChatGPT, aldri global Claude-standard
+REVIEWER = ("sonnet", "claude-subscription-directsdk-experimental")                        # kontrollør innen samme Sonnet-budsjett; ChatGPT følger bare kompakt resultat
 T_WORK, T_REVIEW, T_CHECK = 1500, 900, 180
 LOKAL_URL = "http://10.0.0.133:11434/api/generate"
 LOKAL_MODELL = "qwen3:8b"
@@ -152,19 +152,36 @@ def subscription_worker_ready():
     return result["ready"]
 
 def hermes(prompt, who, timeout):
-    cmd = [HERMES, "-z", prompt, "--yolo"]
-    if who[0]:
-        cmd += ["-m", who[0], "--provider", who[1]]
+    """Same task budget across proposal, review and its single repair; no gateway bypass."""
+    from pathlib import Path
+    task = ACTIVE.get("task_id") or os.environ.get("HERMES_BUDGET_ID", "")
+    if not task:
+        return "MODEL_BUDGET_STOP TASK_ID_REQUIRED"
+    if tuple(who) != ("sonnet", "claude-subscription-directsdk-experimental"):
+        return "MODEL_BUDGET_STOP SONNET_ROUTE_REQUIRED"
+    if not subscription_worker_ready():
+        return "MODEL_BUDGET_STOP SUBSCRIPTION_GUARD_FAILED"
+    launch_env = dict(os.environ)
+    launch_env["PATH"] = os.path.join(HOME, ".local/bin") + ":" + launch_env.get("PATH", "")
+    launch_env["USER"] = "hermes"
+    launch_env["DISABLE_EXTRA_USAGE_COMMAND"] = "1"
     try:
-        launch_env = dict(os.environ)
-        launch_env["PATH"] = os.path.join(HOME, ".local/bin") + ":" + launch_env.get("PATH", "")
-        launch_env["USER"] = "hermes"
-        launch_env["DISABLE_EXTRA_USAGE_COMMAND"] = "1"
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=HOME, env=launch_env)
+        launcher = (Path(HOME)/".hermes/hermes-agent/.hermes/bin/hermes").read_text()
+        match = re.search(r"^exec (/[^ ]+/python3) -I ", launcher, re.M)
+        if not match:
+            return "MODEL_BUDGET_STOP RUNTIME_NOT_RECOGNIZED"
+        runner = Path(HOME)/".hermes/scripts/hermes_budget.py"
+        r = subprocess.run([match[1], "-I", str(runner)],
+            input=json.dumps({"prompt":prompt,"budget_id":str(task)}),
+            capture_output=True,text=True,timeout=min(timeout,300),cwd=HOME,env=launch_env)
         out = (r.stdout or "").strip()
-        return out if out else "(tomt svar) " + (r.stderr or "")[-500:]
+        if r.returncode == 75:
+            return out[-900:] or "MODEL_BUDGET_STOP"
+        if r.returncode:
+            return "BUDGET_RUNNER_FAILED " + (r.stderr or "")[-400:]
+        return out[-12000:] if out else "(tomt svar)"
     except subprocess.TimeoutExpired:
-        return "TIDSAVBRUDD etter %d s" % timeout
+        return "MODEL_BUDGET_STOP WALL_CLOCK_LIMIT"
 
 
 def dom(text):
@@ -495,6 +512,7 @@ def run(lane="general"):
     if not t:
         return
     ACTIVE["lock_id"] = t.get("lock_id")
+    ACTIVE["task_id"] = "ko-" + str(t["id"])
     try:
         if t.get("fase") == "utfor":
             # Godkjent av Roger/Claude: forslag og vurdering (med VILKÅR) er lagret i køen.
