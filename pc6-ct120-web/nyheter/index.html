@@ -139,7 +139,7 @@ body.cfg #cfg{border-color:var(--accent)}
 <body>
 <header>
   <div class="row">
-    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.035</b></a>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.036</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><span class="zv" id="zv" title="Text size"></span><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
     <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: only your favourites (or one of your groups – choose below). 🔀 in a box reserves that place for a random wildcard; the favourite moves down">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
@@ -315,7 +315,7 @@ document.getElementById("qb").onclick = () => {
 document.getElementById("q").oninput = () => { applyQuery(); relayout(); scrollTo(0, 0); };
 document.getElementById("q").onkeydown = e => { if (e.key === "Enter") e.target.blur(); if (e.key === "Escape") { e.target.value = ""; applyQuery(); relayout(); } };
 document.getElementById("optXN").onchange = e => { store("xn", +e.target.value); renderAllSources(); relayout(); };
-document.getElementById("optPP").onchange = e => { store("pp", +e.target.value); applyPrefs(); relayout(); };
+document.getElementById("optPP").onchange = e => { store("pp", +e.target.value); applyPrefs(); renderAllSources(); relayout(); };
 document.getElementById("optShut").onchange = e => {
   document.querySelectorAll("section").forEach(s => {
     if (e.target.checked) { s.classList.add("shut"); shut.add(s.id); unshut.delete(s.id); }
@@ -353,6 +353,8 @@ function goTo(code){
 }
 const li = (it, extraCls, showSource) => `
   <li class="${extraCls}"><span class="t">${esc(ago(it.published))}</span><a href="${esc(it.link)}"${it.original && it.title && it.original !== it.title ? ' data-tr="1"' : ""} target="_blank" rel="noopener noreferrer" title="${esc(it.title)}${it.ingress ? "\n\n" + esc(it.ingress) : ""}${it.original ? "\n\n" + esc(it.original) : ""}${showSource && it.source ? "\n— " + esc(it.source) : ""}">${esc(it.title)}</a>${showSource && it.source ? `<span class="m"> · ${esc(it.source)}</span>` : ""}${it.original ? `<span class="orig">${esc(it.original)}</span>` : ""}${it.ingress ? `<span class="ing">${esc(it.ingress)}</span>` : ""}</li>`;
+// bare så mange saker per kilde som vises (valget «stories per source») bygges inn i siden – før lå alle 10 der, skjult med CSS
+const ppN = () => +(store("pp") || (store("three") ? 3 : 2));
 function papersHtml(l, code){
   const fp = fpap();
   return l.map(p => { const k = code + "|" + p.name, on = fp.has(k); return `
@@ -360,7 +362,7 @@ function papersHtml(l, code){
         <span class="lean l-${cls(p.lean)}">${esc(leanEn(p.lean))}</span>
         ${p.via === "side" ? `<span class="via" title="Link page without RSS; headlines are read directly from the source's front page (no timestamps)">from front page</span>` : ""}
         ${p.via && p.via !== "rss" && p.via !== "side" ? `<span class="via" title="No public RSS; stories found via news search (${p.via === "bing" ? "Bing" : "Google News"}) on the source's domain">via search</span>` : ""}</h3>
-        ${p.items.length ? `<ul>${p.items.map((it, i) => li(it, "", false)).join("")}</ul>` : ""}
+        ${p.items.length ? `<ul>${p.items.slice(0, ppN()).map((it, i) => li(it, "", false)).join("")}</ul>` : ""}
         ${p.error ? `<p class="err">⚠ ${esc(p.error)}</p>` : ""}</div>`; }).join("");
 }
 // Kilder per land: faste aviser (data.json) + ekstrakilder (extra.json, lastes i bakgrunnen).
