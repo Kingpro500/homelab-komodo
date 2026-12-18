@@ -137,9 +137,20 @@ def qualify(app,eid):
  assert enabled.get('ok') and enabled.get('published'),'target daily enrollment did not pass'
  return {'ok':True,'published':True,'profile':app,'execution_id':eid,'status':'QUALIFIED_AND_DAILY_ENABLED','stages':[trial,applied,enabled]}
 
+def acquire_coordinator_lock(path="/run/lock/low-app-update-coordinator.lock",timeout=300,poll=2):
+ import time
+ lock=open(path,"a");deadline=time.monotonic()+timeout
+ while True:
+  try:
+   fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);return lock
+  except BlockingIOError:
+   if time.monotonic()>=deadline:
+    lock.close();raise TimeoutError("coordinator busy; bounded wait expired without starting an update")
+   time.sleep(min(poll,max(0,deadline-time.monotonic())))
+
 def main():
  os.umask(0o077);app,mode,eid=sys.argv[1:];assert eid.isdecimal() and (app in PROFILES and mode in ['rehearse','apply','enable','qualify'] or app in BATCHES and mode=='qualify' or app=='all' and mode in ['daily','plan'] or app=='watchtower' and mode=='monitor')
- lock=open('/run/lock/low-app-update-coordinator.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ lock=acquire_coordinator_lock()
  if app in BATCHES:
   out=[]
   for key in BATCHES[app]:

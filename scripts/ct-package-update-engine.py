@@ -2,7 +2,7 @@
 """Bounded signed-package canary. Only Docker Compose CLI on the fixed green-CT allowlist."""
 import subprocess as sp,json,os,sys,re,hashlib,tarfile,fcntl,shutil,stat
 from pathlib import Path
-PROFILES={"ct104-compose":104,"ct113-compose":113,"ct114-compose":114,"ct116-compose":116,"ct123-compose":123,"ct132-compose":132,"ct133-compose":133,"ct134-compose":134,"ct135-compose":135,"ct210-compose":210,"ct340-compose":340,"ct400-compose":400,"ct101-compose":101,"ct109-compose":109,"ct117-compose":117,"ct121-compose":121,"ct122-compose":122,"ct128-compose":128,"ct143-compose":143,"ct154-compose":154,"ct155-compose":155,"ct172-compose":172,"ct215-compose":215,"ct391-compose":391,"ct112-compose":112,"ct115-compose":115,"ct124-compose":124,"ct138-compose":138,"ct139-compose":139,"ct141-compose":141,"ct126-compose":126,"ct127-compose":127,"ct129-compose":129,"ct131-compose":131,"ct136-compose":136,"ct137-compose":137,"ct103-compose":103,"ct111-compose":111,"ct250-compose":250,"ct310-compose":310}
+PROFILES={"ct104-compose":104,"ct113-compose":113,"ct114-compose":114,"ct116-compose":116,"ct123-compose":123,"ct132-compose":132,"ct133-compose":133,"ct134-compose":134,"ct135-compose":135,"ct210-compose":210,"ct340-compose":340,"ct400-compose":400,"ct101-compose":101,"ct109-compose":109,"ct117-compose":117,"ct121-compose":121,"ct122-compose":122,"ct128-compose":128,"ct143-compose":143,"ct154-compose":154,"ct155-compose":155,"ct172-compose":172,"ct215-compose":215,"ct391-compose":391,"ct112-compose":112,"ct115-compose":115,"ct124-compose":124,"ct138-compose":138,"ct139-compose":139,"ct141-compose":141,"ct126-compose":126,"ct127-compose":127,"ct129-compose":129,"ct131-compose":131,"ct136-compose":136,"ct137-compose":137,"ct103-compose":103,"ct111-compose":111,"ct250-compose":250,"ct310-compose":310,"ct106-compose":106}
 EMPTY_WORKLOADS=['ct122-compose', 'ct128-compose', 'ct155-compose', 'ct391-compose', 'ct139-compose', 'ct141-compose', 'ct127-compose', 'ct129-compose', 'ct131-compose', 'ct136-compose', 'ct137-compose']
 PACKAGE='docker-compose-plugin'
 BINARY=Path('/usr/libexec/docker/cli-plugins/docker-compose')
@@ -371,8 +371,136 @@ def normalize_shadow(profile,eid):
  finally:(backup/'result.json').write_text(json.dumps(r,indent=2))
  return r
 
+# CT106 conversion is pinned to independently verified signed artifacts.
+CONVERSION_ROOT=Path('/var/backups/ct-plugin-conversion/ct106-artifacts-1797577034159268886')
+CONVERSION_PROOF_SHA='4e423e5844fae78cd10b2964d0d0fed41c466ae0b5d91679227317803f1857dd'
+OLD_PLUGINS=('docker-compose','docker-buildx')
+NEW_PLUGINS=('docker-compose-plugin','docker-buildx-plugin')
+def conversion_installed(name):
+ x=sp.run(['dpkg-query','-W','-f=$'+'{Status}\\t$'+'{Version}',name],capture_output=True,text=True)
+ fields=x.stdout.split(chr(9))
+ return fields[1] if len(fields)==2 and fields[0]=='install ok installed' else None
+def conversion_present(name):
+ x=sp.run(['dpkg-query','-W','-f=$'+'{Status}',name],capture_output=True,text=True)
+ return x.returncode==0 and x.stdout.strip().rsplit(' ',1)[-1] not in ['', 'not-installed']
+def conversion_payload(deb):
+ proc=sp.Popen(['dpkg-deb','--fsys-tarfile',str(deb)],stdout=sp.PIPE,stderr=sp.DEVNULL);out={}
+ try:
+  with tarfile.open(fileobj=proc.stdout,mode='r|') as arc:
+   for m in arc:
+    name='/'+m.name.removeprefix('./')
+    assert '..' not in Path(name).parts and m.uid==0 and m.gid==0 and not m.mode&0o6000,'unsafe package payload'
+    if m.isdir():continue
+    assert name.startswith('/usr/') and (m.isfile() or m.issym()),'unsupported package payload'
+    v={'uid':m.uid,'gid':m.gid,'mode':m.mode&0o777}
+    if m.isfile():v.update(kind='file',sha256=hashlib.sha256(arc.extractfile(m).read()).hexdigest())
+    else:v.update(kind='symlink',target=m.linkname)
+    out[name]=v
+  assert proc.wait(timeout=30)==0 and out
+  return out
+ finally:
+  proc.stdout.close()
+  if proc.poll() is None:
+   proc.terminate()
+   try:proc.wait(timeout=5)
+   except sp.TimeoutExpired:proc.kill();proc.wait(timeout=5)
+
+def conversion_files_match(expected):
+ for name,v in expected.items():
+  p=Path(name);s=p.lstat()
+  assert (s.st_uid,s.st_gid,s.st_mode&0o777)==(v['uid'],v['gid'],v['mode']),'package metadata changed'
+  if v['kind']=='symlink':assert p.is_symlink() and os.readlink(p)==v['target'],'package symlink changed'
+  else:assert p.is_file() and not p.is_symlink() and sha(p)==v['sha256'],'package file changed'
+ return True
+def conversion_runtime_same(before):
+ now=runtime_proof()
+ assert {k:v for k,v in now.items() if k!='plugin'}=={k:v for k,v in before.items() if k!='plugin'},'runtime, configuration, mounts or daemon processes changed'
+ assert now['plugin']==str(BINARY),'canonical Compose plugin not active'
+ return True
+def execute_conversion(profile,mode,eid,qualified_candidate=''):
+ assert profile=='ct106-compose' and mode in ['rehearse','apply'] and eid.isdecimal()
+ os.umask(0o077);lock=open(LOCKFILE,'a');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ backup=BACKUP_ROOT/profile/(eid+'-'+mode);backup.mkdir(mode=0o700,parents=True)
+ r={'ok':False,'profile':profile,'ct':106,'mode':mode,'execution_id':eid,'backup':str(backup),'changed':False,'rollback':{'attempted':False},'plugin_conversion':True}
+ changed=False;stage='preflight';before=old_payload=original_packages=None;artifacts=None
+ try:
+  assert shutil.disk_usage(backup).free>512*1024**2 and debian13(),'guest or backup space not qualified'
+  assert not apt_insecure(),'insecure APT configuration'
+  assert docker_sources()[0]['suite']=='trixie','Docker source is not Trixie'
+  proof=CONVERSION_ROOT/'artifact-proof.json';assert sha(proof)==CONVERSION_PROOF_SHA,'artifact proof changed'
+  artifacts=json.loads(proof.read_text())['packages']
+  assert set(artifacts)==set(OLD_PLUGINS+NEW_PLUGINS)
+  for name,p in artifacts.items():
+   deb=Path(p['deb']);assert deb.parent==CONVERSION_ROOT/name and sha(deb)==p['sha256'],'artifact archive changed'
+   assert run(['dpkg-deb','-f',str(deb),'Package']).strip()==name
+   assert run(['dpkg-deb','-f',str(deb),'Version']).strip()==p['version']
+   control=backup/(name+'-control');control.mkdir(mode=0o700)
+   run(['dpkg-deb','--control',str(deb),str(control)])
+   assert not any((control/n).exists() and (control/n).stat().st_size for n in ['preinst','postinst','prerm','postrm','triggers','conffiles']),'package scripts or configuration require another method'
+  assert all(conversion_installed(n)==artifacts[n]['version'] for n in OLD_PLUGINS),'original package state changed'
+  assert all(not conversion_present(n) for n in NEW_PLUGINS),'conversion candidate package state already exists'
+  assert not set(run(['apt-mark','showhold']).split())&set(OLD_PLUGINS+NEW_PLUGINS),'conversion package is held'
+  if mode=='apply':assert qualified_candidate and '@' in qualified_candidate,'bound rehearsal candidate required for conversion apply'
+  r['pre_health']=health(profile);r['version_before']=r['pre_health']['compose'];r['package_before']=artifacts[OLD_PLUGINS[0]]['version']
+  before=runtime_proof();original_packages=packages()
+  old_payload={n:conversion_payload(Path(artifacts[n]['deb'])) for n in OLD_PLUGINS}
+  for v in old_payload.values():conversion_files_match(v)
+  (backup/'runtime-proof.json').write_text(json.dumps(before));(backup/'original-package-files.json').write_text(json.dumps(old_payload))
+  r.update(package_backup_verified=True,original_deb_sha256=artifacts[OLD_PLUGINS[0]]['sha256'])
+  stage='refresh-metadata';apt_refresh()
+  for name in NEW_PLUGINS:
+   p=artifacts[name];policy=run(['apt-cache','policy',name]);m=re.search(r'^\s*Candidate:\s*(\S+)',policy,re.M)
+   assert m and m[1]==p['version'],'qualified plugin candidate changed'
+   assert mark(SUITE_NEW) in policy,'candidate is not official Docker Trixie'
+   blocks=run(['apt-cache','show',name+'='+p['version']]).split('\n\n');hashes=set()
+   for block in blocks:
+    f=dict(l.split(': ',1) for l in block.splitlines() if ': ' in l and not l.startswith(' '))
+    if f.get('Version')==p['version'] and f.get('Architecture')=='amd64' and f.get('SHA256'):hashes.add(f['SHA256'])
+   assert hashes=={p['sha256']},'current signed-index checksum changed'
+  p=artifacts['docker-compose-plugin'];expected_version,_,expected_hash=qualified_candidate.partition('@')
+  if expected_version:assert expected_version==p['version'] and expected_hash==p['sha256'],'qualified Compose candidate changed'
+  r.update(package_candidate=p['version'],package_latest=p['version'],candidate_deb_sha256=p['sha256'],conversion_proof_sha256=CONVERSION_PROOF_SHA)
+  sim=run(['apt-get','-s','--no-install-recommends','install',*[n+'='+artifacts[n]['version'] for n in NEW_PLUGINS]])
+  assert set(re.findall(r'^Remv (\S+)',sim,re.M))==set(OLD_PLUGINS),'unexpected package removals'
+  assert set(re.findall(r'^Inst (\S+)',sim,re.M))==set(NEW_PLUGINS),'unexpected package installations'
+  stage='replace-plugins';changed=True
+  (backup/'remove-old.log').write_text(run(['dpkg','--remove',*OLD_PLUGINS],90))
+  (backup/'install.log').write_text(run(['dpkg','-i',*[artifacts[n]['deb'] for n in NEW_PLUGINS]],90))
+  assert all(conversion_installed(n)==artifacts[n]['version'] for n in NEW_PLUGINS)
+  r['candidate_health']=health(profile);assert r['candidate_health']['compose'].lstrip('v')==p['version'].split('-')[0]
+  conversion_runtime_same(before)
+  assert {k:v for k,v in packages().items() if k not in artifacts}=={k:v for k,v in original_packages.items() if k not in artifacts},'other packages changed'
+  r['candidate_version']=r['candidate_health']['compose']
+  if mode=='rehearse':stage='controlled-rejection';raise RuntimeError('intentional canary rejection')
+  r.update(ok=True,status='PACKAGE_UPDATED',version_after=r['candidate_version'],package_after=p['version'],others_unchanged=True)
+ except Exception as exc:
+  r.update(status='PACKAGE_FAILED',failed_stage=stage,error=str(exc) if isinstance(exc,AssertionError) else 'Fixed conversion stage failed: '+stage)
+  if changed:
+   r['rollback']['attempted']=True
+   try:
+    for p in artifacts.values():assert sha(p['deb'])==p['sha256'],'archive changed'
+    present=[n for n in NEW_PLUGINS if conversion_present(n)]
+    if present:(backup/'remove-candidate.log').write_text(run(['dpkg','--remove',*present],90))
+    (backup/'rollback.log').write_text(run(['dpkg','-i',*[artifacts[n]['deb'] for n in OLD_PLUGINS]],90))
+    assert all(conversion_installed(n)==artifacts[n]['version'] for n in OLD_PLUGINS)
+    assert all(conversion_installed(n) is None for n in NEW_PLUGINS)
+    for v in old_payload.values():conversion_files_match(v)
+    r['post_health']=health(profile);assert runtime_proof()==before,'original runtime not restored'
+    assert {k:v for k,v in packages().items() if k not in artifacts}=={k:v for k,v in original_packages.items() if k not in artifacts},'other packages changed'
+    r['rollback'].update(success=True,original_files_restored=True,both_original_packages_restored=True)
+    r.update(status='ROLLBACK_REHEARSAL_PASSED' if mode=='rehearse' and stage=='controlled-rejection' else 'PACKAGE_ROLLED_BACK',version_after=r['post_health']['compose'],package_after=artifacts[OLD_PLUGINS[0]]['version'],others_unchanged=True)
+   except Exception:r['status']='PACKAGE_ROLLBACK_FAILED';r['rollback']['success']=False
+  elif before:r.update(others_unchanged=witnesses()==before['containers'],version_after=r.get('version_before'))
+ finally:
+  try:r['changed']=changed;(backup/'result.json').write_text(json.dumps(r,indent=2))
+  finally:lock.close()
+ return r
+
+
 def execute(profile,mode,eid,qualified_candidate=''):
  assert profile in PROFILES and mode in ['rehearse','apply','normalize'] and eid.isdecimal()
+ if profile=="ct106-compose" and conversion_installed(PACKAGE) is None:
+  return execute_conversion(profile,mode,eid,qualified_candidate)
  if profile in SUITE_PROFILES:
   assert mode in ['rehearse','apply'];return execute_suite(profile,mode,eid,qualified_candidate)
  if mode=='normalize':return normalize_shadow(profile,eid)
