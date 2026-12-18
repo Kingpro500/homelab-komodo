@@ -46,12 +46,27 @@ class Budget:
         else:out.pop("extra_body",None)
         return out
 
+def native_contract(text):
+    import ast
+    tree=ast.parse(text)
+    switches={"CLAUDE_CODE_MAX_RETRIES":"0","DISABLE_AUTO_COMPACT":"1","DISABLE_COMPACT":"1"}
+    env_ok=any(isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr=="update"
+        and all(any(k.arg==name and isinstance(k.value,ast.Constant) and k.value.value==value for k in n.keywords) for name,value in switches.items()) for n in ast.walk(tree))
+    turn_ok=False
+    for n in ast.walk(tree):
+        if isinstance(n,ast.List):
+            v=[x.value if isinstance(x,ast.Constant) else None for x in n.elts]
+            turn_ok|=any(v[i:i+2]==["--max-turns","1"] for i in range(len(v)-1)) and any(v[i:i+2]==["--tools",""] for i in range(len(v)-1))
+    async_ok="asyncio.to_thread(self._create, request" in text
+    if not (env_ok and turn_ok and async_ok):raise BudgetStop("NATIVE_SINGLE_CALL_CONTRACT_CHANGED")
+
 def install_guard(profile,budget):
     module=sys.modules[type(profile).__module__]
     adapter=module._directsdk
     expected=Path.home()/".hermes/plugins/claude-subscription-directsdk-experimental/directsdk.py"
     actual=Path(adapter.__file__)
     if actual.name!="directsdk.py" or actual.read_bytes()!=expected.read_bytes():raise BudgetStop("UNEXPECTED_ADAPTER")
+    native_contract(actual.read_text())
     cls=adapter.Client;original=cls._create
     def guarded(self,request=None,**kwargs):
         bounded=budget.reserve(kwargs)
@@ -75,6 +90,9 @@ def main():
         raise BudgetStop("SUBSCRIPTION_GUARD_FAILED")
     os.environ["HERMES_YOLO_MODE"]="1"
     os.environ["DISABLE_EXTRA_USAGE_COMMAND"]="1"
+    os.environ["CLAUDE_CODE_MAX_RETRIES"]="0"
+    os.environ["DISABLE_AUTO_COMPACT"]="1"
+    os.environ["DISABLE_COMPACT"]="1"
     os.environ["PATH"]=str(Path.home()/".local/bin")+":"+os.environ.get("PATH","")
     os.environ["USER"]="hermes"
     sys.path.insert(0,str(Path.home()/".hermes/hermes-agent"))

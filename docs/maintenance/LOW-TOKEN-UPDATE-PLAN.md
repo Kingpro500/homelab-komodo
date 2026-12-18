@@ -9,3 +9,5 @@
 - Abonnementsvakten krever verifisert abonnement, avslått ekstraforbruk, ingen API-overstyring og tom fallback-liste. Betalingsinnstillinger endres ikke.
 - Kjørings-ID, faktisk før/etter-versjon, tilbakeføringsbevis og publisering lagres i kort sjekkpunkt. Et fast skript følger n8n til sluttresultat; ingen modellpolling per steg.
 - Målet er minst 80 prosent færre ChatGPT-runder. Mål faktisk forbruk per gjennomført oppdatering, ikke antall startet kodearbeid eller tester.
+
+Adapterkontrakten kontrolleres før modellbruk: native Claude Code må ha max-turns 1, ingen native verktøy, null interne retries og avslått native komprimering. Både synkron og asynkron adapter må gå gjennom samme tellende _create. Endres denne kontrakten, stoppes kjøringen før inferens. Dette er kontrollert mot den faktisk installerte adapteren; budsjettene beskytter ikke mot at en administrator bevisst endrer programfiler eller oppretter en ny oppgave-ID.
