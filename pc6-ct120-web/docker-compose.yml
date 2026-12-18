@@ -26,6 +26,9 @@ services:
       - nyheter-data:/usr/share/nginx/nyheter-data:ro
       # Bruksmåling: nginx skriver ping.log hit, nyheter-containeren lager usage.json av den
       - nyheter-logs:/var/log/nyheter
+      # Nettbruk: siden fra GitHub, data.json fra nettbruk-containeren (eget volum)
+      - ./nettbruk:/usr/share/nginx/nettbruk:ro
+      - nettbruk-data:/usr/share/nginx/nettbruk-data:ro
 
   # Henter toppsaker per land (Google News) + dine aviser (RSS), oversetter
   # overskrifter (til norsk i Skandinavia, ellers til engelsk) og skriver data.json. Land og aviser: nyheter/feeds.json.
@@ -46,6 +49,25 @@ services:
       - nyheter-data:/data
       - nyheter-logs:/logs
 
+  # Nettbruk (/nettbruk/): Rogers egen internettbruk sett med en sporers øyne. Leser DNS-oppslag fra
+  # Pi-hole-leserne (stackene pc6-ct101-pihole-leser og pc9-ct103-pihole-leser, skrivebeskyttet),
+  # lagrer bare aggregater i nettbruk-data og skriver data.json hvert 5. min. Bare standardbibliotek, sender ingenting ut.
+  nettbruk:
+    image: python:3.13-alpine
+    container_name: nettbruk
+    restart: unless-stopped
+    command: ["python", "-u", "/app/aggregate.py"]
+    environment:
+      TZ: Europe/Oslo
+      INTERVAL: "300"
+      KEEP_DAYS: "400"
+      SOURCES: "ct101=http://10.0.0.115:8095,ct103=http://10.0.0.118:8095"
+    mem_limit: 384m
+    volumes:
+      - ./nettbruk:/app:ro
+      - nettbruk-data:/data
+
 volumes:
   nyheter-data:
   nyheter-logs:
+  nettbruk-data:

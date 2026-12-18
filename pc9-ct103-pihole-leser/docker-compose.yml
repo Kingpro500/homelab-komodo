@@ -1,0 +1,27 @@
+# Pi-hole-leser for nettbruk-siden (http://10.0.0.124:3020/nettbruk/) – CT103 (pc9, reserve).
+# Egen stack (Rogers valg 18.12.2026): Pi-hole-stacken og -containeren røres ikke.
+# Leser Pi-hole-databasen skrivebeskyttet (volumet :ro, SQLite mode=ro) og svarer bare CT120 (10.0.0.124),
+# der containeren nettbruk i stacken pc6-ct120-web lager aggregatene. LAN-intern, sender ingenting ut.
+services:
+  leser:
+    image: python:3.13-alpine
+    container_name: pihole-leser
+    restart: unless-stopped
+    command: ["python", "-u", "/app/leser.py"]
+    environment:
+      TZ: Europe/Oslo
+      ALLOW: "10.0.0.124"
+      PORT: "8095"
+      DB: /pihole/pihole-FTL.db
+    ports:
+      - "10.0.0.118:8095:8095"
+    mem_limit: 128m
+    cpus: 0.5
+    volumes:
+      # hele mappen (ikke enkeltfila), så en Git-oppdatering av leser.py ikke henger på gammel inode
+      - ./:/app:ro
+      - pihole_data:/pihole:ro
+volumes:
+  pihole_data:
+    external: true
+    name: pihole-pc8_pihole_data

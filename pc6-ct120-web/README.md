@@ -138,3 +138,22 @@ Lenkesider uten RSS merkes `"scrape": true` i feeds.json: `parse_links` i fetch.
 **Høyst én sport-, vin- og biltest-sak per avis (fra v1.038):** `cap_items` i fetch.py kjenner kategorien igjen på avsnittene i adressen (`CAPS`: f.eks. /sport/, /fotball/, /smak/vin/, /biltest/, /motor/, /broom/) og beholder bare den første i hver kategori; plassene fylles med neste sak i feeden. Kilder med «sport» i navn eller adresse (f.eks. NRK Sport) er unntatt for sport. Bakgrunn: DN hadde 7 vintester av 10 saker, Dagbladet 5 sportssaker.
 
 **Åpne saker oversatt (fra v1.033):** valget «open stories» (⚙, `nyh-tr`: `mob` standard = på telefon/nettbrett, `all`, `off`). Saker med oversatt overskrift (`data-tr`) åpnes via Google Translate (til norsk i Skandinavia, ellers engelsk), så hele artikkelen er oversatt. Google News-lenker (toppsakene) skjuler avisens adresse og kan ikke oversettes direkte; de går via `/nyheter/go` (nginx → nyheter-containeren, port 8080), som slår opp adressen med to kall til Google bare for saken du klikker på (huskes i minnet), og sender deg videre. Feiler oppslaget, får du den vanlige lenken. **Fra v1.034:** saker åpnes i leservisningen `/nyheter/read` i stedet: serveren henter artikkelen, plukker ut avsnittene (helst inne i `<article>`) og oversetter dem i bolker med samme Google-tjeneste som overskriftene (fra hjemme-IP-en), og viser en ren mørk side med lenke til originalen og Google Translate-versjonen. Grunnen: på iPhone (iCloud Private Relay) stopper Google Translate-siden ofte med «uvanlig trafikk». Er det for lite tekst (betalingsmur, JavaScript-sider, blokkering), vises en liten side med «Open the original» (med tips om Safaris aA → Oversett) og «Try Google Translate» – ikke rett til Google Translate, som på iPhone ofte stopper med «uvanlig trafikk». Resultatet huskes i minnet i et døgn. Testet: 17 av 24 tilfeldige utenlandske saker ga lesbar tekst. nginx slår opp navnet `nyheter` først ved bruk (`resolver 127.0.0.11`), så kartet starter selv om nyheter-containeren er nede.
+
+## Nettbruk — `http://10.0.0.124:3020/nettbruk/` (lagt til 18. des 2026)
+
+Rogers egen internettbruk sett med en sporers øyne: hvilke tjenester og nettsteder enhetene kontakter, når på døgnet og i uka, hvilke sporings-/reklamedomener og selskaper som kontaktes fra hvilke enheter, og trend over tid.
+
+| Del | Hvor |
+| --- | --- |
+| Siden | `nettbruk/index.html` (montert i nginx som `/nettbruk/`) |
+| Data for Claude og siden | `/nettbruk/data.json` (feltet `for_claude` forklarer innholdet) |
+| Aggregator | containeren `nettbruk` (`python:3.13-alpine`, kun standardbibliotek), `nettbruk/aggregate.py`, hvert 5. min |
+| Kilder | Pi-hole CT101 og CT103 via de skrivebeskyttede leserne `pc6-ct101-pihole-leser` og `pc9-ct103-pihole-leser` (port 8095, svarer bare CT120) |
+| Klassifisering | `nettbruk/tjenester.json` (tjenester, kategorier, sporere per selskap, CDN-støy) |
+| Enhetsnavn | `nettbruk/enheter.json` (etter IP, fra NetAlertX; `owner: andre` = bare totaler) |
+| Lagring | Docker-volumet `nettbruk-data` (`nettbruk.db` med aggregater, `data.json`); beholdes 400 dager (`KEEP_DAYS`) |
+
+- Kilden er DNS: viser hvilke tjenester som kontaktes og når, ikke innhold eller datamengde. ntopng har bare sanntidsdata (ingen historikk), så bytes per tjeneste er ikke med.
+- Servere/CT-er (IP fra .100 og opp uten oppføring, og `kind: server`) tas ikke med. Andre i husstanden vises bare som totaler.
+- «Interaktive minutter» = minutter der en enhet slo opp minst 3 ulike nettsteder; «kontakt-minutter» = minutter med minst ett oppslag mot en tjeneste. Begge er grove mål.
+- Første oppstart leser hele Pi-hole-historikken (91 dager, ca. 26 mill. oppslag fra begge) i klumper på 50 000; deretter bare nye oppslag. Kildene flettes i tidsrekkefølge så en enhet som bruker begge Pi-hole-ene ikke telles dobbelt.

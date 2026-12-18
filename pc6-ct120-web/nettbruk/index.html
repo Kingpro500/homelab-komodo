@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nettbruk – slik sporerne ser deg</title>
+<style>
+:root{--bg:#0f1115;--card:#161920;--line:#252a35;--text:#e6e8ef;--dim:#878fa3;--accent:#7dcfff;--trk:#f7768e;--blk:#e0af68;--ok:#9ece6a}
+html,body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:19px;margin:0 0 4px}h2{font-size:14.5px;margin:26px 0 8px}
+p{color:var(--dim);margin:0 0 10px}
+a{color:var(--accent);text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:12px 0}
+.kpi .v{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}.kpi .l{color:var(--dim);font-size:12px}
+.kpi .s{font-size:11.5px;color:var(--dim)}
+ul.ins{margin:0;padding-left:18px}ul.ins li{margin:3px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;background:var(--card);min-width:100%}
+th,td{text-align:right;padding:5px 9px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top}
+th{color:var(--dim);font-weight:600;position:sticky;top:0;background:var(--card)}
+th:first-child,td:first-child,td.l,th.l{text-align:left}
+td.w{white-space:normal;min-width:220px;text-align:left;color:var(--dim)}
+svg text{fill:var(--dim);font-size:10.5px}
+.tag{display:inline-block;padding:0 6px;border-radius:9px;font-size:11px;background:#222837;color:var(--dim)}
+.tag.trk{background:#3a1d26;color:var(--trk)}.tag.roger{background:#16314a;color:var(--accent)}.tag.andre{background:#2a2a2a}
+.bar{height:9px;border-radius:3px;background:var(--accent);display:inline-block;vertical-align:middle}
+.bar.t{background:var(--trk)}
+.heat{display:grid;grid-template-columns:34px repeat(24,1fr);gap:2px;font-size:10.5px;color:var(--dim)}
+.heat div{height:18px;border-radius:2px}
+.heat .lab{background:none;height:auto;text-align:right;padding-right:4px;line-height:18px}
+.legend{font-size:11.5px;color:var(--dim)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+details summary{cursor:pointer;color:var(--accent)}
+select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:2px 6px}
+</style>
+</head>
+<body>
+<main>
+<h1>🕵️ Nettbruk – slik sporerne ser deg</h1>
+<p>Det samme bildet som reklame- og sporingsselskapene bygger av deg, men laget av ditt eget nett: hvilke tjenester enhetene dine snakker med, når på døgnet, og hvilke sporere som kontaktes. Kilde: DNS-oppslag i Pi-hole (CT101 + CT103), aggregert hvert 5. minutt i huset – ingenting sendes ut.
+<a href="/">← Nettverkskartet</a> · <a href="data.json">data.json</a></p>
+<p id="meta">Laster …</p>
+
+<div class="card"><b>Innsikt</b><ul class="ins" id="ins"></ul></div>
+<div class="kpis" id="kpis"></div>
+
+<div class="grid2">
+  <div class="card"><b>Døgnet</b> <span class="legend">interaktive minutter per klokketime, personlige enheter, siste 30 d</span><div id="hod"></div></div>
+  <div class="card"><b>Uka</b> <span class="legend">interaktive minutter, ukedag × time</span><div id="heat" class="heat" style="margin-top:8px"></div></div>
+</div>
+
+<h2>Trend per dag</h2>
+<div class="card"><span class="legend"><i style="background:var(--accent)"></i>vanlige oppslag<i style="background:var(--trk)"></i>sporing/reklame<i style="background:var(--ok)"></i>interaktive minutter (linje)</span><div id="trend"></div></div>
+
+<div class="grid2">
+  <div><h2>Kategorier (siste 30 d)</h2><div class="card" id="cats"></div></div>
+  <div><h2>Selskaper som sporer deg (siste 30 d)</h2><div class="card" id="comp"></div></div>
+</div>
+
+<h2>Tjenester (personlige enheter, siste 30 d)</h2>
+<p>«Kontakt-minutter» = minutter med minst ett oppslag mot tjenesten. Bakgrunnsapper teller også, så tallene er et grovt mål på tid, ikke en stoppeklokke.</p>
+<div class="wrap"><table id="svc"></table></div>
+
+<h2>Enheter (siste 30 d)</h2>
+<p>Enhetsnavn er etter IP-adressen i dag (fra NetAlertX). <span class="tag andre">andre</span> = andre i husstanden, vist bare som totaler.</p>
+<div class="wrap"><table id="dev"></table></div>
+
+<h2>Sporings- og reklamedomener (siste 30 d)</h2>
+<p>Kjente sporings-, analyse- og reklamedomener, pluss alt Pi-hole blokkerte. «Blokkert» viser hvor mye Pi-hole stoppet.</p>
+<div class="wrap"><table id="trk"></table></div>
+
+<div class="grid2">
+  <div><h2>Toppnettsteder siste 7 d</h2><div class="wrap"><table id="s7"></table></div></div>
+  <div><h2>Nye nettsteder siste 7 d</h2><div class="wrap"><table id="new"></table></div></div>
+</div>
+
+<h2>Om dataene</h2>
+<div class="card"><p style="margin:0">DNS viser <i>hvilke</i> tjenester som kontaktes og <i>når</i>, ikke innholdet eller datamengden. Oppslag caches, så aktive tjenester kan gi få oppslag. Trafikk som går utenom Pi-hole (iCloud Privat relé, DNS over HTTPS i nettleser, mobilnett) er ikke med. Servere og CT-er er utelatt. Historikk: Pi-hole beholder 91 dager; siden bygger egne aggregater og tar vare på dem i opptil 400 dager. Kode: GitHub <code>pc6-ct120-web/nettbruk/</code>, klassifisering i <code>tjenester.json</code>, enhetsnavn i <code>enheter.json</code>. Claude kan lese <code>http://10.0.0.124:3020/nettbruk/data.json</code> (feltet <code>for_claude</code> forklarer innholdet).</p></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+const nf = n => (n ?? 0).toLocaleString("nb-NO");
+const hm = m => m >= 60 ? (m / 60).toFixed(m >= 600 ? 0 : 1).replace(".", ",") + " t" : Math.round(m) + " min";
+const pc = (a, b) => b ? (100 * a / b).toFixed(1).replace(".", ",") + " %" : "–";
+const WD = ["man", "tir", "ons", "tor", "fre", "lør", "søn"];
+
+function bars(vals, opt = {}) {
+  const W = opt.w || 520, H = opt.h || 150, pad = 22, n = vals.length, max = Math.max(1, ...vals.map(v => Array.isArray(v) ? v.reduce((a, b) => a + b, 0) : v));
+  const bw = (W - pad) / n;
+  let s = `<svg viewBox="0 0 ${W} ${H + 18}" width="100%" preserveAspectRatio="none" style="max-height:${H + 30}px">`;
+  vals.forEach((v, i) => {
+    const parts = Array.isArray(v) ? v : [v];
+    let y = H;
+    parts.forEach((p, k) => {
+      const h = (p / max) * (H - 6);
+      y -= h;
+      s += `<rect x="${pad + i * bw + 1}" y="${y}" width="${Math.max(1, bw - 2)}" height="${h}" fill="${(opt.colors || ["var(--accent)"])[k]}"><title>${esc((opt.labels || [])[i] ?? i)}: ${parts.map(nf).join(" / ")}</title></rect>`;
+    });
+    if (opt.tick && opt.tick(i)) s += `<text x="${pad + i * bw + bw / 2}" y="${H + 13}" text-anchor="middle">${esc(opt.tick(i))}</text>`;
+  });
+  if (opt.line) {
+    const lm = Math.max(1, ...opt.line);
+    s += `<polyline fill="none" stroke="var(--ok)" stroke-width="1.6" points="${opt.line.map((v, i) => `${pad + i * bw + bw / 2},${H - (v / lm) * (H - 6)}`).join(" ")}"/>`;
+  }
+  s += `<text x="0" y="10">${nf(max)}</text></svg>`;
+  return s;
+}
+
+function hbars(rows, key, label, sub) {
+  const max = Math.max(1, ...rows.map(r => r[key]));
+  return rows.map(r => `<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r[label])}</span>
+    <span class="bar${r.cls || ""}" style="width:${Math.max(2, 40 * r[key] / max)}%"></span><span style="color:var(--dim);font-size:12px">${sub(r)}</span></div>`).join("");
+}
+
+fetch("data.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
+  const t = d.totals, srcs = Object.entries(d.sources || {}).map(([k, v]) => k + (v.ok ? " ✓" : " ✗")).join(", ");
+  $("meta").textContent = `Periode ${d.period.from} – ${d.period.to} (${d.period.days} dager) · kilder: ${srcs} · oppdatert ${new Date(d.updated).toLocaleString("nb-NO", {dateStyle: "short", timeStyle: "short"})}`;
+  $("ins").innerHTML = d.insights.map(i => `<li>${esc(i)}</li>`).join("");
+  const pers = d.devices.filter(x => x.kind === "personlig");
+  const act = pers.reduce((a, x) => a + x.active_min, 0);
+  const days = Math.max(1, Math.min(30, t.d30.days));
+  const k = [
+    [nf(t.d30.queries), "DNS-oppslag siste 30 d", nf(Math.round(t.d30.queries / days)) + " per dag"],
+    [pc(t.d30.tracker_queries, t.d30.queries), "går til sporing/reklame", nf(t.d30.tracker_queries) + " oppslag"],
+    [pc(t.d30.blocked, t.d30.queries), "blokkert av Pi-hole", nf(t.d30.blocked) + " oppslag"],
+    [nf(t.d30.sites), "ulike nettsteder", nf(t.d7.sites) + " siste 7 d"],
+    [nf(d.trackers.length) + (d.trackers.length >= 60 ? "+" : ""), "sporingsdomener", nf(d.tracker_companies.length) + " selskaper/grupper"],
+    [hm(act / days), "interaktiv tid per dag", "alle personlige enheter"],
+    [nf(d.devices.filter(x => x.queries > 50).length), "aktive enheter", nf(pers.length) + " personlige"],
+  ];
+  $("kpis").innerHTML = k.map(([v, l, s]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div><div class="s">${s}</div></div>`).join("");
+
+  const ha = d.hour_of_day.active_min;
+  $("hod").innerHTML = bars(ha, {labels: ha.map((_, i) => `kl. ${String(i).padStart(2, "0")}`), tick: i => i % 3 === 0 ? String(i).padStart(2, "0") : ""});
+  const W = d.weekday_hour_active_min, hmax = Math.max(1, ...W.flat());
+  let h = `<div class="lab"></div>` + [...Array(24).keys()].map(i => `<div class="lab" style="text-align:center;padding:0">${i % 3 ? "" : i}</div>`).join("");
+  W.forEach((row, wd) => { h += `<div class="lab">${WD[wd]}</div>` + row.map((v, hr) => `<div title="${WD[wd]} kl. ${hr}: ${nf(v)} min" style="background:rgba(125,207,255,${(0.06 + 0.94 * v / hmax).toFixed(2)})"></div>`).join(""); });
+  $("heat").innerHTML = h;
+
+  const dd = d.daily.slice(-120);
+  $("trend").innerHTML = bars(dd.map(x => [x.queries - x.tracker_queries, x.tracker_queries]), {w: 1000, h: 170, colors: ["var(--accent)", "var(--trk)"], labels: dd.map(x => x.day),
+    tick: i => (i % Math.ceil(dd.length / 12) === 0) ? dd[i].day.slice(5) : "", line: dd.map(x => x.active_min)});
+
+  $("cats").innerHTML = hbars(d.categories.filter(c => c.active_min > 0).slice(0, 14).map(c => ({...c, cls: c.category === "Sporing/reklame" ? " t" : ""})), "active_min", "category", c => hm(c.active_min) + " · " + nf(c.queries) + " oppslag");
+  $("comp").innerHTML = hbars(d.tracker_companies.slice(0, 14).map(c => ({...c, cls: " t"})), "queries", "company", c => `${nf(c.queries)} · ${c.domains} domener · ${pc(c.blocked, c.queries)} blokkert`);
+
+  $("svc").innerHTML = `<tr><th>Tjeneste</th><th class="l">Kategori</th><th>Kontakt-min</th><th>Oppslag</th><th>Blokkert</th><th class="l">Enheter</th><th class="l">Domener</th></tr>` +
+    d.services.slice(0, 40).map(s => `<tr><td>${esc(s.service)}</td><td class="l"><span class="tag ${s.category === "Sporing/reklame" ? "trk" : ""}">${esc(s.category)}</span></td><td>${hm(s.active_min)}</td><td>${nf(s.queries)}</td><td>${s.blocked ? nf(s.blocked) : ""}</td><td class="w">${esc(s.devices.join(", "))}</td><td class="w">${esc(s.sites.join(", "))}</td></tr>`).join("");
+
+  const spark = a => { const m = Math.max(1, ...a); return `<svg viewBox="0 0 96 18" width="96" height="18">${a.map((v, i) => `<rect x="${i * 4}" y="${18 - 17 * v / m}" width="3" height="${17 * v / m}" fill="var(--accent)"/>`).join("")}</svg>`; };
+  $("dev").innerHTML = `<tr><th>Enhet</th><th class="l">Type</th><th>Oppslag</th><th>Sporing</th><th>Ulike sporere</th><th>Interaktiv/dag</th><th class="l">Døgn (0–23)</th><th class="l">Mest brukt</th><th class="l">Sporere oftest</th></tr>` +
+    d.devices.filter(x => x.queries > 20).map(x => `<tr><td>${esc(x.name)}</td><td class="l"><span class="tag ${x.owner}">${esc(x.kind)}${x.owner === "roger" ? " · Roger" : x.owner === "andre" ? " · andre" : ""}</span></td><td>${nf(x.queries)}</td>
+      <td>${pc(x.tracker_queries, x.queries)}</td><td>${x.unique_trackers ?? ""}</td><td>${hm(x.active_min_per_day)}</td><td class="l">${spark(x.hourly_active || [])}</td>
+      <td class="w">${esc((x.top_services || []).slice(0, 5).map(s => s.service).join(", "))}</td><td class="w">${esc((x.top_trackers || []).slice(0, 4).map(s => s.tracker).join(", "))}</td></tr>`).join("");
+
+  $("trk").innerHTML = `<tr><th>Domene</th><th class="l">Selskap/gruppe</th><th>Oppslag</th><th>Blokkert</th><th class="l">Fra enheter</th></tr>` +
+    d.trackers.slice(0, 50).map(x => `<tr><td>${esc(x.tracker)}</td><td class="l">${esc(x.company)}</td><td>${nf(x.queries)}</td><td>${pc(x.blocked, x.queries)}</td>
+      <td class="w">${esc(Object.entries(x.devices).map(([k, v]) => `${k} (${nf(v)})`).join(", "))}</td></tr>`).join("");
+
+  $("s7").innerHTML = `<tr><th>Nettsted</th><th class="l">Tjeneste</th><th>Kontakt-min</th><th>Oppslag</th></tr>` +
+    d.top_sites_7d.slice(0, 25).map(s => `<tr><td>${esc(s.site)}</td><td class="l">${esc(s.service)}</td><td>${hm(s.active_min)}</td><td>${nf(s.queries)}</td></tr>`).join("");
+  $("new").innerHTML = d.new_sites_7d.length ? `<tr><th>Nettsted</th><th class="l">Først sett</th><th class="l">Enhet</th></tr>` +
+    d.new_sites_7d.slice(0, 25).map(s => `<tr><td>${esc(s.site)}</td><td class="l">${esc(s.first_seen.replace("T", " "))}</td><td class="l">${esc(s.device)}</td></tr>`).join("")
+    : `<tr><td>Vises når siden har samlet data i mer enn 7 dager.</td></tr>`;
+}).catch(e => { $("meta").textContent = "Ingen data ennå (" + e + ") – første innlesing av Pi-hole-historikken tar noen minutter."; });
+</script>
+</body>
+</html>
