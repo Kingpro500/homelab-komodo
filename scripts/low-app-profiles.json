@@ -1306,5 +1306,92 @@
     "allowed_previous_images": [
       "prom/alertmanager:v0.28.1"
     ]
+  },
+  "semaphore-109": {
+    "id": "semaphore-109",
+    "ct": 109,
+    "node": "pc6",
+    "name": "semaphore",
+    "service": "semaphore",
+    "project": "pc6-ct109-ansible-semaphore",
+    "image": "semaphoreui/semaphore:latest",
+    "allowed_previous_images": [
+      "semaphoreui/semaphore:v2.19.17"
+    ],
+    "compose": [
+      "/etc/komodo/stacks/pc6-ct109-ansible-semaphore/pc6-ct109-ansible-semaphore/docker-compose.yml",
+      "/opt/low-app-update/semaphore-109/compose.json"
+    ],
+    "managed_compose_path": "/opt/low-app-update/semaphore-109/compose.json",
+    "managed_compose": {
+      "services": {
+        "semaphore": {
+          "image": "semaphoreui/semaphore:latest"
+        }
+      }
+    },
+    "mounts": [
+      [
+        "/etc/komodo/stacks/pc6-ct109-ansible-semaphore/pc6-ct109-ansible-semaphore/requirements.txt",
+        "/etc/semaphore/requirements.txt",
+        false,
+        "bind"
+      ],
+      [
+        "/var/lib/docker/volumes/pc6-ct109-ansible-semaphore_semaphore-data/_data",
+        "/var/lib/semaphore",
+        true,
+        "volume"
+      ]
+    ],
+    "rw": [
+      "/var/lib/docker/volumes/pc6-ct109-ansible-semaphore_semaphore-data/_data",
+      "/var/lib/docker/volumes/pc6-ct109-ansible-semaphore_semaphore-postgres/_data"
+    ],
+    "url": "http://127.0.0.1:3000/api/ping",
+    "contains": "pong",
+    "release_repo": "semaphoreui/semaphore",
+    "application_version_command": [
+      "docker",
+      "exec",
+      "semaphore",
+      "semaphore",
+      "version"
+    ],
+    "health_attempts": 60,
+    "postgres_dependency": {
+      "name": "semaphore-postgres",
+      "service": "postgres",
+      "image": "postgres:17-alpine",
+      "image_id": "sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b",
+      "mounts": [
+        [
+          "/var/lib/docker/volumes/pc6-ct109-ansible-semaphore_semaphore-postgres/_data",
+          "/var/lib/postgresql/data",
+          true,
+          "volume"
+        ]
+      ],
+      "rw": [
+        "/var/lib/docker/volumes/pc6-ct109-ansible-semaphore_semaphore-postgres/_data"
+      ],
+      "user": "semaphore",
+      "database": "semaphore",
+      "identity_tables": {
+        "user": "id",
+        "project": "id",
+        "access_key": "id",
+        "project__template": "id",
+        "task": "id"
+      }
+    },
+    "version_command": [
+      "docker",
+      "exec",
+      "semaphore",
+      "semaphore",
+      "version"
+    ],
+    "version_command_pattern": "v?(\\d+\\.\\d+\\.\\d+)"
   }
 }
