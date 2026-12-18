@@ -8,9 +8,11 @@ slår sammen kildene i tidsrekkefølge, og lagrer bare aggregater i /data/nettbr
 Hvert INTERVAL sekund skrives /data/data.json, som siden (index.html) og Claude leser.
 Servere (CT-er, Proxmox) tas ikke med. Ingenting sendes ut av huset. Bare standardbibliotek.
 """
+import bisect
 import json
 import os
 import re
+import urllib.parse
 import sqlite3
 import time
 import urllib.request
@@ -27,7 +29,7 @@ for _s in os.environ.get("SOURCES", "ct101=http://10.0.0.115:8095,ct103=http://1
         _n, _u = _s.split("=", 1)
         _u, _, _start = _u.partition("@")
         SOURCES.append((_n, _u, int(_start or 0)))
-DB_VERSION = "2"  # øk når aggregatene må bygges på nytt fra Pi-hole (gammel nettbruk.db tømmes da selv)
+DB_VERSION = "3"  # øk når aggregatene må bygges på nytt fra Pi-hole (gammel nettbruk.db tømmes da selv)
 INTERVAL = int(os.environ.get("INTERVAL", "300"))
 CHUNK = int(os.environ.get("CHUNK", "50000"))
 KEEP_DAYS = int(os.environ.get("KEEP_DAYS", "400"))
@@ -36,6 +38,9 @@ LOCAL_SUFFIX = (".lan.local", ".local", ".arpa", ".internal", ".lan", ".localdom
 SLD = {"co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "net.au", "co.nz", "co.jp", "ne.jp", "com.br", "com.ar", "com.mx", "co.kr", "com.tr", "co.in",
        "co.za", "com.cn", "com.hk", "com.tw", "com.sg", "co.il", "com.pk", "com.py", "com.pl", "eu.org", "github.io", "appspot.com", "blogspot.com"}
 DB = os.path.join(DATA, "nettbruk.db")
+# OPNsense sine DHCP-tildelinger (Kea) i VictoriaLogs: gir hvilken MAC som hadde en IP når, så oppslag knyttes til riktig enhet selv om DHCP flytter adresser.
+DHCP_LOGS = os.environ.get("DHCP_LOGS", "http://10.0.0.211:9428")
+_LEASE = re.compile(r"\[hwtype=1 ([0-9a-f:]{17})\].*?lease (\d+\.\d+\.\d+\.\d+) has been (?:allocated|reused)")
 
 
 def log(*a):
@@ -103,6 +108,11 @@ class Devices:
         i = self.d.get(ip)
         if i:
             return i
+        if ":" in ip:  # MAC uten oppføring
+            if ip.startswith("bc:24:11"):
+                return {"name": ip, "kind": "server", "owner": "felles"}
+            priv = int(ip[:2], 16) & 2
+            return {"name": f"Ukjent enhet ({'privat MAC ' if priv else ''}{ip})", "kind": "personlig", "owner": "ukjent"}
         try:
             last = int(ip.rsplit(".", 1)[1])
         except (ValueError, IndexError):
@@ -112,13 +122,68 @@ class Devices:
         return {"name": f"Ukjent enhet {ip}", "kind": "personlig", "owner": "ukjent"}
 
 
+class Leases:
+    """IP -> [(tid, MAC)] fra DHCP-loggen; who(ip, ts) gir MAC-en som hadde IP-en da (eller IP-en selv)."""
+
+    def __init__(self, c):
+        self.c = c
+        self.load()
+
+    def load(self):
+        self.m = defaultdict(list)
+        for ip, ts, mac in self.c.execute("select ip, ts, mac from dhcp order by ip, ts"):
+            self.m[ip].append((ts, mac))
+        self.cache = {}
+
+    def sync(self):
+        last = self.c.execute("select max(ts) from dhcp").fetchone()[0]
+        since = datetime.fromtimestamp((last or 0) - 300, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if last else None
+        q = "app_name:kea-dhcp4 (DHCP4_LEASE_ALLOC or DHCP4_LEASE_REUSE)" + (f" _time:>{since}" if since else "") + " | fields _time, _msg"
+        body = urllib.parse.urlencode({"query": q}).encode()
+        n = 0
+        try:
+            with urllib.request.urlopen(urllib.request.Request(DHCP_LOGS + "/select/logsql/query", data=body), timeout=120) as r:
+                rows = []
+                for ln in r:
+                    try:
+                        e = json.loads(ln)
+                    except ValueError:
+                        continue
+                    m = _LEASE.search(e.get("_msg", ""))
+                    if not m:
+                        continue
+                    ts = int(datetime.fromisoformat(e["_time"].replace("Z", "+00:00")).timestamp())
+                    rows.append((m.group(2), ts, m.group(1)))
+            self.c.executemany("insert or ignore into dhcp values(?,?,?)", rows)
+            self.c.commit()
+            n = len(rows)
+        except Exception as ex:
+            log(f"DHCP-logg utilgjengelig ({type(ex).__name__}: {ex}) – bruker lagrede tildelinger")
+        self.load()
+        return n
+
+    def who(self, ip, ts):
+        L = self.m.get(ip)
+        if not L:
+            return ip
+        k = (ip, ts // 600)
+        r = self.cache.get(k)
+        if r is None:
+            i = bisect.bisect_right(L, (ts, "~")) - 1
+            r = L[max(i, 0)][1]  # før første kjente tildeling: anta første MAC
+            if len(self.cache) > 500000:
+                self.cache.clear()
+            self.cache[k] = r
+        return r
+
+
 # ---------- lagring ----------
 def db():
     c = sqlite3.connect(DB, timeout=30)
     c.execute("create table if not exists meta(k text primary key, v text)")
     ver = c.execute("select v from meta where k='version'").fetchone()
     if not ver or ver[0] != DB_VERSION:
-        for t in ("cursor", "daily", "hourly", "trk", "firstseen"):
+        for t in ("cursor", "daily", "hourly", "trk", "firstseen"):  # dhcp beholdes (VictoriaLogs har bare 30 dager)
             c.execute(f"drop table if exists {t}")
         c.execute("insert or replace into meta values('version', ?)", (DB_VERSION,))
         c.commit()
@@ -130,6 +195,7 @@ def db():
     create table if not exists hourly(hour integer, ip text, q integer, blk integer, trk integer, mins integer, imins integer, primary key(hour, ip)) without rowid;
     create table if not exists trk(day text, ip text, tdom text, company text, q integer, blk integer, primary key(day, ip, tdom)) without rowid;
     create table if not exists firstseen(site text primary key, ts integer, ip text) without rowid;
+    create table if not exists dhcp(ip text, ts integer, mac text, primary key(ip, ts, mac)) without rowid;
     """)
     return c
 
@@ -137,8 +203,8 @@ def db():
 class Agg:
     """Samler opp i minnet og skriver til SQLite i klumper."""
 
-    def __init__(self, cls, devs):
-        self.cls, self.devs = cls, devs
+    def __init__(self, cls, devs, leases=None):
+        self.cls, self.devs, self.leases = cls, devs, leases
         self.reset()
         self.seen_min = {}      # (ip, site) -> siste minutt telt
         self.seen_hmin = {}     # ip -> siste minutt telt (enhetens aktive minutter)
@@ -154,10 +220,11 @@ class Agg:
         dom = dom.lower().rstrip(".")
         if not dom or is_local(dom):
             return
-        info = self.devs.info(ip)
-        if info["kind"] == "server":
+        key = self.leases.who(ip, ts) if self.leases else ip
+        info = self.devs.info(key)
+        if info["kind"] == "server" or (key == ip and self.devs.info(ip)["kind"] == "server"):
             return
-        dev = "andre" if info["owner"] == "andre" else ip
+        dev = "andre" if info["owner"] == "andre" else key
         lt = time.localtime(ts)
         day = time.strftime("%Y-%m-%d", lt)
         hour = ts // 3600
@@ -338,13 +405,14 @@ def write_json(c, cls, devs, src_ok):
         e["devices"] = sorted(e["devices"])
         e["sites"] = sorted(e["sites"])[:8]
 
-    # enheter
+    # enheter (nøkkel = MAC når DHCP-loggen kjenner den, ellers IP)
+    last_ip = {mac: ip for ip, mac in c.execute("select ip, mac from dhcp d where ts=(select max(ts) from dhcp where mac=d.mac)")}
     devices = []
     for ip, q, blk, trk in c.execute("select ip, sum(q), sum(blk), sum(trk) from hourly where hour>=? group by ip order by sum(q) desc",
                                      (int((now - timedelta(days=30)).timestamp()) // 3600,)):
         info = dinfo(ip)
         mins, imins = c.execute("select coalesce(sum(mins),0), coalesce(sum(imins),0) from hourly where ip=? and hour>=?", (ip, int((now - timedelta(days=30)).timestamp()) // 3600)).fetchone()
-        e = {"id": ip, "name": names(ip), "kind": info["kind"], "owner": info["owner"], "queries": q, "blocked": blk, "tracker_queries": trk,
+        e = {"id": ip, "name": names(ip), "kind": info["kind"], "owner": info["owner"], "last_ip": last_ip.get(ip, ip if ":" not in ip else None), "queries": q, "blocked": blk, "tracker_queries": trk,
              "tracker_share": round(trk / q, 3) if q else 0, "contact_min": mins, "active_min": imins,
              "active_min_per_day": round(imins / max(1, min(30, (now - datetime.strptime(first_day, "%Y-%m-%d")).days + 1))), "hourly_active": [0] * 24}
         for hour, im in c.execute("select hour, imins from hourly where ip=? and hour>=?", (ip, int((now - timedelta(days=30)).timestamp()) // 3600)):
@@ -443,7 +511,7 @@ def write_json(c, cls, devs, src_ok):
         "for_claude": ("Aggregert DNS-bruk for Rogers hjemmenett fra Pi-hole (CT101 + CT103). 'queries' = DNS-oppslag (A/AAAA/HTTPS), "
                        "'active_min' for tjenester/nettsteder = minutter med minst ett oppslag dit; for enheter, døgn og uke = «interaktive minutter» (minst 3 ulike nettsteder samme minutt, et grovt mål på at noen faktisk bruker enheten; bakgrunnsapper gir likevel noe støy), "
                        "'tracker_queries' = oppslag mot kjente sporings-/reklamedomener eller som Pi-hole blokkerte. Toppliste-felt gjelder siste 30 dager, "
-                       "'daily' og 'weekly' hele perioden. Servere er utelatt; 'Andre i husstanden' vises bare som totaler. Enhetsnavn er etter IP i dag (DHCP kan flytte dem). "
+                       "'daily' og 'weekly' hele perioden. Servere er utelatt; 'Andre i husstanden' vises bare som totaler. Enheter identifiseres med MAC fra OPNsense sine DHCP-tildelinger på tidspunktet (fra 18.11.2026; før det antas første kjente MAC for IP-en), ellers IP; 'last_ip' er siste kjente adresse. "
                        "Trafikkmengde (bytes) finnes ikke i denne kilden."),
         "totals": {"d30": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], t30)),
                    "d7": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], t7)),
@@ -481,19 +549,21 @@ def main():
     os.makedirs(DATA, exist_ok=True)
     cls, devs = Classifier(), Devices()
     c = db()
-    agg = Agg(cls, devs)
+    leases = Leases(c)
+    agg = Agg(cls, devs, leases)
     log("nettbruk starter; kilder:", ", ".join(f"{n}={b} fra id {st}" for n, b, st in SOURCES))
     last_prune = 0
     while True:
         t0 = time.time()
         try:
             cls = agg.cls = Classifier()  # plukk opp endringer i tjenester.json uten omstart
+            nd = leases.sync()
             n, ok = ingest(c, agg)
             write_json(c, cls, devs, ok)
             if time.time() - last_prune > 86400:
                 prune(c)
                 last_prune = time.time()
-            log(f"runde ferdig: {n} nye oppslag, {int(time.time() - t0)} s")
+            log(f"runde ferdig: {n} nye oppslag, {nd} DHCP-hendelser, {int(time.time() - t0)} s")
         except Exception as e:
             log("runde feilet:", type(e).__name__, e)
         time.sleep(max(30, INTERVAL - (time.time() - t0)))
