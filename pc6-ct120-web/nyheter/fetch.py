@@ -659,9 +659,144 @@ def gnews_real_url(link):
     return url
 
 
+# 📖 Leservisning: /nyheter/read?u=<lenke>&tl=en|no. Serveren henter artikkelen, plukker ut avsnittene og oversetter dem
+# (samme Google-tjeneste som overskriftene, fra hjemme-IP-en). Brukes på mobil, der Google Translate-siden ofte stopper
+# med «uvanlig trafikk» (iCloud Private Relay deler adresser). Gir det ikke nok tekst, sendes du til Google Translate.
+from html.parser import HTMLParser
+_read_cache = {}
+
+
+_CJK = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]")
+
+
+class _Article(HTMLParser):
+    SKIP = {"script", "style", "noscript", "nav", "footer", "header", "aside", "form", "figure", "button", "svg"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.depth_skip = 0; self.in_p = 0; self.buf = []; self.paras = []; self.art = 0; self.art_paras = []
+        self.title = ""; self.og = {}; self.in_title = False; self.h1 = ""; self.in_h1 = False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "meta" and a.get("property", a.get("name", "")) in ("og:title", "og:site_name", "og:description", "og:image"):
+            self.og[a.get("property", a.get("name"))] = a.get("content") or ""
+        if tag in self.SKIP:
+            self.depth_skip += 1
+        elif tag == "article":
+            self.art += 1
+        elif (tag in ("p", "h2", "h3") or (tag == "li" and self.art)) and not self.depth_skip:  # punktlister bare inne i <article>
+            self.in_p += 1; self.buf = [] if self.in_p == 1 else self.buf
+        elif tag == "title":
+            self.in_title = True
+        elif tag == "h1":
+            self.in_h1 = True
+
+    def handle_endtag(self, tag):
+        if tag in self.SKIP:
+            self.depth_skip = max(0, self.depth_skip - 1)
+        elif tag == "article":
+            self.art = max(0, self.art - 1)
+        elif tag in ("p", "h2", "h3", "li") and self.in_p:
+            self.in_p -= 1
+            if not self.in_p:
+                t = re.sub(r"\s+", " ", "".join(self.buf)).strip()
+                cjk = _CJK.search(t)  # kinesisk/japansk/koreansk: mye innhold per tegn
+                if len(t) >= (12 if cjk else 25) if tag in ("h2", "h3") else len(t) >= (20 if cjk else 60):
+                    item = ("h" if tag in ("h2", "h3") else "p", t)
+                    self.paras.append(item)
+                    if self.art:
+                        self.art_paras.append(item)
+        elif tag == "title":
+            self.in_title = False
+        elif tag == "h1":
+            self.in_h1 = False
+
+    def handle_data(self, d):
+        if self.in_p and not self.depth_skip:
+            self.buf.append(d)
+        if self.in_title:
+            self.title += d
+        if self.in_h1 and not self.h1:
+            self.h1 = d.strip()
+
+
+def translate_many(texts, tl):
+    out, batch, size = [], [], 0
+    def flush():
+        if not batch:
+            return
+        body = urllib.parse.urlencode([("q", t) for t in batch]).encode()
+        req = urllib.request.Request(f"https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl={tl}", data=body, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            res = json.loads(r.read())
+        for x in res:
+            out.append(x if isinstance(x, str) else x[0])
+    for t in texts:
+        if size + len(t) > 4000 and batch:
+            flush(); batch, size = [], 0
+        batch.append(t); size += len(t)
+    flush()
+    return out
+
+
+def read_page(link, tl):
+    key = (link, tl)
+    hit = _read_cache.get(key)
+    if hit and time.time() - hit[0] < 86400:
+        return hit[1]
+    if urllib.parse.urlparse(link).netloc == "news.google.com":
+        link = gnews_real_url(link)
+    req = urllib.request.Request(link, headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36", "Accept-Language": "en"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        raw = r.read(3_000_000)
+        cs = r.headers.get_content_charset() or (re.search(rb'charset=["\']?([\w-]+)', raw[:3000]) or [None, b"utf-8"])[1].decode()
+        final = r.geturl()
+    page = raw.decode(cs, "replace")
+    p = _Article(); p.feed(page)
+    paras = p.art_paras if sum(len(t) for _, t in p.art_paras) > 600 else p.paras
+    seen, body = set(), []
+    for kind, t in paras:
+        if t not in seen and not re.search(r"(?i)cookie|javascript|abonn|subscribe|newsletter|©|copyright", t[:120]):
+            seen.add(t); body.append((kind, t))
+    body = body[:80]
+    title = p.og.get("og:title") or p.h1 or p.title.strip()
+    if sum(len(t) * (3 if _CJK.search(t) else 1) for _, t in body) < 400:
+        raise ValueError(f"for lite tekst ({len(body)} avsnitt)")
+    tr = translate_many([title] + [t for _, t in body], tl)
+    res = {"link": final, "site": p.og.get("og:site_name") or urllib.parse.urlparse(final).netloc, "title": tr[0],
+           "orig_title": title, "image": p.og.get("og:image", ""), "body": [(k, tr[i + 1] if i + 1 < len(tr) else t) for i, (k, t) in enumerate(body)]}
+    if len(_read_cache) > 300:
+        _read_cache.clear()
+    _read_cache[key] = (time.time(), res)
+    return res
+
+
+def reader_html(a, tl):
+    e = html.escape
+    gt = f"https://translate.google.com/translate?sl=auto&tl={tl}&hl={tl}&u=" + urllib.parse.quote(a["link"], safe="")
+    paras = "\n".join(f"<h2>{e(t)}</h2>" if k == "h" else f"<p>{e(t)}</p>" for k, t in a["body"])
+    img = f'<img src="{e(a["image"])}" alt="" loading="lazy" referrerpolicy="no-referrer">' if a["image"].startswith("https://") else ""
+    lab = ("Maskinoversatt fra originalen" if tl == "no" else "Machine-translated from the original")
+    return f"""<!doctype html><html lang="{tl}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(a["title"])}</title><style>
+:root{{color-scheme:dark}}html,body{{margin:0;background:#0f1115;color:#e6e8ef;font:17px/1.55 -apple-system,system-ui,"Segoe UI",sans-serif}}
+main{{max-width:720px;margin:0 auto;padding:16px 18px 60px}}h1{{font-size:24px;line-height:1.25;margin:6px 0 10px}}h2{{font-size:19px;margin:22px 0 6px}}
+.src{{color:#878fa3;font-size:14px}}a{{color:#7dcfff}}img{{max-width:100%;border-radius:8px;margin:8px 0}}p{{margin:0 0 14px}}
+.links{{border-top:1px solid #252a35;margin-top:24px;padding-top:12px;font-size:15px;display:flex;gap:16px;flex-wrap:wrap}}.orig{{color:#878fa3;font-size:14px;font-style:italic}}
+</style></head><body><main>
+<div class="src">📖 {e(a["site"])} · {lab}</div>
+<h1>{e(a["title"])}</h1><div class="orig">{e(a["orig_title"])}</div>{img}
+{paras}
+<div class="links"><a href="{e(a["link"])}">Original article</a><a href="{e(gt)}">Google Translate version</a></div>
+</main></body></html>"""
+
+
 class GoHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        if urllib.parse.urlparse(self.path).path.endswith("/read"):
+            return self.read(q)
         link, tl = (q.get("u") or [""])[0], (q.get("tl") or ["en"])[0]
         if not link.startswith("http") or tl not in ("en", "no"):
             self.send_response(400); self.end_headers(); return
@@ -676,6 +811,30 @@ class GoHandler(http.server.BaseHTTPRequestHandler):
         self.send_header("Location", dest)
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
+
+    def read(self, q):
+        link, tl = (q.get("u") or [""])[0], (q.get("tl") or ["en"])[0]
+        if not link.startswith("http") or tl not in ("en", "no"):
+            self.send_response(400); self.end_headers(); return
+        try:
+            out = reader_html(read_page(link, tl), tl).encode()
+        except Exception as e:
+            log("read: leservisning feilet, sender til Google Translate:", type(e).__name__, str(e)[:100], link[:80])
+            try:
+                if urllib.parse.urlparse(link).netloc == "news.google.com":
+                    link = gnews_real_url(link)
+            except Exception:
+                pass
+            self.send_response(302)
+            self.send_header("Location", f"https://translate.google.com/translate?sl=auto&tl={tl}&hl={tl}&u=" + urllib.parse.quote(link, safe=""))
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "private, max-age=3600")
+        self.send_header("Content-Length", str(len(out)))
+        self.end_headers()
+        self.wfile.write(out)
 
     def log_message(self, *a):
         pass

@@ -139,7 +139,7 @@ body.cfg #cfg{border-color:var(--accent)}
 <body>
 <header>
   <div class="row">
-    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.033</b></a>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.034</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><span class="zv" id="zv" title="Text size"></span><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
     <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: only your favourites (or one of your groups – choose below). 🔀 in a box reserves that place for a random wildcard; the favourite moves down">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
@@ -149,7 +149,7 @@ body.cfg #cfg{border-color:var(--accent)}
     <label><input type="checkbox" id="optWrap"> full titles</label>
     <label title="Short summary under the headline, where the source provides one (not for Google News top stories)"><input type="checkbox" id="optIng"> summary</label>
     <label><input type="checkbox" id="optOrig"> show original text</label>
-    <label title="Open foreign-language stories through Google Translate, so the whole article is translated (to Norwegian in Scandinavia, otherwise English). Mobile = phones and tablets.">open stories <select id="optTr"><option value="mob">translated on mobile</option><option value="all">always translated</option><option value="off">as published</option></select></label>
+    <label title="Open foreign-language stories in a translated reader view (the server fetches and translates the article text; if that fails, Google Translate), so the whole article is translated (to Norwegian in Scandinavia, otherwise English). Mobile = phones and tablets.">open stories <select id="optTr"><option value="mob">translated on mobile</option><option value="all">always translated</option><option value="off">as published</option></select></label>
     <label>stories per source <select id="optPP"><option>2</option><option>3</option><option>5</option><option>10</option></select></label>
     <label title="How many sources each box shows (the number is in the box heading). The country's main newspapers first, then random additional sources. Sources without stories and sources with a hidden leaning are not counted.">sources per country <select id="optXN"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="0">all</option></select></label>
     <label title="Where the wildcards in every tab are drawn from: all topics and smaller countries, or one of your groups (🎲 in each box heading)">wildcards from <select id="optWS"></select></label>
@@ -590,11 +590,11 @@ document.getElementById("jtop").onclick = () => window.scrollTo({top: 0, behavio
 const atTop = () => document.body.classList.toggle("attop", scrollY < 200);
 window.addEventListener("scroll", atTop, {passive: true});
 // 🌐 sak på fremmedspråk (overskriften er oversatt): åpnes via Google Translate, se valget «open stories».
-// Google News-lenker går via /nyheter/go, som finner avisens egen adresse først.
+// /nyheter/read henter artikkelen, oversetter teksten på serveren og viser en ren leserside; Google News-lenker slås opp først.
 const trMode = () => store("tr") || "mob";
 function translatedUrl(a){
   const tl = a.closest("section")?.dataset.region === "norden" ? "no" : "en", u = a.href;
-  return new URL(u).host === "news.google.com" ? "go?" + new URLSearchParams({u, tl}) : "https://translate.google.com/translate?" + new URLSearchParams({sl: "auto", tl, hl: tl, u});
+  return "read?" + new URLSearchParams({u, tl});  // leservisning på serveren (faller tilbake til Google Translate)
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("main a[href]"); if (!a) return;
