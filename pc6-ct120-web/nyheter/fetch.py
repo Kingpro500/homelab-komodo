@@ -825,9 +825,21 @@ class GoHandler(http.server.BaseHTTPRequestHandler):
                     link = gnews_real_url(link)
             except Exception:
                 pass
-            self.send_response(302)
-            self.send_header("Location", f"https://translate.google.com/translate?sl=auto&tl={tl}&hl={tl}&u=" + urllib.parse.quote(link, safe=""))
+            # ikke rett til Google Translate: på iPhone (iCloud Private Relay) stopper den ofte med «uvanlig trafikk»
+            e_ = html.escape
+            gt = f"https://translate.google.com/translate?sl=auto&tl={tl}&hl={tl}&u=" + urllib.parse.quote(link, safe="")
+            out = f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Could not translate</title>
+<style>:root{{color-scheme:dark}}body{{margin:0;background:#0f1115;color:#e6e8ef;font:17px/1.5 -apple-system,system-ui,sans-serif}}main{{max-width:620px;margin:0 auto;padding:24px 18px}}
+a{{display:block;margin:14px 0;padding:12px 14px;border:1px solid #252a35;border-radius:10px;color:#7dcfff;text-decoration:none}}p{{color:#878fa3}}</style></head><body><main>
+<h1 style="font-size:20px">📖 The article text could not be fetched</h1>
+<p>The site blocks it, needs JavaScript or is behind a paywall ({e_(urllib.parse.urlparse(link).netloc)}).</p>
+<a href="{e_(link)}">Open the original<br><small style="color:#878fa3">In Safari: aA → Translate to get it translated</small></a>
+<a href="{e_(gt)}">Try Google Translate</a></main></body></html>""".encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(out)))
             self.end_headers()
+            self.wfile.write(out)
             return
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
