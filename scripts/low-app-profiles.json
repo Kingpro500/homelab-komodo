@@ -1260,5 +1260,51 @@
         "casefold": true
       }
     ]
+  },
+  "alertmanager-104": {
+    "image": "prom/alertmanager:latest",
+    "url": "http://127.0.0.1:9093/-/ready",
+    "contains": "OK",
+    "version_url": "http://127.0.0.1:9093/metrics",
+    "version_pattern": "alertmanager_build_info\\{[^\\n]*version=\"([^\"]+)\"",
+    "release_repo": "prometheus/alertmanager",
+    "id": "alertmanager-104",
+    "ct": 104,
+    "node": "pc9",
+    "project": "pc9-ct104-observability",
+    "name": "pc9-ct104-observability-alertmanager-1",
+    "service": "alertmanager",
+    "compose": [
+      "/etc/komodo/stacks/pc9-ct104-observability/pc9-ct104-observability/docker-compose.yml",
+      "/opt/low-app-update/alertmanager-104/compose.json"
+    ],
+    "managed_compose_path": "/opt/low-app-update/alertmanager-104/compose.json",
+    "managed_compose": {
+      "services": {
+        "alertmanager": {
+          "image": "prom/alertmanager:latest"
+        }
+      }
+    },
+    "mounts": [
+      [
+        "/var/lib/docker/volumes/pc9-ct104-observability_alertmanager-data/_data",
+        "/alertmanager",
+        true,
+        "volume"
+      ],
+      [
+        "/etc/komodo/stacks/pc9-ct104-observability/pc9-ct104-observability/alertmanager/alertmanager.yml",
+        "/etc/alertmanager/alertmanager.yml",
+        false,
+        "bind"
+      ]
+    ],
+    "rw": [
+      "/var/lib/docker/volumes/pc9-ct104-observability_alertmanager-data/_data"
+    ],
+    "allowed_previous_images": [
+      "prom/alertmanager:v0.28.1"
+    ]
   }
 }
