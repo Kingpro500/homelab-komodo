@@ -605,7 +605,8 @@ def _host(ip):
     if ip not in _HOSTS:
         try:
             import socket
-            _HOSTS[ip] = socket.gethostbyaddr(ip)[0].split(".")[0]
+            n = socket.gethostbyaddr(ip)[0]
+            _HOSTS[ip] = "" if n == ip or n.replace(".", "").isdigit() or n.endswith(".arpa") else n.split(".")[0]  # uten navn i DNS: vis bare IP
         except Exception:
             _HOSTS[ip] = ""
     return _HOSTS[ip]
