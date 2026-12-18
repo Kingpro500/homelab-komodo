@@ -54,7 +54,7 @@ class Budgets(unittest.TestCase):
    def _create(self,request=None,**kw):calls.append(kw);return "ok"
   fake=SimpleNamespace(_directsdk=SimpleNamespace(Client=Client))
   cls=type("Profile",(),{"__module__":"fake_sonnet_profile"});profile=cls()
-  p=Path(self.tmp.name)/".hermes/plugins/claude-subscription-directsdk-experimental/directsdk.py";p.parent.mkdir(parents=True);p.write_text("fixture")
+  p=Path(self.tmp.name)/".hermes/plugins/claude-subscription-directsdk-experimental/directsdk.py";p.parent.mkdir(parents=True);p.write_text("env.update(CLAUDE_CODE_MAX_RETRIES='0', DISABLE_AUTO_COMPACT='1', DISABLE_COMPACT='1')\ncommand=['--max-turns','1','--tools','']\nasyncio.to_thread(self._create, request)")
   fake._directsdk.__file__=str(p)
   with patch.dict(sys.modules,{"fake_sonnet_profile":fake}),patch.object(Path,"home",return_value=Path(self.tmp.name)):
    b.install_guard(profile,self.b)
@@ -62,4 +62,9 @@ class Budgets(unittest.TestCase):
   for i in range(6):[primary,auxiliary][i%2]._create(model="sonnet",messages=[],max_tokens=20000)
   with self.assertRaises(b.BudgetStop):primary._create(model="sonnet",messages=[])
   self.assertEqual(len(calls),6);self.assertEqual(sum(k["max_tokens"] for k in calls),4800)
+ def test_native_hidden_retry_and_compaction_are_refused(self):
+  good="env.update(CLAUDE_CODE_MAX_RETRIES='0',DISABLE_AUTO_COMPACT='1',DISABLE_COMPACT='1')\ncommand=['--max-turns','1','--tools','']\nasyncio.to_thread(self._create, request)"
+  b.native_contract(good)
+  for bad in [good.replace("MAX_RETRIES='0'","MAX_RETRIES='1'"),good.replace("'--max-turns','1'","'--max-turns','2'"),good.replace("AUTO_COMPACT='1'","AUTO_COMPACT='0'"),good.replace("self._create","self.unguarded")]:
+   with self.assertRaises(b.BudgetStop):b.native_contract(bad)
 if __name__=="__main__":unittest.main()
