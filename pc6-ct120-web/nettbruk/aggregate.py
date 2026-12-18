@@ -19,7 +19,15 @@ from datetime import datetime, timedelta, timezone
 
 APP = os.environ.get("APP_DIR", "/app")
 DATA = os.environ.get("DATA_DIR", "/data")
-SOURCES = [s.split("=", 1) for s in os.environ.get("SOURCES", "ct101=http://10.0.0.115:8095,ct103=http://10.0.0.118:8095").split(",") if "=" in s]
+# navn=adresse[@start-id]: CT103-databasen startet som kopi av CT101 (like rader til og med id 1618047, 19.10.2026),
+# så CT103 leses først fra der den ble egen – ellers telles den gamle historikken to ganger.
+SOURCES = []
+for _s in os.environ.get("SOURCES", "ct101=http://10.0.0.115:8095,ct103=http://10.0.0.118:8095@1618047").split(","):
+    if "=" in _s:
+        _n, _u = _s.split("=", 1)
+        _u, _, _start = _u.partition("@")
+        SOURCES.append((_n, _u, int(_start or 0)))
+DB_VERSION = "2"  # øk når aggregatene må bygges på nytt fra Pi-hole (gammel nettbruk.db tømmes da selv)
 INTERVAL = int(os.environ.get("INTERVAL", "300"))
 CHUNK = int(os.environ.get("CHUNK", "50000"))
 KEEP_DAYS = int(os.environ.get("KEEP_DAYS", "400"))
@@ -107,6 +115,14 @@ class Devices:
 # ---------- lagring ----------
 def db():
     c = sqlite3.connect(DB, timeout=30)
+    c.execute("create table if not exists meta(k text primary key, v text)")
+    ver = c.execute("select v from meta where k='version'").fetchone()
+    if not ver or ver[0] != DB_VERSION:
+        for t in ("cursor", "daily", "hourly", "trk", "firstseen"):
+            c.execute(f"drop table if exists {t}")
+        c.execute("insert or replace into meta values('version', ?)", (DB_VERSION,))
+        c.commit()
+        log("nettbruk.db bygges på nytt (versjon", DB_VERSION + ")")
     c.executescript("""
     pragma journal_mode=wal;
     create table if not exists cursor(src text primary key, last_id integer);
@@ -221,7 +237,7 @@ def fetch(base, after):
 def ingest(c, agg):
     """Fletter kildene i tidsrekkefølge, så aktive minutter ikke telles dobbelt når en enhet bruker begge Pi-hole-ene."""
     cur = dict(c.execute("select src, last_id from cursor").fetchall())
-    st = {n: {"base": b, "next": cur.get(n, 0), "last": cur.get(n, 0), "buf": [], "done": False, "ok": True} for n, b in SOURCES}
+    st = {n: {"base": b, "next": max(cur.get(n, 0), start), "last": max(cur.get(n, 0), start), "buf": [], "done": False, "ok": True} for n, b, start in SOURCES}
     total, t0, logged = 0, time.time(), 0
     while True:
         for name, s in st.items():
@@ -466,7 +482,7 @@ def main():
     cls, devs = Classifier(), Devices()
     c = db()
     agg = Agg(cls, devs)
-    log("nettbruk starter; kilder:", ", ".join(f"{n}={b}" for n, b in SOURCES))
+    log("nettbruk starter; kilder:", ", ".join(f"{n}={b} fra id {st}" for n, b, st in SOURCES))
     last_prune = 0
     while True:
         t0 = time.time()
