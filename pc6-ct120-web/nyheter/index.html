@@ -139,7 +139,7 @@ body.cfg #cfg{border-color:var(--accent)}
 <body>
 <header>
   <div class="row">
-    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.038</b></a>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.039</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><span class="zv" id="zv" title="Text size"></span><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
     <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: only your favourites (or one of your groups – choose below). 🔀 in a box reserves that place for a random wildcard; the favourite moves down">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
@@ -607,7 +607,12 @@ document.addEventListener("click", e => {
   const a = e.target.closest("main a[href]"); if (!a) return;
   saveAnchor();
   const m = trMode(), tr = a.dataset.tr && (m === "all" || (m === "mob" && matchMedia("(pointer: coarse)").matches));
-  ping("click", tr ? {tr: 1} : {});
+  // hvor på siden: seksjonskode (land/tema), toppsak/avis/avisnavn, plass i lista og avisens navn – aldri overskrift eller lenke
+  const sec = a.closest("main section"), pp = a.closest(".paper"), li = a.closest("li"), x = {sec: sec ? sec.id : ""};
+  if (li) { x.k = pp ? "paper" : "top"; x.pos = [...li.parentElement.children].indexOf(li) + 1; } else x.k = pp ? "home" : "other";
+  if (pp) x.pap = ((pp.querySelector("h3 a") || {}).textContent || "").trim().slice(0, 40);
+  if (tr) x.tr = 1;
+  ping("click", x);
   if (tr && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); window.open(translatedUrl(a), "_blank", "noopener"); }
 }, true);
 applyPrefs();
@@ -623,8 +628,11 @@ async function checkVersion(){
 // Bare oppdater mens fanen er synlig; ved retur etter lengre fravær oppdateres den én gang, litt etter at fanen er vist
 const REFRESH = 30 * 60 * 1000;  // data.json lages hvert 30. min; bruksloggen (18. des) viste korte besøk, så 10 min var bortkastet
 let SHOWN = Date.now(), HIDDEN = 0;
+// hvor langt ned du har rullet (i skjermhøyder) mens fanen var synlig – sendes med «hide»
+let MAXSCR = 0;
+addEventListener("scroll", () => { MAXSCR = Math.max(MAXSCR, scrollY / innerHeight); }, {passive: true});
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { saveAnchor(); HIDDEN = Date.now(); ping("hide", {vis: Math.round((HIDDEN - SHOWN) / 1000)}); return; }
+  if (document.hidden) { saveAnchor(); HIDDEN = Date.now(); ping("hide", {vis: Math.round((HIDDEN - SHOWN) / 1000), scr: MAXSCR.toFixed(1)}); MAXSCR = 0; return; }
   SHOWN = Date.now();
   ping("show", {away: HIDDEN ? Math.round((SHOWN - HIDDEN) / 1000) : -1});
   checkVersion();
@@ -632,7 +640,7 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", saveAnchor);
 const nav = (performance.getEntriesByType("navigation")[0] || {}).type || "?";
-ping("open", {nav, disc: document.wasDiscarded ? 1 : 0, hidden: document.hidden ? 1 : 0});
+ping("open", {nav, disc: document.wasDiscarded ? 1 : 0, hidden: document.hidden ? 1 : 0, m: matchMedia("(pointer: coarse)").matches ? 1 : 0, v: MY_VER || ""});
 load();
 setInterval(() => { if (!document.hidden) { checkVersion(); load("timer"); } }, REFRESH);
 </script>

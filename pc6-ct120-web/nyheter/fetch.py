@@ -579,17 +579,58 @@ def run_once():
 
 
 # 📊 Bruk av nyhetssiden: nginx logger /nyheter/ping i LOGS/ping.log; her lages /data/usage.json (vist i bruk.html) hvert minutt.
+# Dagstallene lagres også i /data/usage-days.json, så historikken overlever at ping.log kortes ned.
 LOGS = os.environ.get("LOGS_DIR", "/logs")
 _PING = re.compile(r'^(\S+) (\S+) "(.*)"$')
+_GAPS = ((60, "under 1 min"), (600, "1–10 min"), (3600, "10–60 min"), (6 * 3600, "1–6 h"), (86400, "6–24 h"), (None, "over 24 h"))
+_POS = ((1, "1"), (2, "2"), (3, "3"), (5, "4–5"), (10, "6–10"), (None, "11+"))
+_SEC_NAMES, _HOSTS = {}, {}
+WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 
-def write_usage():
+def _sec_names():
+    if not _SEC_NAMES:
+        try:
+            with open(os.path.join(APP, "feeds.json")) as f:
+                fj = json.load(f)
+            for c in fj.get("countries", []) + fj.get("topics", []):
+                _SEC_NAMES[c["code"]] = (c.get("flag", "") + " " + c.get("name", c["code"])).strip()
+        except Exception:
+            pass
+    return _SEC_NAMES
+
+
+def _host(ip):
+    """Navn på enheten fra DNS (Pi-hole/OPNsense), slått opp én gang per IP."""
+    if ip not in _HOSTS:
+        try:
+            import socket
+            _HOSTS[ip] = socket.gethostbyaddr(ip)[0].split(".")[0]
+        except Exception:
+            _HOSTS[ip] = ""
+    return _HOSTS[ip]
+
+
+def _bucket(v, table):
+    for lim, name in table:
+        if lim is None or v < lim:
+            return name
+
+
+def _pct(v, p):
+    if not v:
+        return None
+    v = sorted(v)
+    return round(v[min(len(v) - 1, int(p * len(v)))], 1)
+
+
+def _read_ping():
     path = os.path.join(LOGS, "ping.log")
     if not os.path.exists(path):
-        return
+        return []
     with open(path, encoding="utf-8", errors="replace") as f:
         lines = f.read().splitlines()
-    if len(lines) > 40000:  # hold loggen liten: behold de nyeste 20 000 linjene
+    if len(lines) > 40000:  # hold loggen liten: behold de nyeste 20 000 linjene (dagstallene ligger i usage-days.json)
         with open(path, "r+", encoding="utf-8") as f:
             f.truncate(0)
             f.write("\n".join(lines[-20000:]) + "\n")
@@ -606,26 +647,44 @@ def write_usage():
         q = {k: v[0] for k, v in urllib.parse.parse_qs(m.group(3)).items()}
         if q.get("e"):
             ev.append((t, m.group(2), q))
-    days, gaps = {}, {"under 1 min": 0, "1–10 min": 0, "10–60 min": 0, "1–6 h": 0, "6–24 h": 0, "over 24 h": 0}
+    return ev
+
+
+def write_usage():
+    ev = _read_ping()
+    if not ev:
+        return
     num = lambda q, k: float(q.get(k) or 0)
+    # mobil/PC per fane: pekeren (m=1 er berøring) eller skjermbredden; skjulte faner sender ofte w=0, så første kjente verdi gjelder
+    skind = {}
+    for _, _, q in ev:
+        if q.get("s") not in skind and (q.get("m") in ("0", "1") or num(q, "w") > 0):
+            skind[q.get("s")] = "mobile" if q.get("m") == "1" or (q.get("m") is None and num(q, "w") < 760) else "desktop"
+    kind = lambda q: skind.get(q.get("s"), "desktop")
+    now = datetime.now().astimezone()
+    names = _sec_names()
+
+    # --- per dag (hele loggen) ---
+    days = {}
     for t, ip, q in ev:
         e = q["e"]
-        d = days.setdefault(t.strftime("%Y-%m-%d"), {"opens": 0, "reopen_after_sleep": 0, "returns": 0, "clicks": 0, "visible_min": 0,
-                                                    "loads_full": 0, "loads_same": 0, "load_ms_full": [], "version_reloads": 0, "devices": set()})
-        d["devices"].add(ip + (" mobile" if num(q, "w") < 760 else " desktop"))
+        d = days.setdefault(t.strftime("%Y-%m-%d"), {"visits": 0, "opens": 0, "reopen_after_sleep": 0, "returns": 0, "clicks": 0, "clicks_tr": 0, "visible_min": 0,
+                                                    "loads_full": 0, "loads_same": 0, "load_ms_full": [], "version_reloads": 0,
+                                                    "devices": set(), "sessions": set()})
+        d["devices"].add(ip + " " + kind(q))
+        d["sessions"].add(q.get("s", ""))
         if e == "open":
             d["opens"] += 1
             if q.get("disc") == "1" or q.get("nav") == "reload":
                 d["reopen_after_sleep"] += 1
         elif e == "show":
             d["returns"] += 1
-            a = num(q, "away")
-            if a >= 0:
-                gaps["under 1 min" if a < 60 else "1–10 min" if a < 600 else "10–60 min" if a < 3600 else "1–6 h" if a < 6 * 3600 else "6–24 h" if a < 86400 else "over 24 h"] += 1
+            d["visits"] += num(q, "away") >= 1800
         elif e == "hide":
             d["visible_min"] += num(q, "vis") / 60
         elif e == "click":
             d["clicks"] += 1
+            d["clicks_tr"] += q.get("tr") == "1"
         elif e == "load":
             if q.get("r") == "same":
                 d["loads_same"] += 1
@@ -634,16 +693,136 @@ def write_usage():
                 d["load_ms_full"].append(num(q, "ms"))
         elif e == "vreload":
             d["version_reloads"] += 1
-    out_days = []
-    for k in sorted(days, reverse=True)[:60]:
-        d = days[k]
+    for d in days.values():
+        d["visits"] = max(0, d["visits"] + d["opens"] - d["version_reloads"])
+    rows = {}
+    for k, d in days.items():
         ms = d.pop("load_ms_full")
-        out_days.append({"day": k, **d, "devices": len(d["devices"]), "visible_min": round(d["visible_min"]),
-                         "load_ms_avg": round(sum(ms) / len(ms)) if ms else None, "load_ms_max": round(max(ms)) if ms else None})
-    recent = [{"t": t.isoformat(timespec="seconds"), "dev": ip, **{k: v for k, v in q.items()}} for t, ip, q in ev[-80:]][::-1]
+        rows[k] = {"day": k, **d, "devices": len(d["devices"]), "sessions": len(d["sessions"]), "visible_min": round(d["visible_min"]),
+                   "load_ms_avg": round(sum(ms) / len(ms)) if ms else None, "load_ms_max": round(max(ms)) if ms else None}
+    # slå sammen med lagret historikk; første dag i loggen kan være kuttet, så den lagrede raden vinner hvis den er større
+    hpath = os.path.join(DATA, "usage-days.json")
+    try:
+        with open(hpath) as f:
+            hist = json.load(f)
+    except Exception:
+        hist = {}
+    first = ev[0][0].strftime("%Y-%m-%d")
+    size = lambda r: r.get("opens", 0) + r.get("returns", 0) + r.get("clicks", 0)
+    for k, r in rows.items():
+        if not (k == first and k in hist and size(hist[k]) > size(r)):
+            hist[k] = r
+    hist = {k: hist[k] for k in sorted(hist)[-400:]}
+    save_json(hpath, hist)
+    out_days = [hist[k] for k in sorted(hist, reverse=True)]
+
+    # --- siste 30 dager: tider, økter, klikk, oppdateringer ---
+    w30 = [x for x in ev if (now - x[0]).total_seconds() < 30 * 86400]
+    hours, wdays = [0] * 24, [0] * 7
+    gaps = {name: 0 for _, name in _GAPS}
+    sess, devs = {}, {}
+    secs, paps, pos, kinds = {}, {}, {name: 0 for _, name in _POS}, {"top": 0, "paper": 0, "home": 0, "other": 0}
+    loads = {}
+    ms_full, ms_same = [], []
+    VISIT_GAP = 1800  # tilbake etter over 30 min borte = nytt besøk (samme fane)
+    vno = {}
+    for t, ip, q in w30:
+        e, tab = q["e"], q.get("s", "?")
+        if e == "show" and num(q, "away") >= VISIT_GAP:
+            vno[tab] = vno.get(tab, 0) + 1
+        sid = tab + "#" + str(vno.get(tab, 0))
+        s = sess.setdefault(sid, {"start": t, "end": t, "dev": ip, "kind": kind(q), "vis": 0, "clicks": 0, "returns": 0, "tr": 0,
+                                  "first_click": None, "screens": 0.0})
+        s["end"] = t
+        dv = devs.setdefault(ip + " " + kind(q), {"ip": ip, "kind": kind(q), "sessions": set(), "clicks": 0, "visible_min": 0, "last": t})
+        dv["sessions"].add(sid)
+        dv["last"] = t
+        if e in ("open", "show"):
+            hours[t.hour] += 1
+            wdays[t.weekday()] += 1
+        if e == "show":
+            s["returns"] += 1
+            a = num(q, "away")
+            if a >= 0:
+                gaps[_bucket(a, _GAPS)] += 1
+        elif e == "hide":
+            s["vis"] += num(q, "vis")
+            dv["visible_min"] += num(q, "vis") / 60
+            s["screens"] = max(s["screens"], num(q, "scr"))
+        elif e == "click":
+            s["clicks"] += 1
+            dv["clicks"] += 1
+            s["tr"] += q.get("tr") == "1"
+            if s["first_click"] is None:
+                s["first_click"] = (t - s["start"]).total_seconds()
+            if q.get("sec"):
+                secs[q["sec"]] = secs.get(q["sec"], 0) + 1
+            if q.get("pap"):
+                pk = q["pap"] + " · " + names.get(q.get("sec"), q.get("sec", "")).split(" ", 1)[-1]
+                paps[pk] = paps.get(pk, 0) + 1
+            if q.get("pos"):
+                pos[_bucket(num(q, "pos"), _POS)] += 1
+            if q.get("k") in kinds:
+                kinds[q["k"]] += 1
+        elif e == "load":
+            key = q.get("why", "?") + "|" + q.get("r", "?")
+            loads[key] = loads.get(key, 0) + 1
+            (ms_same if q.get("r") == "same" else ms_full).append(num(q, "ms"))
+
+    sl = [s for s in sess.values() if s["vis"] >= 2 or s["clicks"]]  # bare besøk der siden faktisk ble sett (ikke bakgrunnsfaner)
+    clicks_all = sum(s["clicks"] for s in sl)
+    top = lambda dct, n: [{"name": k, "n": v} for k, v in sorted(dct.items(), key=lambda kv: -kv[1])[:n]]
+
+    def period(days_back):
+        cut = now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp() - (days_back - 1) * 86400
+        p = [x for x in ev if x[0].timestamp() >= cut]
+        # besøk = sider åpnet (minus automatisk ny versjon) + tilbake til fanen etter over 30 min
+        return {"visits": max(0, sum(q["e"] == "open" for _, _, q in p) - sum(q["e"] == "vreload" for _, _, q in p))
+                + sum(q["e"] == "show" and num(q, "away") >= 1800 for _, _, q in p),
+                "opens": sum(q["e"] == "open" for _, _, q in p),
+                "returns": sum(q["e"] == "show" for _, _, q in p),
+                "clicks": sum(q["e"] == "click" for _, _, q in p),
+                "visible_min": round(sum(num(q, "vis") for _, _, q in p if q["e"] == "hide") / 60),
+                "devices": len({ip + " " + kind(q) for _, ip, q in p})}
+
+    stats = {
+        "totals": {"today": period(1), "7d": period(7), "30d": period(30)},
+        "hours": hours,
+        "weekdays": dict(zip(WEEKDAYS, wdays)),
+        "gaps": gaps,
+        "sessions": {
+            "n": len(sl),
+            "visible_median_s": _pct([s["vis"] for s in sl], .5),
+            "visible_p90_s": _pct([s["vis"] for s in sl], .9),
+            "clicks_median": _pct([s["clicks"] for s in sl], .5),
+            "with_click_pct": round(100 * sum(s["clicks"] > 0 for s in sl) / len(sl)) if sl else None,
+            "first_click_median_s": _pct([s["first_click"] for s in sl if s["first_click"] is not None], .5),
+            "returns_median": _pct([s["returns"] for s in sl], .5),
+            "screens_median": _pct([s["screens"] for s in sl if s["screens"]], .5),
+            "mobile_pct": round(100 * sum(s["kind"] == "mobile" for s in sl) / len(sl)) if sl else None,
+        },
+        "recent_sessions": [{"start": s["start"].isoformat(timespec="seconds"), "end": s["end"].isoformat(timespec="seconds"),
+                             "dev": s["dev"], "host": _host(s["dev"]), "kind": s["kind"], "vis": round(s["vis"]), "clicks": s["clicks"],
+                             "tr": s["tr"], "returns": s["returns"], "screens": s["screens"] or None}
+                            for s in sorted(sl, key=lambda s: s["end"], reverse=True)[:25]],
+        "devices": [{"ip": d["ip"], "host": _host(d["ip"]), "kind": d["kind"], "sessions": sum(1 for k, x in sess.items() if k in d["sessions"] and (x["vis"] >= 2 or x["clicks"])), "clicks": d["clicks"],
+                     "visible_min": round(d["visible_min"]), "last": d["last"].isoformat(timespec="seconds")}
+                    for d in sorted(devs.values(), key=lambda d: d["last"], reverse=True)],
+        "clicks": {
+            "total": clicks_all,
+            "translated_pct": round(100 * sum(s["tr"] for s in sl) / clicks_all) if clicks_all else None,
+            "sections": [{"name": names.get(x["name"], x["name"]), "n": x["n"]} for x in top(secs, 15)],
+            "papers": top(paps, 15),
+            "positions": pos,
+            "kinds": kinds,
+        },
+        "loads": {"counts": loads, "full_ms": {"p50": _pct(ms_full, .5), "p90": _pct(ms_full, .9), "max": round(max(ms_full)) if ms_full else None, "n": len(ms_full)},
+                  "same_ms": {"p50": _pct(ms_same, .5), "n": len(ms_same)}},
+    }
+    recent = [{"t": t.isoformat(timespec="seconds"), "dev": ip, **{k: v for k, v in q.items()}} for t, ip, q in ev[-100:]][::-1]
     save_json(os.path.join(DATA, "usage.json"), {"updated": datetime.now(timezone.utc).isoformat(), "events": len(ev),
-                                                "since": ev[0][0].isoformat(timespec="seconds") if ev else None,
-                                                "days": out_days, "gaps": gaps, "recent": recent})
+                                                "since": ev[0][0].isoformat(timespec="seconds"), "history_since": out_days[-1]["day"] if out_days else None,
+                                                "days": out_days, "stats": stats, "gaps": gaps, "recent": recent})
 
 
 def usage_loop():
