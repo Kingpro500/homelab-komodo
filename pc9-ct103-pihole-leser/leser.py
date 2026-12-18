@@ -24,9 +24,10 @@ def connect():
     try:
         c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True, timeout=15)
         c.execute("select 1 from query_storage limit 1")
-        return c
     except sqlite3.OperationalError:  # skrivebeskyttet mappe uten -shm: les siste sjekkpunkt
-        return sqlite3.connect(f"file:{DB}?immutable=1", uri=True, timeout=15)
+        c = sqlite3.connect(f"file:{DB}?immutable=1", uri=True, timeout=15)
+    c.text_factory = lambda b: b.decode("utf-8", "replace")  # noen domener i Pi-hole er ikke gyldig UTF-8
+    return c
 
 
 class H(BaseHTTPRequestHandler):
@@ -52,7 +53,8 @@ class H(BaseHTTPRequestHandler):
             c = connect()
             try:
                 if u.path == "/health":
-                    r = c.execute("select max(id), min(timestamp), max(timestamp) from query_storage").fetchone()
+                    r = c.execute("select (select max(id) from query_storage), (select timestamp from query_storage order by id limit 1), "
+                                  "(select timestamp from query_storage order by id desc limit 1)").fetchone()
                     return self.send(200, json.dumps({"max_id": r[0], "min_ts": r[1], "max_ts": r[2]}), "application/json")
                 if u.path == "/rows":
                     after = int(q.get("after", 0))
