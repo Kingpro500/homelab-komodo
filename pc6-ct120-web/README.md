@@ -135,7 +135,54 @@ Lenkesider uten RSS merkes `"scrape": true` i feeds.json: `parse_links` i fetch.
 
 **Fjernet 18. des 2026 (ingen saker to dager på rad):** Washington Institute (me, https://washingtoninstitute.org/); HINA (hr, https://hina.hr/); The Hill Times (ca, https://hilltimes.com/); Arab Finance (eg, https://arabfinance.com/); Cubasí (cu, https://cubasi.cu/); Mwakilishi (ke, https://mwakilishi.com/); La Hora (gt, https://lahora.gt/); Colombo Telegraph (lk, https://www.colombotelegraph.com/index.php/feed/); Uganda Radio Network (ug, https://ugandaradionetwork.net/); The Sunday Mail (zw, https://sundaymail.co.zw/); H-Metro (zw, https://hmetro.co.zw/); CRTV (cm, https://crtv.cm/); r/politics (t-forum, https://www.reddit.com/r/politics); The Benz Report (t-bil, https://www.benzreport.com/); Alexandria Ocasio-Cortez (@AOC) (t-x, https://x.com/AOC); NRK Nyheter (@nrknyheter) (t-x, https://x.com/nrknyheter).
 
-**Høyst én sport-, vin- og biltest-sak per avis (fra v1.038):** `cap_items` i fetch.py kjenner kategorien igjen på avsnittene i adressen (`CAPS`: f.eks. /sport/, /fotball/, /smak/vin/, /biltest/, /motor/, /broom/) og beholder bare den første i hver kategori; plassene fylles med neste sak i feeden. Kilder med «sport» i navn eller adresse (f.eks. NRK Sport) er unntatt for sport. Bakgrunn: DN hadde 7 vintester av 10 saker, Dagbladet 5 sportssaker.
+**Høyst én sport-, vin- og biltest-sak per avis (fra v1.038):** `cap_items` i fetch.py kjenner kategorien igjen på avsnittene i adressen (`CAPS`: f.eks. /sport/, /fotball/, /smak/vin/, /biltest/, /motor/, /broom/) og beholder bare den første i hver kategori; plassene fylles med neste sak i feeden. Bakgrunn: DN hadde 7 vintester av 10 saker, Dagbladet 5 sportssaker. Begrensningen gjelder bare landseksjonene; temaseksjonene (t-…, f.eks. «Cars, EVs and Clarkson») begrenses ikke.
+
+**Rene sportskilder fjernet (v1.039):** 44 rene sportsaviser/-kilder er tatt ut av feeds.json (alle lå under «➕ flere kilder»). Kan legges inn igjen med disse adressene:
+
+- no: NRK Sport — https://www.nrk.no/sport/toppsaker.rss
+- dk: Tipsbladet — https://www.tipsbladet.dk/
+- dk: Bold.dk — https://www.bold.dk/
+- gb: BBC Sport — https://feeds.bbci.co.uk/sport/rss.xml
+- de: kicker — https://newsfeed.kicker.de/news/aktuell
+- fr: L'Équipe — https://dwh.lequipe.fr/api/edito/rss?path=/
+- it: La Gazzetta dello Sport — https://gazzetta.it/
+- it: Corriere dello Sport — https://corrieredellosport.it/
+- es: Marca — https://marca.com/
+- es: AS — https://as.com/
+- es: Mundo Deportivo — https://mundodeportivo.com/
+- gr: Sport24 — https://sport24.gr/
+- hu: Nemzeti Sport — https://nemzetisport.hu/
+- il: Sport5 — https://sport5.co.il/
+- tr: Fanatik — https://fanatik.com.tr/
+- ru: Sport-Express — https://sport-express.ru/
+- nl: Voetbal International — https://vi.nl/
+- pl: Przegląd Sportowy — https://przegladsportowy.onet.pl/
+- pl: Sport.pl — https://sport.pl/
+- ro: Gazeta Sporturilor — https://gsp.ro/
+- cz: Sport.cz — https://sport.cz/
+- pt: A Bola — https://abola.pt/
+- pt: Record — https://record.pt/
+- pt: O Jogo — https://ojogo.pt/
+- sk: Šport.sk — https://sport.sk/
+- bg: Sportal — https://sportal.bg/
+- rs: Sportski žurnal — https://zurnal.rs/
+- rs: Mozzart Sport — https://mozzartsport.com/
+- lt: BasketNews — https://basketnews.lt/
+- lv: Sportacentrs — https://sportacentrs.com/
+- ee: Soccernet — https://soccernet.ee/
+- is: mbl.is Sport — https://www.mbl.is/feeds/sport/
+- mt: Sportsdesk — https://sportsdesk.com.mt/
+- in: ESPNcricinfo — https://www.espncricinfo.com/rss/content/story/feeds/0.xml
+- br: ge (Globo Esporte) — https://ge.globo.com/rss/ge/
+- ca: Sportsnet — https://sportsnet.ca/
+- mx: Récord — https://record.com.mx/
+- ar: Olé — https://ole.com.ar/
+- ar: TyC Sports — https://tycsports.com/
+- th: Siam Sport — https://siamsport.co.th/
+- za: SuperSport — https://supersport.com/
+- eg: FilGoal — https://filgoal.com/
+- ci: Sport-Ivoire — https://sport-ivoire.ci/
+- ug: Kawowo Sports — https://kawowo.com/
 
 **Åpne saker oversatt (fra v1.033):** valget «open stories» (⚙, `nyh-tr`: `mob` standard = på telefon/nettbrett, `all`, `off`). Saker med oversatt overskrift (`data-tr`) åpnes via Google Translate (til norsk i Skandinavia, ellers engelsk), så hele artikkelen er oversatt. Google News-lenker (toppsakene) skjuler avisens adresse og kan ikke oversettes direkte; de går via `/nyheter/go` (nginx → nyheter-containeren, port 8080), som slår opp adressen med to kall til Google bare for saken du klikker på (huskes i minnet), og sender deg videre. Feiler oppslaget, får du den vanlige lenken. **Fra v1.034:** saker åpnes i leservisningen `/nyheter/read` i stedet: serveren henter artikkelen, plukker ut avsnittene (helst inne i `<article>`) og oversetter dem i bolker med samme Google-tjeneste som overskriftene (fra hjemme-IP-en), og viser en ren mørk side med lenke til originalen og Google Translate-versjonen. Grunnen: på iPhone (iCloud Private Relay) stopper Google Translate-siden ofte med «uvanlig trafikk». Er det for lite tekst (betalingsmur, JavaScript-sider, blokkering), vises en liten side med «Open the original» (med tips om Safaris aA → Oversett) og «Try Google Translate» – ikke rett til Google Translate, som på iPhone ofte stopper med «uvanlig trafikk». Resultatet huskes i minnet i et døgn. Testet: 17 av 24 tilfeldige utenlandske saker ga lesbar tekst. nginx slår opp navnet `nyheter` først ved bruk (`resolver 127.0.0.11`), så kartet starter selv om nyheter-containeren er nede.
 

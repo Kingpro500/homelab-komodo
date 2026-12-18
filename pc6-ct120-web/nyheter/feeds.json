@@ -190,11 +190,6 @@
      "lean": "allmenn"
     },
     {
-     "name": "NRK Sport",
-     "url": "https://www.nrk.no/sport/toppsaker.rss",
-     "lean": "allmenn"
-    },
-    {
      "name": "NRK Vestland",
      "url": "https://www.nrk.no/vestland/toppsaker.rss",
      "lean": "allmenn"
@@ -595,16 +590,6 @@
      "lean": "sentrum"
     },
     {
-     "name": "Tipsbladet",
-     "url": "https://www.tipsbladet.dk/",
-     "lean": "allmenn"
-    },
-    {
-     "name": "Bold.dk",
-     "url": "https://www.bold.dk/",
-     "lean": "allmenn"
-    },
-    {
      "name": "Ræson",
      "url": "https://raeson.dk/",
      "lean": "sentrum"
@@ -980,11 +965,6 @@
      "name": "WalesOnline",
      "url": "https://www.walesonline.co.uk/?service=rss",
      "lean": "sentrum"
-    },
-    {
-     "name": "BBC Sport",
-     "url": "https://feeds.bbci.co.uk/sport/rss.xml",
-     "lean": "allmenn"
     },
     {
      "name": "Politics.co.uk",
@@ -1576,11 +1556,6 @@
      "lean": "allmenn"
     },
     {
-     "name": "kicker",
-     "url": "https://newsfeed.kicker.de/news/aktuell",
-     "lean": "allmenn"
-    },
-    {
      "name": "netzpolitik.org",
      "url": "https://netzpolitik.org/feed/",
      "lean": "venstre"
@@ -1732,11 +1707,6 @@
     {
      "name": "RFI",
      "url": "https://www.rfi.fr/fr/rss",
-     "lean": "allmenn"
-    },
-    {
-     "name": "L'Équipe",
-     "url": "https://dwh.lequipe.fr/api/edito/rss?path=/",
      "lean": "allmenn"
     },
     {
@@ -1932,16 +1902,6 @@
      "lean": "sentrum"
     },
     {
-     "name": "La Gazzetta dello Sport",
-     "url": "https://gazzetta.it/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "Corriere dello Sport",
-     "url": "https://corrieredellosport.it/",
-     "lean": "sentrum"
-    },
-    {
      "name": "HDblog",
      "url": "https://hdblog.it/",
      "lean": "sentrum"
@@ -2082,21 +2042,6 @@
      "name": "infoLibre",
      "url": "https://infolibre.es/",
      "lean": "venstre"
-    },
-    {
-     "name": "Marca",
-     "url": "https://marca.com/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "AS",
-     "url": "https://as.com/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "Mundo Deportivo",
-     "url": "https://mundodeportivo.com/",
-     "lean": "sentrum"
     },
     {
      "name": "Expansión",
@@ -2270,11 +2215,6 @@
      "lean": "sentrum"
     },
     {
-     "name": "Sport24",
-     "url": "https://sport24.gr/",
-     "lean": "sentrum"
-    },
-    {
      "name": "Gazzetta.gr",
      "url": "https://gazzetta.gr/",
      "lean": "sentrum"
@@ -2400,11 +2340,6 @@
     {
      "name": "Blikk",
      "url": "https://blikk.hu/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "Nemzeti Sport",
-     "url": "https://nemzetisport.hu/",
      "lean": "sentrum"
     },
     {
@@ -2564,11 +2499,6 @@
     {
      "name": "Zman Yisrael",
      "url": "https://zman.co.il/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "Sport5",
-     "url": "https://sport5.co.il/",
      "lean": "sentrum"
     },
     {
@@ -3024,11 +2954,6 @@
      "lean": "sentrum"
     },
     {
-     "name": "Fanatik",
-     "url": "https://fanatik.com.tr/",
-     "lean": "sentrum"
-    },
-    {
      "name": "Webtekno",
      "url": "https://webtekno.com/",
      "lean": "sentrum"
@@ -3178,11 +3103,6 @@
      "lean": "opposisjon"
     },
     {
-     "name": "Sport-Express",
-     "url": "https://sport-express.ru/",
-     "lean": "sentrum"
-    },
-    {
      "name": "Habr",
      "url": "https://habr.com/",
      "lean": "sentrum"
@@ -3319,11 +3239,6 @@
     {
      "name": "Tweakers",
      "url": "https://tweakers.net/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "Voetbal International",
-     "url": "https://vi.nl/",
      "lean": "sentrum"
     },
     {
@@ -3602,12 +3517,6 @@
      "bm": true
     },
     {
-     "name": "Przegląd Sportowy",
-     "url": "https://przegladsportowy.onet.pl/",
-     "lean": "sentrum",
-     "bm": true
-    },
-    {
      "name": "Do Rzeczy",
      "url": "https://dorzeczy.pl/",
      "lean": "høyre"
@@ -3661,11 +3570,6 @@
      "name": "Niezależna",
      "url": "https://niezalezna.pl/",
      "lean": "ytre høyre"
-    },
-    {
-     "name": "Sport.pl",
-     "url": "https://sport.pl/",
-     "lean": "sentrum"
     },
     {
      "name": "Spider's Web",
@@ -3904,11 +3808,6 @@
      "lean": "sentrum"
     },
     {
-     "name": "Gazeta Sporturilor",
-     "url": "https://gsp.ro/",
-     "lean": "sentrum"
-    },
-    {
      "name": "Recorder",
      "url": "https://recorder.ro/",
      "lean": "sentrum"
@@ -4056,11 +3955,6 @@
      "lean": "høyre"
     },
     {
-     "name": "Sport.cz",
-     "url": "https://sport.cz/",
-     "lean": "sentrum"
-    },
-    {
      "name": "Lupa.cz",
      "url": "https://lupa.cz/",
      "lean": "sentrum"
@@ -4164,21 +4058,6 @@
     {
      "name": "Visão",
      "url": "https://visao.pt/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "A Bola",
-     "url": "https://abola.pt/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "Record",
-     "url": "https://record.pt/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "O Jogo",
-     "url": "https://ojogo.pt/",
      "lean": "sentrum"
     },
     {
@@ -4429,11 +4308,6 @@
      "lean": "sentrum"
     },
     {
-     "name": "Šport.sk",
-     "url": "https://sport.sk/",
-     "lean": "sentrum"
-    },
-    {
      "name": "Interez",
      "url": "https://interez.sk/",
      "lean": "sentrum"
@@ -4559,11 +4433,6 @@
     {
      "name": "Monitor",
      "url": "https://monitor.bg/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "Sportal",
-     "url": "https://sportal.bg/",
      "lean": "sentrum"
     },
     {
@@ -4825,16 +4694,6 @@
      "name": "Telegraf",
      "url": "https://telegraf.rs/",
      "lean": "høyre"
-    },
-    {
-     "name": "Sportski žurnal",
-     "url": "https://zurnal.rs/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "Mozzart Sport",
-     "url": "https://mozzartsport.com/",
-     "lean": "sentrum"
     },
     {
      "name": "Nedeljnik",
@@ -5115,11 +4974,6 @@
      "name": "Klaipėda",
      "url": "https://kl.lt/",
      "lean": "sentrum"
-    },
-    {
-     "name": "BasketNews",
-     "url": "https://basketnews.lt/",
-     "lean": "sentrum"
     }
    ]
   },
@@ -5306,11 +5160,6 @@
      "lean": "sentrum"
     },
     {
-     "name": "Sportacentrs",
-     "url": "https://sportacentrs.com/",
-     "lean": "sentrum"
-    },
-    {
      "name": "Latvijas Avīze",
      "url": "https://la.lv/",
      "lean": "høyre"
@@ -5410,11 +5259,6 @@
      "url": "https://estonianworld.com/",
      "lean": "sentrum",
      "lang": "en"
-    },
-    {
-     "name": "Soccernet",
-     "url": "https://soccernet.ee/",
-     "lean": "sentrum"
     }
    ]
   },
@@ -5530,11 +5374,6 @@
     {
      "name": "Vísindavefurinn",
      "url": "https://www.visindavefur.is/",
-     "lean": "allmenn"
-    },
-    {
-     "name": "mbl.is Sport",
-     "url": "https://www.mbl.is/feeds/sport/",
      "lean": "allmenn"
     },
     {
@@ -5880,11 +5719,6 @@
     {
      "name": "Business Now",
      "url": "https://businessnow.mt/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "Sportsdesk",
-     "url": "https://sportsdesk.com.mt/",
      "lean": "sentrum"
     }
    ]
@@ -6556,11 +6390,6 @@
      "lean": "venstre"
     },
     {
-     "name": "ESPNcricinfo",
-     "url": "https://www.espncricinfo.com/rss/content/story/feeds/0.xml",
-     "lean": "allmenn"
-    },
-    {
      "name": "Bollywood Hungama",
      "url": "https://www.bollywoodhungama.com/feed/",
      "lean": "allmenn"
@@ -6776,11 +6605,6 @@
      "lean": "venstre"
     },
     {
-     "name": "ge (Globo Esporte)",
-     "url": "https://ge.globo.com/rss/ge/",
-     "lean": "allmenn"
-    },
-    {
      "name": "Olhar Digital",
      "url": "https://olhardigital.com.br/feed/",
      "lean": "allmenn"
@@ -6940,11 +6764,6 @@
      "name": "The Narwhal",
      "url": "https://thenarwhal.ca/",
      "lean": "venstre"
-    },
-    {
-     "name": "Sportsnet",
-     "url": "https://sportsnet.ca/",
-     "lean": "sentrum"
     },
     {
      "name": "MobileSyrup",
@@ -7189,11 +7008,6 @@
     {
      "name": "Expansión",
      "url": "https://expansion.mx/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "Récord",
-     "url": "https://record.com.mx/",
      "lean": "sentrum"
     },
     {
@@ -7739,11 +7553,6 @@
      "lean": "sentrum"
     },
     {
-     "name": "Olé",
-     "url": "https://ole.com.ar/",
-     "lean": "sentrum"
-    },
-    {
      "name": "La Voz del Interior",
      "url": "https://lavoz.com.ar/",
      "lean": "sentrum"
@@ -7781,11 +7590,6 @@
     {
      "name": "Noticias Argentinas",
      "url": "https://noticiasargentinas.com/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "TyC Sports",
-     "url": "https://tycsports.com/",
      "lean": "sentrum"
     },
     {
@@ -8121,11 +7925,6 @@
     {
      "name": "Krungthep Turakij",
      "url": "https://bangkokbiznews.com/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "Siam Sport",
-     "url": "https://siamsport.co.th/",
      "lean": "sentrum"
     },
     {
@@ -8945,11 +8744,6 @@
      "lean": "sentrum"
     },
     {
-     "name": "SuperSport",
-     "url": "https://supersport.com/",
-     "lean": "sentrum"
-    },
-    {
      "name": "Food For Mzansi",
      "url": "https://foodformzansi.co.za/",
      "lean": "sentrum"
@@ -9199,11 +8993,6 @@
      "url": "https://enterprise.press/",
      "lean": "sentrum",
      "lang": "en"
-    },
-    {
-     "name": "FilGoal",
-     "url": "https://filgoal.com/",
-     "lean": "sentrum"
     },
     {
      "name": "Sada El Balad",
@@ -11818,11 +11607,6 @@
      "name": "7info",
      "url": "https://7info.ci/",
      "lean": "sentrum"
-    },
-    {
-     "name": "Sport-Ivoire",
-     "url": "https://sport-ivoire.ci/",
-     "lean": "sentrum"
     }
    ]
   },
@@ -12363,11 +12147,6 @@
     {
      "name": "Red Pepper",
      "url": "https://redpepper.co.ug/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "Kawowo Sports",
-     "url": "https://kawowo.com/",
      "lean": "sentrum"
     },
     {

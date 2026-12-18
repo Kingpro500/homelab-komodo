@@ -376,7 +376,7 @@ STALE_DAYS = 90
 
 
 # Høyst én sak per avis i hver av disse kategoriene (kjennes igjen på avsnittet i adressen, f.eks. dn.no/smak/vin/…).
-# Rene sportskilder (navn eller adresse med «sport») får beholde sportssakene sine.
+# Gjelder aviser i landseksjonene; temaseksjonene (t-…, f.eks. biler) begrenses ikke. Rene sportsaviser er fjernet fra feeds.json.
 CAPS = {
     "sport": {"sport", "sports", "sporten", "idrett", "fotball", "football", "soccer", "calcio", "futbol", "futebol", "deportes", "esportes",
               "biatlon", "biathlon", "langrenn", "alpint", "handball", "håndball", "ishockey", "hockey", "tennis", "golf", "formel1", "f1",
@@ -386,12 +386,13 @@ CAPS = {
 }
 
 
-def cap_items(got, pp):
-    sportsy = "sport" in (pp.get("name", "") + pp.get("url", "")).lower()
+def cap_items(got, c):
+    if str(c.get("code", "")).startswith("t-"):
+        return got
     seen, out = set(), []
     for it in got:
         segs = {x.lower() for x in urllib.parse.urlparse(it.get("link", "")).path.split("/") if x}
-        kind = next((k for k, words in CAPS.items() if segs & words and not (k == "sport" and sportsy)), None)
+        kind = next((k for k, words in CAPS.items() if segs & words), None)
         if kind:
             if kind in seen:
                 continue
@@ -412,7 +413,7 @@ def fetch_paper(pp, c, n=None, engines=("bing", "gnews")):
             if not got:
                 raise ValueError("fant ingen lenker på siden")
             entry["via"] = "side"
-            return entry, cap_items(got, pp)[:n]
+            return entry, cap_items(got, c)[:n]
         got = parse_feed(get(find_feed(pp["url"])), "rss")
         if not got:
             raise ValueError("tom feed")
@@ -444,7 +445,7 @@ def fetch_paper(pp, c, n=None, engines=("bing", "gnews")):
         elif not got:
             entry["error"] = "; ".join(errs) or "no stories found"
             log(c["name"], pp["name"], "feilet:", entry["error"])
-    return entry, cap_items(got, pp)[:n]
+    return entry, cap_items(got, c)[:n]
 
 
 def fetch_top(c):
