@@ -375,6 +375,31 @@ def save_json(path, obj):
 STALE_DAYS = 90
 
 
+# Høyst én sak per avis i hver av disse kategoriene (kjennes igjen på avsnittet i adressen, f.eks. dn.no/smak/vin/…).
+# Rene sportskilder (navn eller adresse med «sport») får beholde sportssakene sine.
+CAPS = {
+    "sport": {"sport", "sports", "sporten", "idrett", "fotball", "football", "soccer", "calcio", "futbol", "futebol", "deportes", "esportes",
+              "biatlon", "biathlon", "langrenn", "alpint", "handball", "håndball", "ishockey", "hockey", "tennis", "golf", "formel1", "f1",
+              "sykkel", "cycling", "nfl", "nba", "premier-league", "eliteserien", "vm", "ol", "esport"},
+    "wine": {"vin", "vinguide", "vinanmeldelser", "wine", "wines", "vinkjelleren", "drikke"},
+    "car": {"biltest", "bil", "biler", "motor", "broom", "bilnytt", "elbil", "cars", "auto", "autos"},
+}
+
+
+def cap_items(got, pp):
+    sportsy = "sport" in (pp.get("name", "") + pp.get("url", "")).lower()
+    seen, out = set(), []
+    for it in got:
+        segs = {x.lower() for x in urllib.parse.urlparse(it.get("link", "")).path.split("/") if x}
+        kind = next((k for k, words in CAPS.items() if segs & words and not (k == "sport" and sportsy)), None)
+        if kind:
+            if kind in seen:
+                continue
+            seen.add(kind)
+        out.append(it)
+    return out
+
+
 def fetch_paper(pp, c, n=None, engines=("bing", "gnews")):
     """Hent én avis/kilde. Returnerer (oppføring, uoversatte saker)."""
     plang = pp.get("lang", c.get("lang", "en"))
@@ -387,7 +412,7 @@ def fetch_paper(pp, c, n=None, engines=("bing", "gnews")):
             if not got:
                 raise ValueError("fant ingen lenker på siden")
             entry["via"] = "side"
-            return entry, got[:n]
+            return entry, cap_items(got, pp)[:n]
         got = parse_feed(get(find_feed(pp["url"])), "rss")
         if not got:
             raise ValueError("tom feed")
@@ -419,7 +444,7 @@ def fetch_paper(pp, c, n=None, engines=("bing", "gnews")):
         elif not got:
             entry["error"] = "; ".join(errs) or "no stories found"
             log(c["name"], pp["name"], "feilet:", entry["error"])
-    return entry, got[:n]
+    return entry, cap_items(got, pp)[:n]
 
 
 def fetch_top(c):
