@@ -37,6 +37,8 @@ services:
     environment:
       TZ: Europe/Oslo
       INTERVAL: "1800"
+      GOOGLE_GAP: "20"     # sekunder mellom Google News-kall (færre 429-sperringer av hjemme-IP-en)
+      SEARCH_TTL: "10800"  # nyhetssøk for aviser uten RSS gjenbrukes i 3 t
       PER_PAPER: "10"   # siden viser 2/3/5/10 per avis (valg øverst)
     mem_limit: 256m
     volumes:
