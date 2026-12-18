@@ -331,6 +331,8 @@ def check_policy(p,before,svc,config):
  # depends_on is allowed: --no-deps guarantees those containers are untouched.
  for v in json.loads(run(['docker','inspect',*run(['docker','ps','-aq']).split()])):
   if v['Name']=='/'+p['name']:continue
+  spec=pg_group(p)
+  if spec and v['Name']=='/'+spec['name']:continue
   if not v['State']['Running']:continue
   assert v['HostConfig'].get('NetworkMode') not in ['container:'+before['Id'],'container:'+p['name']],'runtime namespace dependent exists'
   for m in v['Mounts']:
@@ -364,6 +366,80 @@ def verify_image_archive(path,old):
 def assert_qualified_candidate(candidate,qualified):
  if qualified:assert candidate==qualified,'candidate changed after successful rehearsal'
 
+PG_GROUPS={'semaphore-109':('pc6',109,'semaphore-postgres','postgres','postgres:17-alpine')}
+def pg_group(p):
+ spec=p.get('postgres_dependency')
+ if not spec:return None
+ assert p['id'] in PG_GROUPS,'PostgreSQL group is not qualified'
+ node,ct,name,service,image=PG_GROUPS[p['id']]
+ assert (p['node'],p['ct'],spec['name'],spec['service'],spec['image'])==(node,ct,name,service,image),'PostgreSQL group identity mismatch'
+ assert re.fullmatch(r'sha256:[0-9a-f]{64}',spec['image_id'])
+ return spec
+def group_witnesses(p):
+ out=witnesses(p['name']);spec=pg_group(p)
+ if spec:out.pop('/'+spec['name'],None)
+ return out
+def pg_query(p,sql):
+ spec=pg_group(p);assert spec
+ return run(['docker','exec',spec['name'],'psql','-X','-qAt','-v','ON_ERROR_STOP=1','-U',spec['user'],'-d',spec['database'],'-c',"SET statement_timeout='8s'; "+sql],15).strip()
+def pg_identities(p):
+ spec=pg_group(p);out={}
+ for table,column in spec['identity_tables'].items():
+  assert re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*',table) and re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*',column),'invalid PostgreSQL identity selector'
+  out[table]=set(pg_query(p,'SELECT "'+column+'"::text FROM public."'+table+'" ORDER BY "'+column+'"').splitlines())
+ return out
+def pg_verify_ids(before,after,exact=False):
+ assert set(before)==set(after),'PostgreSQL identity table changed'
+ assert all(before[k]==after[k] if exact else before[k]<=after[k] for k in before),'PostgreSQL application identities lost'
+def pg_check(p,app_before,config):
+ spec=pg_group(p)
+ if not spec:return None
+ db=inspect(spec['name'])
+ assert db['State']['Running'] and db['Image']==spec['image_id'],'database was stopped or its image changed'
+ assert db['Config']['Image']==spec['image'],'database image source changed'
+ expected={'id':'postgres-dependency','name':spec['name'],'project':p['project'],'service':spec['service'],'image':spec['image'],'mounts':spec['mounts'],'rw':spec['rw']}
+ check_policy(expected,db,config['services'][spec['service']],config)
+ db_rw={m['Source'] for m in db['Mounts'] if m['RW']}
+ assert db_rw and set(spec['rw'])==db_rw,'database writable roots are not fully backed up'
+ assert set(p['rw'])==set(m['Source'] for m in app_before['Mounts'] if m['RW'])|db_rw,'group backup does not cover every writable data root'
+ ips={v['IPAddress'] for v in app_before['NetworkSettings']['Networks'].values() if v.get('IPAddress')}
+ clients=set(pg_query(p,"SELECT DISTINCT host(client_addr) FROM pg_stat_activity WHERE backend_type='client backend' AND client_addr IS NOT NULL").splitlines())
+ assert clients<=ips,'database has other application clients'
+ return db
+def pg_stop(p,before,log):
+ if not before:return
+ now=inspect(before['Id']);assert now['Id']==before['Id'] and now['Image']==before['Image'],'database identity changed before stop'
+ run(['docker','stop','--time','30',before['Id']],45,log)
+ assert not inspect(before['Id'])['State']['Running'],'database did not stop'
+def pg_start(p,before,log):
+ if not before:return
+ now=inspect(before['Id']);assert now['Id']==before['Id'] and now['Image']==before['Image'],'database identity changed before restart'
+ if not now['State']['Running']:run(['docker','start',before['Id']],30,log)
+ spec=pg_group(p)
+ for _ in range(30):
+  try:
+   run(['docker','exec',before['Id'],'pg_isready','-U',spec['user'],'-d',spec['database']],10);break
+  except Exception:time.sleep(2)
+ else:raise RuntimeError('PostgreSQL did not recover')
+ now=inspect(before['Id'])
+ assert now['Image']==before['Image'] and mounts_key(now)==mounts_key(before) and runtime_key(now)==runtime_key(before),'database runtime changed'
+def pg_verify_untouched(roots):
+ assert all(tree(Path(root))==expected for root,expected in roots.items()),'offline PostgreSQL group data changed before candidate startup'
+def pg_snapshot_baseline(before,after,result):
+ result['postgres_presnapshot_activity']=before!=after
+ result['postgres_identity_counts_before_stop']={k:len(v) for k,v in before.items()}
+ result['postgres_identity_counts_at_backup']={k:len(v) for k,v in after.items()}
+ return after
+def pg_rehearsal_idle(p,mode="rehearse"):
+ if not pg_group(p):return
+ assert pg_query(p,"SELECT count(*) FROM public.\"task\" WHERE status IN ('waiting','starting','running')")=='0','Semaphore has active tasks'
+ if mode!='rehearse':return
+ tables=pg_query(p,"SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename ILIKE '%schedule%'").splitlines()
+ for table in tables:
+  assert re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*',table)
+  assert pg_query(p,'SELECT count(*) FROM public."'+table+'"')=='0','scheduled tasks require isolated-server qualification'
+
+
 def guest(app,mode,eid,qualified_candidate=''):
  os.umask(0o077);p=PROFILES[app]
  lock=open('/run/lock/low-app-update.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -372,11 +448,14 @@ def guest(app,mode,eid,qualified_candidate=''):
  r={'ok':False,'profile':app,'ct':p['ct'],'app':p['name'],'mode':mode,'execution_id':eid,'backup':str(backup),'rollback':{'attempted':False},'changed':False}
  command=['docker','compose','-p',p['project']]
  for f in p['compose']:command+=['-f',f]
- changed=False;snapshots=[];prepared_restore=[];workspaces={};identity_baseline={};old=None;before=None;w=None;candidate_started=False;stage='preflight';image_archive=None
+ changed=False;snapshots=[];prepared_restore=[];workspaces={};identity_baseline={};old=None;before=None;w=None;candidate_started=False;stage='preflight';image_archive=None;pg_before=None;pg_baseline={};offline_group_trees={};pg_restart_attempted=False
  try:
-  before=inspect(p['name']);old=before['Image'];original_identity=rollback_identity(before);w=witnesses(p['name'])
+  before=inspect(p['name']);old=before['Image'];original_identity=rollback_identity(before);w=group_witnesses(p)
   config=json.loads(run(command+['config','--format','json']));svc=config['services'][p['service']]
   check_policy(p,before,svc,config)
+  pg_before=pg_check(p,before,config)
+  if pg_before:pg_baseline=pg_identities(p)
+  if pg_before:(backup/'postgres-container.json').write_text(json.dumps(pg_before))
   source_hash={f:digest_file(f) for f in p['compose']}
   r.update(version_before=version(p,before),image_before=old,pre_health=health(p))
   stage='pull';run(command+['pull',p['service']],180,backup/'pull.log')
@@ -384,7 +463,7 @@ def guest(app,mode,eid,qualified_candidate=''):
   assert_qualified_candidate(candidate,qualified_candidate)
   if mode=='apply' and candidate==old:
    after=inspect(p['name']);assert [after['Id'],after['Image'],after['State']['StartedAt']]==[before['Id'],old,before['State']['StartedAt']],'current target changed'
-   assert witnesses(p['name'])==w,'another container changed'
+   assert group_witnesses(p)==w,'another container changed'
    r.update(ok=True,status='CURRENT_NOOP',version_after=version(p,after),image_after=old,target_unchanged=True,others_unchanged=True,post_health=health(p));return r
   stage='backup'
   data_bytes=sum(sum(v.get('size',0) for v in tree(Path(x)).values()) for x in p['rw'])
@@ -401,9 +480,14 @@ def guest(app,mode,eid,qualified_candidate=''):
   else:verify_image_archive(image_archive,old)
   run(['docker','tag',old,'codex-backup/low-'+app+':'+old.split(':')[-1][:16]])
   r['image_backup_verified']=True;r['image_archive']=str(image_archive)
+  if pg_before:pg_rehearsal_idle(p,mode)
   if p['rw']:
    if p['id']=='metube':r['idle_before_stop']=metube_idle(p)
+
    stage='offline-backup';changed=True;run(['docker','stop','--time','30',p['name']],45,backup/'stop.log')
+  if pg_before:
+   pg_baseline=pg_snapshot_baseline(pg_baseline,pg_identities(p),r);pg_stop(p,pg_before,backup/'postgres-stop.log')
+   offline_group_trees={root:tree(Path(root)) for root in p['rw']}
   for i,root in enumerate(p['rw']):
    src=Path(root);t=tree(src);archive=backup/('data-'+str(i)+'.tar')
    run(['tar','--acls','--xattrs','--numeric-owner','-cpf',str(archive),'-C',str(src.parent),src.name],180,backup/('data-'+str(i)+'.log'))
@@ -426,9 +510,13 @@ def guest(app,mode,eid,qualified_candidate=''):
   r['offline_sqlite']=sql_health(p['rw']);r['data_backup_verified']=True
   assert {f:digest_file(f) for f in p['compose']}==source_hash,'compose source changed during operation'
   identity_baseline=sqlite_identities(p)
+  if pg_before:
+   pg_restart_attempted=True;pg_start(p,pg_before,backup/'postgres-start.log')
   stage='deploy';changed=True;candidate_started=True
   run(command+['up','-d','--no-deps','--force-recreate','--pull','never',p['service']],90,backup/'deploy.log')
   r['candidate_health']=await_health(p);after=inspect(p['name']);r['candidate_version']=version(p,after)
+  if pg_before:
+   pg_verify_ids(pg_baseline,pg_identities(p));r['postgres_identities_preserved']=True;r['postgres_row_counts']={k:len(v) for k,v in pg_baseline.items()};r['postgres_image_unchanged']=inspect(pg_before['Id'])['Image']==pg_before['Image'];r['postgres_restarted_for_offline_backup']=True
   if identity_baseline:
    verify_sqlite_identities(identity_baseline,sqlite_identities(p));r['sqlite_identities_preserved']=True;r['sqlite_identity_counts']={key:len(values) for key,values in identity_baseline.items()}
   assert after['Image']==candidate,'target did not run pulled candidate image'
@@ -438,7 +526,7 @@ def guest(app,mode,eid,qualified_candidate=''):
   if p['id']=='metube':
    assert r['candidate_health']['metube']['history_ids_sha256']==r['pre_health']['metube']['history_ids_sha256'],'MeTube history identities changed'
   assert mounts_key(after)==mounts_key(before) and runtime_key(after)==runtime_key(before),'container access/ports changed'
-  assert witnesses(p['name'])==w,'unrelated container changed'
+  assert group_witnesses(p)==w,'unrelated container changed'
   if mode=='rehearse':stage='controlled-rejection';raise RuntimeError('intentional candidate rejection')
   r.update(ok=True,status='UPDATED',changed=True,version_after=r['candidate_version'],image_after=after['Image'],post_health=r['candidate_health'],others_unchanged=True)
  except Exception as error:
@@ -451,6 +539,7 @@ def guest(app,mode,eid,qualified_candidate=''):
     run(['docker','image','tag',old,p['image']])
     if candidate_started:
      run(['docker','stop','--time','30',p['name']],45,backup/'stop-rollback.log')
+     if pg_before:pg_stop(p,pg_before,backup/'postgres-stop-rollback.log')
      assert len(snapshots)==len(p['rw']),'missing verified data backup'
      assert len(prepared_restore)==len(p['rw']),'missing preverified restore staging'
      for src,staged,quarantine,expected in prepared_restore:
@@ -458,19 +547,24 @@ def guest(app,mode,eid,qualified_candidate=''):
      atomic_restore_roots(prepared_restore,backup/'restore.journal.json')
      r['rollback']['data_restored']=True;r['rollback']['restored_tree_verified']=True
     assert {f:digest_file(f) for f in p['compose']}==source_hash,'compose changed; automatic recreation blocked'
+    if pg_before and not candidate_started and not pg_restart_attempted and offline_group_trees:
+     pg_verify_untouched(offline_group_trees);r['rollback']['offline_group_data_untouched']=True
+    if pg_before:pg_start(p,pg_before,backup/'postgres-start-rollback.log')
     direct=restore_original_runtime(p,before,old,command,backup)
     r['rollback']['direct_original_start']=direct
     r['post_health']=await_health(p);after=inspect(p['name']);r['version_after']=version(p,after);r['image_after']=after['Image']
     if identity_baseline:
      verify_sqlite_identities(identity_baseline,sqlite_identities(p));r['rollback']['sqlite_identities_preserved']=True
-    r['others_unchanged']=witnesses(p['name'])==w
+    if pg_before and pg_baseline:
+     pg_verify_ids(pg_baseline,pg_identities(p),exact=True);r['rollback']['postgres_identities_restored']=True;r['rollback']['postgres_image_unchanged']=inspect(pg_before['Id'])['Image']==pg_before['Image']
+    r['others_unchanged']=group_witnesses(p)==w
     good=after['Image']==old and r['others_unchanged'] and mounts_key(after)==mounts_key(before) and runtime_key(after)==runtime_key(before)
     good=good and (not candidate_started or r['rollback'].get('restored_tree_verified',False))
     r['rollback'].update(success=good,restored_image=after['Image'])
     r['controlled_rejection']=stage=='controlled-rejection'
     r['status']='ROLLBACK_REHEARSAL_PASSED' if good and mode=='rehearse' and r['controlled_rejection'] else 'ROLLED_BACK' if good else 'ROLLBACK_FAILED'
    except Exception:r['status']='ROLLBACK_FAILED';r['rollback']['success']=False
-  elif before:r.update(version_after=r.get('version_before'),image_after=old,others_unchanged=witnesses(p['name'])==w)
+  elif before:r.update(version_after=r.get('version_before'),image_after=old,others_unchanged=group_witnesses(p)==w)
  finally:
   r['changed']=changed
   (backup/'result.json').write_text(json.dumps(r,indent=2))
