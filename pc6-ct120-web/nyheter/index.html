@@ -382,15 +382,19 @@ function sourcesFor(code){
   if (v === "fav" && document.getElementById(code)?.classList.contains("ponly")) return all.filter(isF);
   return all.filter(isF).concat(all.filter(p => !isF(p)));
 }
-function renderSources(code){
+// Kildene i en skjult boks (annen fane) bygges først når boksen vises (layout() tar dem da), så en fane bygger bare sine egne.
+const DIRTY = new Set();
+function renderSources(code, now){
   const s = document.getElementById(code); if (!s) return;
+  if (!now && getComputedStyle(s).display === "none") { DIRTY.add(code); return; }
+  DIRTY.delete(code);
   const all = sourcesFor(code), nf = all.filter(p => fpap().has(code + "|" + p.name)).length, n = xMax() && Math.max(xMax(), nf), show = n ? all.slice(0, n) : all;
   const box = s.querySelector(":scope > .papers");
   box.innerHTML = papersHtml(show, code);
   box.style.display = show.length ? "" : "none";
   s.querySelector("h2 .cnt").textContent = show.length < all.length ? `${show.length} of ${all.length} sources` : `${all.length} source${all.length === 1 ? "" : "s"}`;
 }
-const renderAllSources = () => Object.keys(MAIN).forEach(renderSources);
+const renderAllSources = () => Object.keys(MAIN).forEach(c => renderSources(c));
 // 📊 Bruksmåling: små hendelser til /nyheter/ping (nginx logger dem, fetch.py lager usage.json, vist i bruk.html).
 // Ingen innhold, bare hendelse, økt-id for denne fanen, skjermbredde og tall.
 const SID = Math.random().toString(36).slice(2, 8);
@@ -565,6 +569,7 @@ function layout(force){
   const main = document.getElementById("main");
   const secs = [...main.querySelectorAll("section")].sort((a, b) => +a.dataset.i - +b.dataset.i);
   const all = arrange(secs);
+  if (DIRTY.size) secs.forEach(s => { if (DIRTY.has(s.id) && getComputedStyle(s).display !== "none") renderSources(s.id, true); });
   const n = Math.max(1, Math.floor((main.clientWidth + 10) / (340 * (store("zoom") || (innerWidth < 760 ? 1 : 1.2)))));
   if (!secs.length || (n === lastCols && !force)) return;
   lastCols = n;
@@ -616,7 +621,7 @@ async function checkVersion(){
   } catch(e) {}
 }
 // Bare oppdater mens fanen er synlig; ved retur etter lengre fravær oppdateres den én gang, litt etter at fanen er vist
-const REFRESH = 10 * 60 * 1000;
+const REFRESH = 30 * 60 * 1000;  // data.json lages hvert 30. min; bruksloggen (18. des) viste korte besøk, så 10 min var bortkastet
 let SHOWN = Date.now(), HIDDEN = 0;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { saveAnchor(); HIDDEN = Date.now(); ping("hide", {vis: Math.round((HIDDEN - SHOWN) / 1000)}); return; }

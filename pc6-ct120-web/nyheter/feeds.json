@@ -2869,11 +2869,6 @@
      "lean": "ytre venstre"
     },
     {
-     "name": "Washington Institute",
-     "url": "https://washingtoninstitute.org/",
-     "lean": "sentrum"
-    },
-    {
      "name": "The Syrian Observer",
      "url": "https://syrianobserver.com/",
      "lean": "sentrum"
@@ -4713,11 +4708,6 @@
      "name": "Faktograf",
      "url": "https://faktograf.hr/",
      "lean": "sentrum"
-    },
-    {
-     "name": "HINA",
-     "url": "https://hina.hr/",
-     "lean": "statlig"
     },
     {
      "name": "Total Croatia News",
@@ -6950,11 +6940,6 @@
      "name": "The Narwhal",
      "url": "https://thenarwhal.ca/",
      "lean": "venstre"
-    },
-    {
-     "name": "The Hill Times",
-     "url": "https://hilltimes.com/",
-     "lean": "sentrum"
     },
     {
      "name": "Sportsnet",
@@ -9210,12 +9195,6 @@
      "lang": "en"
     },
     {
-     "name": "Arab Finance",
-     "url": "https://arabfinance.com/",
-     "lean": "sentrum",
-     "lang": "en"
-    },
-    {
      "name": "Enterprise",
      "url": "https://enterprise.press/",
      "lean": "sentrum",
@@ -10243,11 +10222,6 @@
      "lean": "statlig"
     },
     {
-     "name": "Cubasí",
-     "url": "https://cubasi.cu/",
-     "lean": "statlig"
-    },
-    {
      "name": "Prensa Latina",
      "url": "https://prensa-latina.cu/",
      "lean": "statlig"
@@ -10712,11 +10686,6 @@
      "lean": "sentrum"
     },
     {
-     "name": "Mwakilishi",
-     "url": "https://mwakilishi.com/",
-     "lean": "sentrum"
-    },
-    {
      "name": "The Elephant",
      "url": "https://theelephant.info/",
      "lean": "venstre"
@@ -11060,11 +11029,6 @@
     {
      "name": "Publinews",
      "url": "https://publinews.gt/",
-     "lean": "sentrum"
-    },
-    {
-     "name": "La Hora",
-     "url": "https://lahora.gt/",
      "lean": "sentrum"
     },
     {
@@ -11706,11 +11670,6 @@
      "name": "Ada Derana",
      "url": "https://www.adaderana.lk/",
      "lean": "sentrum"
-    },
-    {
-     "name": "Colombo Telegraph",
-     "url": "https://www.colombotelegraph.com/index.php/feed/",
-     "lean": "venstre"
     }
    ],
    "tier": 2,
@@ -12382,11 +12341,6 @@
      "lean": "sentrum"
     },
     {
-     "name": "Uganda Radio Network",
-     "url": "https://ugandaradionetwork.net/",
-     "lean": "sentrum"
-    },
-    {
      "name": "NTV Uganda",
      "url": "https://ntv.co.ug/",
      "lean": "sentrum"
@@ -12468,11 +12422,6 @@
    "region": "afrika",
    "extra": [
     {
-     "name": "The Sunday Mail",
-     "url": "https://sundaymail.co.zw/",
-     "lean": "statlig"
-    },
-    {
      "name": "ZimEye",
      "url": "https://zimeye.net/",
      "lean": "opposisjon"
@@ -12521,11 +12470,6 @@
      "name": "CITE",
      "url": "https://cite.org.zw/",
      "lean": "sentrum"
-    },
-    {
-     "name": "H-Metro",
-     "url": "https://hmetro.co.zw/",
-     "lean": "statlig"
     }
    ]
   },
@@ -12687,11 +12631,6 @@
      "url": "https://cameroonnewsagency.com/",
      "lean": "sentrum",
      "lang": "en"
-    },
-    {
-     "name": "CRTV",
-     "url": "https://crtv.cm/",
-     "lean": "statlig"
     },
     {
      "name": "Investir au Cameroun",
@@ -15688,12 +15627,6 @@
      "added": true
     },
     {
-     "name": "r/politics",
-     "url": "https://www.reddit.com/r/politics",
-     "lean": "venstre",
-     "added": true
-    },
-    {
      "name": "patriots.win",
      "url": "https://patriots.win/",
      "lean": "ytre høyre"
@@ -15897,10 +15830,6 @@
      "url": "https://www.autocar.co.uk/rss"
     },
     {
-     "name": "The Benz Report",
-     "url": "https://www.benzreport.com/"
-    },
-    {
      "name": "Electrek",
      "url": "https://electrek.co/",
      "added": true
@@ -16096,12 +16025,6 @@
      "added": true
     },
     {
-     "name": "Alexandria Ocasio-Cortez (@AOC)",
-     "url": "https://x.com/AOC",
-     "lean": "venstre",
-     "added": true
-    },
-    {
      "name": "Elon Musk (@elonmusk)",
      "url": "https://x.com/elonmusk",
      "lean": "høyre",
@@ -16118,13 +16041,6 @@
      "url": "https://x.com/disclosetv",
      "lean": "ytre høyre",
      "added": true
-    },
-    {
-     "name": "NRK Nyheter (@nrknyheter)",
-     "url": "https://x.com/nrknyheter",
-     "lean": "allmenn",
-     "added": true,
-     "lang": "no"
     }
    ]
   },

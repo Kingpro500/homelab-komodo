@@ -100,9 +100,11 @@ def get(url, timeout=20):
                 return r.read()
         except urllib.error.HTTPError as e:
             if e.code == 429 and google and attempt == 1:
-                log("429 fra Google, venter 60 s")
+                # alle tråder venter: skyv neste tillatte Google-kall 90 s fram (før spurte de andre videre hvert GOOGLE_GAP og fikk nye 429)
                 with _google_lock:
-                    time.sleep(60)
+                    if _last_google < time.time():
+                        log("429 fra Google, alle Google-kall venter 90 s")
+                    _last_google = max(_last_google, time.time() + 90)
                 continue
             raise
 
