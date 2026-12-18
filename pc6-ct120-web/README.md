@@ -204,3 +204,4 @@ Rogers egen internettbruk sett med en sporers øyne: hvilke tjenester og nettste
 - Servere/CT-er (IP fra .100 og opp uten oppføring, og `kind: server`) tas ikke med. Andre i husstanden vises bare som totaler.
 - «Interaktive minutter» = minutter der en enhet slo opp minst 3 ulike nettsteder; «kontakt-minutter» = minutter med minst ett oppslag mot en tjeneste. Begge er grove mål.
 - Første oppstart leser hele Pi-hole-historikken (91 dager, ca. 26 mill. oppslag fra begge) i klumper på 50 000; deretter bare nye oppslag. Kildene flettes i tidsrekkefølge så en enhet som bruker begge Pi-hole-ene ikke telles dobbelt.
+- CT103-databasen startet som en kopi av CT101 (radene er like til og med id 1618047, 19.10.2026). `SOURCES` har derfor `@1618047` for CT103, så den delte historikken bare telles én gang. `DB_VERSION` i `aggregate.py` økes når aggregatene skal bygges på nytt; da tømmer containeren selv `nettbruk.db` og leser Pi-hole-historikken på nytt.

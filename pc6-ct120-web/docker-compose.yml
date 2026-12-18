@@ -61,7 +61,8 @@ services:
       TZ: Europe/Oslo
       INTERVAL: "300"
       KEEP_DAYS: "400"
-      SOURCES: "ct101=http://10.0.0.115:8095,ct103=http://10.0.0.118:8095"
+      # @1618047: CT103 startet som kopi av CT101; rader til og med den id-en er like og leses bare fra CT101
+      SOURCES: "ct101=http://10.0.0.115:8095,ct103=http://10.0.0.118:8095@1618047"
     mem_limit: 384m
     volumes:
       - ./nettbruk:/app:ro
