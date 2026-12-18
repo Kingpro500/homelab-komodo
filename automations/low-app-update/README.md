@@ -53,3 +53,5 @@ Fixed profile for `ghcr.io/netalertx/netalertx:latest` (previous `:26.10.0` allo
 NetAlertX runs with `network_mode: host`. The engine allows this only for profiles listed in `HOST_PROFILES` that set `network_profile: host`. Source and actual `HostConfig.NetworkMode` must be `host`, the only attached network must be `host`, and its `NetworkID` must equal `docker network inspect host`. No ports or networks may be declared. All other profiles keep the bridge guard (host/none/container modes rejected). Env, caps, mounts, read-only root, user and published ports are still compared against the running container; rollback restarts only the target.
 
 Entries in the n8n validator and forced-SSH `ALLOWED` are exactly `netalertx-340` with `rehearse|apply|enable|qualify` and a numeric execution ID. Not enabled for daily runs.
+
+- alertmanager-104: eksakt eksisterende Compose-prosjekt og tjeneste; bare image overstyres til prom/alertmanager:latest. Eksisterende navngitt datavolum sikkerhetskopieres og tilbakeføres; konfigurasjonen er skrivebeskyttet. Naboer berøres ikke. Kvalifisering i faktisk n8n-kjøring kreves før daglig innmelding.

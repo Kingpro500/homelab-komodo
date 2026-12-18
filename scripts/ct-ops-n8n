@@ -18,6 +18,7 @@ ALLOWED.append(r"low-app-update gui-app-batch qualify \d+")
 ALLOWED.append(r"low-app-update seerr-210 (?:rehearse|apply|enable|qualify) \d+")
 ALLOWED.append(r"low-app-update metube (?:rehearse|apply|enable|qualify) \d+")
 ALLOWED.append(r"low-app-update netalertx-340 (?:rehearse|apply|enable|qualify) \d+")
+ALLOWED.append(r"low-app-update alertmanager-104 (?:rehearse|apply|enable|qualify) \d+")
 raw = os.environ.get("SSH_ORIGINAL_COMMAND", "")
 cmd = re.sub(r"^\s*cd\s+\S+\s*(?:;|&&)\s*", "", raw).strip()
 try:
