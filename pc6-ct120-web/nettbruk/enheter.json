@@ -1,51 +1,475 @@
 {
-  "_om": "Enhetsnavn for nettbruk-siden, etter IP (Pi-hole ser bare IP-adressen; MAC-ene er skjult bak Docker). Hentet fra NetAlertX (CT126) og nettverkskartet 18.12.2026. DHCP-adresser kan flytte seg, så historikk knyttes til den enheten som har adressen nå. kind: personlig | smarthjem | server. owner: roger | andre | felles | ukjent. Enheter med owner 'andre' vises bare som totaler, uten domener (personvern for andre i husstanden). Ukjente adresser under .100 regnes som 'ukjent' personlig enhet, fra .100 og opp som server (tas ikke med).",
-  "devices": {
-    "10.0.0.3":  {"name": "Tessera Stue (ESP-panel)", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.4":  {"name": "Sonos", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.5":  {"name": "ESP", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.6":  {"name": "Easee elbillader", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.7":  {"name": "Home Assistant", "kind": "server", "owner": "felles"},
-    "10.0.0.8":  {"name": "Google Nest", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.9":  {"name": "Philips Hue Bridge", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.10": {"name": "Sonos", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.11": {"name": "ESP (esp-2f9389)", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.12": {"name": "iPhone «1-iphone-r»", "kind": "personlig", "owner": "ukjent"},
-    "10.0.0.13": {"name": "Sonos", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.14": {"name": "Mac mini (virtuell)", "kind": "personlig", "owner": "roger"},
-    "10.0.0.15": {"name": "Sonos", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.16": {"name": "Sonos", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.18": {"name": "Rogers iPad", "kind": "personlig", "owner": "roger"},
-    "10.0.0.19": {"name": "iPhone/iPad (skiftende adresse)", "kind": "personlig", "owner": "ukjent"},
-    "10.0.0.20": {"name": "Rogers Mac mini", "kind": "personlig", "owner": "roger"},
-    "10.0.0.21": {"name": "Google Nest", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.22": {"name": "iPhone (privat MAC) .22", "kind": "personlig", "owner": "ukjent"},
-    "10.0.0.23": {"name": "Google Nest .23", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.24": {"name": "Google Nest", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.25": {"name": "Google Nest .25", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.26": {"name": "Tessera Stue 10 (ESP-panel)", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.27": {"name": "ESP", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.28": {"name": "Xiaomi luftrenser", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.30": {"name": "Google Nest .30", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.31": {"name": "iPhone (privat MAC) .31", "kind": "personlig", "owner": "ukjent"},
-    "10.0.0.32": {"name": "Noras MacBook Air", "kind": "personlig", "owner": "andre"},
-    "10.0.0.33": {"name": "Brother-skriver", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.34": {"name": "Vikunja (CT400)", "kind": "server", "owner": "felles"},
-    "10.0.0.35": {"name": "MacBook Air", "kind": "personlig", "owner": "ukjent"},
-    "10.0.0.36": {"name": "(virtuell) .36", "kind": "server", "owner": "felles"},
-    "10.0.0.37": {"name": "Dreame robotstøvsuger", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.38": {"name": "Google Nest/Chromecast .38", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.39": {"name": "Tessera Sov 2 (ESP-panel)", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.40": {"name": "iPhone (privat MAC) .40", "kind": "personlig", "owner": "ukjent"},
-    "10.0.0.41": {"name": "Mac mini (privat MAC) .41", "kind": "personlig", "owner": "ukjent"},
-    "10.0.0.42": {"name": "iPhone (privat MAC) .42", "kind": "personlig", "owner": "ukjent"},
-    "10.0.0.43": {"name": "Noras iPhone", "kind": "personlig", "owner": "andre"},
-    "10.0.0.44": {"name": "Tessera Stue 10 (ESP-panel)", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.45": {"name": "(virtuell) .45", "kind": "server", "owner": "felles"},
-    "10.0.0.46": {"name": "Sonos Lampe", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.52": {"name": "Google Nest", "kind": "smarthjem", "owner": "felles"},
-    "10.0.0.84": {"name": "Apple-enhet .84", "kind": "personlig", "owner": "ukjent"},
-    "10.0.0.110": {"name": "PlayStation 5", "kind": "personlig", "owner": "felles"},
-    "10.0.0.111": {"name": "B_PC (ASUS)", "kind": "personlig", "owner": "ukjent"}
+ "_om": "Enhetsnavn for nettbruk-siden. Nøkkel = MAC (fra NetAlertX CT126 18.12.2026) eller IP. Aggregatoren slår opp hvilken MAC som hadde IP-en på tidspunktet i OPNsense sine DHCP-tildelinger (Kea DHCP4_LEASE_ALLOC/REUSE i VictoriaLogs CT135, fra 18.11.2026; lagres i nettbruk.db). Før første kjente tildeling for en IP antas den første MAC-en. IP-oppføringene under brukes bare for adresser uten DHCP-historikk (statiske, eller før loggen startet). MAC-er som starter med bc:24:11 (Proxmox) er servere. kind: personlig | smarthjem | server. owner: roger | andre | felles | ukjent. owner 'andre' vises bare som totaler (personvern for andre i husstanden).",
+ "devices": {
+  "4c:20:b8:a8:52:d6": {
+   "name": "Rogers Mac mini",
+   "kind": "personlig",
+   "owner": "roger"
+  },
+  "9c:e6:5e:92:e8:4e": {
+   "name": "Rogers iPad",
+   "kind": "personlig",
+   "owner": "roger"
+  },
+  "84:8c:8d:e2:d7:f0": {
+   "name": "iPhone «1-iphone-r»",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "d6:d2:ad:77:f6:e3": {
+   "name": "iPhone (privat MAC d6:d2)",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "d2:1f:92:3b:a0:9c": {
+   "name": "iPhone (privat MAC d2:1f)",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "02:7f:a4:03:e0:e2": {
+   "name": "iPhone (privat MAC 02:7f)",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "f6:71:a9:04:7f:a8": {
+   "name": "iPhone (privat MAC f6:71)",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "12:78:80:05:3a:0c": {
+   "name": "iPhone (privat MAC 12:78)",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "8a:ca:f2:23:63:12": {
+   "name": "iPad (privat MAC 8a:ca)",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "06:33:f3:3d:60:25": {
+   "name": "MacBook Air (privat MAC 06:33)",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "0a:f9:94:08:4a:07": {
+   "name": "Mac mini (privat MAC 0a:f9)",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "be:ad:ed:05:7f:99": {
+   "name": "Mac mini (privat MAC be:ad)",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "e6:50:65:36:db:be": {
+   "name": "Ukjent enhet (privat MAC e6:50)",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "60:cf:84:a3:dc:23": {
+   "name": "B_PC (ASUS)",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "0c:70:43:4d:95:3b": {
+   "name": "PlayStation 5",
+   "kind": "personlig",
+   "owner": "felles"
+  },
+  "ec:74:8c:97:de:de": {
+   "name": "PlayStation 5",
+   "kind": "personlig",
+   "owner": "felles"
+  },
+  "0c:e4:41:ed:4b:6a": {
+   "name": "Noras MacBook Air",
+   "kind": "personlig",
+   "owner": "andre"
+  },
+  "64:0c:91:b1:54:e3": {
+   "name": "Noras iPhone",
+   "kind": "personlig",
+   "owner": "andre"
+  },
+  "78:28:ca:17:bc:92": {
+   "name": "Sonos Lampe",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "48:a6:b8:f4:b4:64": {
+   "name": "Sonos",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "78:28:ca:15:6b:80": {
+   "name": "Sonos",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "48:a6:b8:b0:88:62": {
+   "name": "Sonos",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "78:28:ca:80:48:54": {
+   "name": "Sonos",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "78:28:ca:b5:e0:6a": {
+   "name": "Sonos",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "38:42:0b:2b:6b:ce": {
+   "name": "Sonos",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "70:c9:32:bf:bb:d6": {
+   "name": "Dreame robotstøvsuger",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "48:27:e2:0f:5f:ac": {
+   "name": "ESP (48:27)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "ec:da:3b:93:d8:f6": {
+   "name": "ESP (ec:da)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "3c:71:bf:2f:93:89": {
+   "name": "ESP (esp-2f9389)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "28:84:85:85:fd:30": {
+   "name": "Tessera Sov 2 (ESP-panel)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "1c:db:d4:76:da:34": {
+   "name": "Tessera Stue (ESP-panel)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10:20:ba:f3:c7:48": {
+   "name": "Tessera Stue 10 (ESP-panel)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "94:b5:55:20:3e:88": {
+   "name": "Easee elbillader",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "38:86:f7:b0:eb:68": {
+   "name": "Google Nest/Chromecast (38:86)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "ac:67:84:23:2b:14": {
+   "name": "Google Nest (ac:67:..:2b:14)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "ac:67:84:1a:0d:a5": {
+   "name": "Google Nest (ac:67:..:0d:a5)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "ac:67:84:0e:3e:86": {
+   "name": "Google Nest (ac:67:..:3e:86)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "d8:eb:46:96:de:3e": {
+   "name": "Google Nest (d8:eb:..:de:3e)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "d8:eb:46:7a:3d:92": {
+   "name": "Google Nest (d8:eb:..:3d:92)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "5c:e5:0c:a3:36:8d": {
+   "name": "Xiaomi luftrenser",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "ec:b5:fa:12:10:17": {
+   "name": "Philips Hue Bridge",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "00:22:58:71:74:21": {
+   "name": "Brother-skriver",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "02:64:ab:76:ef:ed": {
+   "name": "Home Assistant",
+   "kind": "server",
+   "owner": "felles"
+  },
+  "1c:bf:ce:be:49:9c": {
+   "name": "rogers-mac-mini (Proxmox-node-maskinvare)",
+   "kind": "server",
+   "owner": "felles"
+  },
+  "74:ac:b9:d0:21:64": {
+   "name": "EdgeSwitch",
+   "kind": "server",
+   "owner": "felles"
+  },
+  "78:8a:20:d0:87:21": {
+   "name": "UniFi AC Pro",
+   "kind": "server",
+   "owner": "felles"
+  },
+  "74:f9:2c:98:a8:00": {
+   "name": "USW Flex 2.5G",
+   "kind": "server",
+   "owner": "felles"
+  },
+  "f0:9f:c2:66:7b:63": {
+   "name": "EdgeRouter X",
+   "kind": "server",
+   "owner": "felles"
+  },
+  "10.0.0.3": {
+   "name": "Tessera Stue (ESP-panel)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.4": {
+   "name": "Sonos",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.5": {
+   "name": "ESP",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.6": {
+   "name": "Easee elbillader",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.7": {
+   "name": "Home Assistant",
+   "kind": "server",
+   "owner": "felles"
+  },
+  "10.0.0.8": {
+   "name": "Google Nest",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.9": {
+   "name": "Philips Hue Bridge",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.10": {
+   "name": "Sonos",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.11": {
+   "name": "ESP (esp-2f9389)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.12": {
+   "name": "iPhone «1-iphone-r»",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "10.0.0.13": {
+   "name": "Sonos",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.14": {
+   "name": "Mac mini (virtuell)",
+   "kind": "personlig",
+   "owner": "roger"
+  },
+  "10.0.0.15": {
+   "name": "Sonos",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.16": {
+   "name": "Sonos",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.18": {
+   "name": "Rogers iPad",
+   "kind": "personlig",
+   "owner": "roger"
+  },
+  "10.0.0.19": {
+   "name": "iPhone/iPad (skiftende adresse)",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "10.0.0.20": {
+   "name": "Rogers Mac mini",
+   "kind": "personlig",
+   "owner": "roger"
+  },
+  "10.0.0.21": {
+   "name": "Google Nest",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.22": {
+   "name": "iPhone (privat MAC) .22",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "10.0.0.23": {
+   "name": "Google Nest .23",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.24": {
+   "name": "Google Nest",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.25": {
+   "name": "Google Nest .25",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.26": {
+   "name": "Tessera Stue 10 (ESP-panel)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.27": {
+   "name": "ESP",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.28": {
+   "name": "Xiaomi luftrenser",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.30": {
+   "name": "Google Nest .30",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.31": {
+   "name": "iPhone (privat MAC) .31",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "10.0.0.32": {
+   "name": "Noras MacBook Air",
+   "kind": "personlig",
+   "owner": "andre"
+  },
+  "10.0.0.33": {
+   "name": "Brother-skriver",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.34": {
+   "name": "Vikunja (CT400)",
+   "kind": "server",
+   "owner": "felles"
+  },
+  "10.0.0.35": {
+   "name": "MacBook Air",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "10.0.0.36": {
+   "name": "(virtuell) .36",
+   "kind": "server",
+   "owner": "felles"
+  },
+  "10.0.0.37": {
+   "name": "Dreame robotstøvsuger",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.38": {
+   "name": "Google Nest/Chromecast .38",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.39": {
+   "name": "Tessera Sov 2 (ESP-panel)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.40": {
+   "name": "iPhone (privat MAC) .40",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "10.0.0.41": {
+   "name": "Mac mini (privat MAC) .41",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "10.0.0.42": {
+   "name": "iPhone (privat MAC) .42",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "10.0.0.43": {
+   "name": "Noras iPhone",
+   "kind": "personlig",
+   "owner": "andre"
+  },
+  "10.0.0.44": {
+   "name": "Tessera Stue 10 (ESP-panel)",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.45": {
+   "name": "(virtuell) .45",
+   "kind": "server",
+   "owner": "felles"
+  },
+  "10.0.0.46": {
+   "name": "Sonos Lampe",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.52": {
+   "name": "Google Nest",
+   "kind": "smarthjem",
+   "owner": "felles"
+  },
+  "10.0.0.84": {
+   "name": "Apple-enhet .84",
+   "kind": "personlig",
+   "owner": "ukjent"
+  },
+  "10.0.0.110": {
+   "name": "PlayStation 5",
+   "kind": "personlig",
+   "owner": "felles"
+  },
+  "10.0.0.111": {
+   "name": "B_PC (ASUS)",
+   "kind": "personlig",
+   "owner": "ukjent"
   }
+ }
 }
