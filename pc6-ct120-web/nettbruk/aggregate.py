@@ -1,0 +1,487 @@
+"""Nettbruk: Rogers egen internettbruk sett med en sporers øyne (http://10.0.0.124:3020/nettbruk/).
+
+Henter DNS-oppslag fra Pi-hole-leserne (pihole/leser.py i Pi-hole-stackene, skrivebeskyttet),
+slår sammen kildene i tidsrekkefølge, og lagrer bare aggregater i /data/nettbruk.db:
+  daily  (dag, enhet, nettsted)  -> oppslag, blokkert, sporing, aktive minutter
+  hourly (time, enhet)           -> oppslag, blokkert, sporing, aktive minutter
+  trk    (dag, enhet, sporer)    -> oppslag, blokkert
+Hvert INTERVAL sekund skrives /data/data.json, som siden (index.html) og Claude leser.
+Servere (CT-er, Proxmox) tas ikke med. Ingenting sendes ut av huset. Bare standardbibliotek.
+"""
+import json
+import os
+import re
+import sqlite3
+import time
+import urllib.request
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+
+APP = os.environ.get("APP_DIR", "/app")
+DATA = os.environ.get("DATA_DIR", "/data")
+SOURCES = [s.split("=", 1) for s in os.environ.get("SOURCES", "ct101=http://10.0.0.115:8095,ct103=http://10.0.0.118:8095").split(",") if "=" in s]
+INTERVAL = int(os.environ.get("INTERVAL", "300"))
+CHUNK = int(os.environ.get("CHUNK", "50000"))
+KEEP_DAYS = int(os.environ.get("KEEP_DAYS", "400"))
+BLOCKED = {1, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 18}  # Pi-hole FTL-status som betyr blokkert
+LOCAL_SUFFIX = (".lan.local", ".local", ".arpa", ".internal", ".lan", ".localdomain", ".home", ".localhost")
+SLD = {"co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "net.au", "co.nz", "co.jp", "ne.jp", "com.br", "com.ar", "com.mx", "co.kr", "com.tr", "co.in",
+       "co.za", "com.cn", "com.hk", "com.tw", "com.sg", "co.il", "com.pk", "com.py", "com.pl", "eu.org", "github.io", "appspot.com", "blogspot.com"}
+DB = os.path.join(DATA, "nettbruk.db")
+
+
+def log(*a):
+    print(time.strftime("%Y-%m-%d %H:%M:%S"), *a, flush=True)
+
+
+def load(name):
+    with open(os.path.join(APP, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ---------- klassifisering ----------
+class Classifier:
+    def __init__(self):
+        t = load("tjenester.json")
+        self.map = {}
+        for name, cat, doms in t["services"]:
+            for d in doms:
+                self.map[d] = ("svc", name, cat)
+        for d in t["infra"]:
+            self.map[d] = ("infra", "Infrastruktur/CDN", "Infrastruktur/CDN")
+        for company, doms in t["trackers"].items():  # sporing vinner ved likt domene
+            for d in doms:
+                self.map[d] = ("trk", company, "Sporing/reklame")
+        self.cache = {}
+
+    def match(self, dom):
+        r = self.cache.get(dom)
+        if r is None:
+            parts = dom.split(".")
+            r = ("", "", "")
+            for i in range(len(parts)):
+                hit = self.map.get(".".join(parts[i:]))
+                if hit:
+                    r = hit + (".".join(parts[i:]),)
+                    break
+            if len(self.cache) > 300000:
+                self.cache.clear()
+            self.cache[dom] = r
+        return r
+
+
+def site_of(dom):
+    p = dom.split(".")
+    if len(p) >= 3 and ".".join(p[-2:]) in SLD:
+        return ".".join(p[-3:])
+    return ".".join(p[-2:])
+
+
+def is_local(dom):
+    return "." not in dom or dom.endswith(LOCAL_SUFFIX) or dom == "localhost"
+
+
+class Devices:
+    def __init__(self):
+        self.reload()
+
+    def reload(self):
+        self.d = load("enheter.json")["devices"]
+        self.t = time.time()
+
+    def info(self, ip):
+        if time.time() - self.t > 600:
+            self.reload()
+        i = self.d.get(ip)
+        if i:
+            return i
+        try:
+            last = int(ip.rsplit(".", 1)[1])
+        except (ValueError, IndexError):
+            last = 999
+        if not ip.startswith("10.0.0.") or last >= 100:
+            return {"name": ip, "kind": "server", "owner": "felles"}
+        return {"name": f"Ukjent enhet {ip}", "kind": "personlig", "owner": "ukjent"}
+
+
+# ---------- lagring ----------
+def db():
+    c = sqlite3.connect(DB, timeout=30)
+    c.executescript("""
+    pragma journal_mode=wal;
+    create table if not exists cursor(src text primary key, last_id integer);
+    create table if not exists daily(day text, ip text, site text, q integer, blk integer, trk integer, mins integer, primary key(day, ip, site)) without rowid;
+    create table if not exists hourly(hour integer, ip text, q integer, blk integer, trk integer, mins integer, imins integer, primary key(hour, ip)) without rowid;
+    create table if not exists trk(day text, ip text, tdom text, company text, q integer, blk integer, primary key(day, ip, tdom)) without rowid;
+    create table if not exists firstseen(site text primary key, ts integer, ip text) without rowid;
+    """)
+    return c
+
+
+class Agg:
+    """Samler opp i minnet og skriver til SQLite i klumper."""
+
+    def __init__(self, cls, devs):
+        self.cls, self.devs = cls, devs
+        self.reset()
+        self.seen_min = {}      # (ip, site) -> siste minutt telt
+        self.seen_hmin = {}     # ip -> siste minutt telt (enhetens aktive minutter)
+        self.burst = {}         # ip -> [minutt, {nettsteder}, telt] for «interaktive minutter» (>= 3 ulike nettsteder samme minutt)
+        self.first = {}
+
+    def reset(self):
+        self.daily = defaultdict(lambda: [0, 0, 0, 0])
+        self.hourly = defaultdict(lambda: [0, 0, 0, 0, 0])
+        self.trk = {}
+
+    def add(self, ts, status, dom, ip):
+        dom = dom.lower().rstrip(".")
+        if not dom or is_local(dom):
+            return
+        info = self.devs.info(ip)
+        if info["kind"] == "server":
+            return
+        dev = "andre" if info["owner"] == "andre" else ip
+        lt = time.localtime(ts)
+        day = time.strftime("%Y-%m-%d", lt)
+        hour = ts // 3600
+        minute = ts // 60
+        blk = 1 if status in BLOCKED else 0
+        kind, name, cat, *mdom = self.cls.match(dom)
+        is_trk = 1 if (kind == "trk" or blk) else 0
+        h = self.hourly[(hour, dev)]
+        h[0] += 1
+        h[1] += blk
+        h[2] += is_trk
+        if not is_trk and kind != "infra":
+            if self.seen_hmin.get(dev) != minute:
+                self.seen_hmin[dev] = minute
+                h[3] += 1
+            b = self.burst.get(dev)
+            if not b or b[0] != minute:
+                b = self.burst[dev] = [minute, set(), False]
+            if not b[2]:
+                b[1].add(site_of(dom))
+                if len(b[1]) >= 3:
+                    b[2] = True
+                    h[4] += 1
+        if dev == "andre":  # bare totaler for andre i husstanden
+            return
+        site = site_of(dom)
+        dd = self.daily[(day, dev, site)]
+        dd[0] += 1
+        dd[1] += blk
+        dd[2] += is_trk
+        if self.seen_min.get((dev, site)) != minute:
+            self.seen_min[(dev, site)] = minute
+            dd[3] += 1
+        if is_trk:
+            if kind == "trk":
+                tdom, company = mdom[0], name
+            else:  # blokkert av Pi-hole uten å stå i listen: vis de tre siste leddene (uten tall), selskap etter tjenesten
+                p = dom.split(".")[-3:] if len(dom.split(".")) > 2 else dom.split(".")
+                p[0] = re.sub(r"\d+", "", p[0]) or p[0]
+                tdom = ".".join(p)
+                company = name if kind == "svc" else site
+            t = self.trk.setdefault((day, dev, tdom), [company, 0, 0])
+            t[1] += 1
+            t[2] += blk
+        if site not in self.first:
+            self.first[site] = (ts, dev)
+
+    def flush(self, c):
+        c.executemany("""insert into daily values(?,?,?,?,?,?,?) on conflict(day,ip,site) do update set
+            q=q+excluded.q, blk=blk+excluded.blk, trk=trk+excluded.trk, mins=mins+excluded.mins""",
+                      [(k[0], k[1], k[2], *v) for k, v in self.daily.items()])
+        c.executemany("""insert into hourly values(?,?,?,?,?,?,?) on conflict(hour,ip) do update set
+            q=q+excluded.q, blk=blk+excluded.blk, trk=trk+excluded.trk, mins=mins+excluded.mins, imins=imins+excluded.imins""",
+                      [(k[0], k[1], *v) for k, v in self.hourly.items()])
+        c.executemany("""insert into trk values(?,?,?,?,?,?) on conflict(day,ip,tdom) do update set
+            q=q+excluded.q, blk=blk+excluded.blk""", [(k[0], k[1], k[2], *v) for k, v in self.trk.items()])
+        c.executemany("insert or ignore into firstseen values(?,?,?)", [(s, v[0], v[1]) for s, v in self.first.items()])
+        self.first = {}
+        self.reset()
+        if len(self.seen_min) > 200000:
+            self.seen_min.clear()
+
+
+# ---------- henting ----------
+def fetch(base, after):
+    req = urllib.request.Request(f"{base}/rows?after={after}&limit={CHUNK}")
+    with urllib.request.urlopen(req, timeout=120) as r:
+        nxt = int(r.headers.get("X-Next", after))
+        rows = []
+        for ln in r.read().decode("utf-8", "replace").splitlines():
+            p = ln.split("\t")
+            if len(p) == 6:
+                rows.append((int(p[0]), int(p[1]), int(p[3]), p[4], p[5]))
+    return rows, nxt
+
+
+def ingest(c, agg):
+    """Fletter kildene i tidsrekkefølge, så aktive minutter ikke telles dobbelt når en enhet bruker begge Pi-hole-ene."""
+    cur = dict(c.execute("select src, last_id from cursor").fetchall())
+    st = {n: {"base": b, "next": cur.get(n, 0), "last": cur.get(n, 0), "buf": [], "done": False, "ok": True} for n, b in SOURCES}
+    total, t0, logged = 0, time.time(), 0
+    while True:
+        for name, s in st.items():
+            if s["buf"] or s["done"]:
+                continue
+            try:
+                rows, nxt = fetch(s["base"], s["next"])
+            except Exception as e:
+                log(f"{name}: henting feilet ({type(e).__name__}: {e}) – prøver igjen neste runde")
+                s["done"], s["ok"] = True, False
+                continue
+            s["next"] = nxt
+            if rows:
+                s["buf"] = rows
+            else:  # ingenting mer nå; hopp over id-er som bare var PTR o.l.
+                s["done"] = True
+                s["last"] = max(s["last"], nxt)
+        live = [s for s in st.values() if s["buf"]]
+        if not live:
+            break
+        # vannmerke: eldste «siste tidspunkt» blant kilder som kan ha mer å hente
+        lim = [s["buf"][-1][1] for s in live if not s["done"]]
+        wm = min(lim) if lim else float("inf")
+        batch = []
+        for s in live:
+            k = 0
+            while k < len(s["buf"]) and s["buf"][k][1] <= wm:
+                k += 1
+            if k:
+                batch.extend(s["buf"][:k])
+                s["last"] = s["buf"][k - 1][0]
+                s["buf"] = s["buf"][k:]
+        batch.sort(key=lambda r: r[1])
+        for _id, ts, status, dom, ip in batch:
+            agg.add(ts, status, dom, ip)
+        total += len(batch)
+        agg.flush(c)
+        for name, s in st.items():
+            if s["ok"]:
+                c.execute("insert into cursor values(?,?) on conflict(src) do update set last_id=excluded.last_id", (name, s["last"]))
+        c.commit()
+        if total - logged >= CHUNK * 10:
+            logged = total
+            log(f"… {total} oppslag lest ({int(time.time() - t0)} s)")
+    return total, {n: s["ok"] for n, s in st.items()}
+
+
+# ---------- rapport ----------
+def write_json(c, cls, devs, src_ok):
+    now = datetime.now()
+    today = now.strftime("%Y-%m-%d")
+    d7 = (now - timedelta(days=6)).strftime("%Y-%m-%d")
+    d30 = (now - timedelta(days=29)).strftime("%Y-%m-%d")
+    p7a, p7b = (now - timedelta(days=13)).strftime("%Y-%m-%d"), (now - timedelta(days=7)).strftime("%Y-%m-%d")
+    first_day = c.execute("select min(day) from daily").fetchone()[0]
+    if not first_day:
+        return
+    names = lambda ip: "Andre i husstanden" if ip == "andre" else devs.info(ip)["name"]
+    dinfo = lambda ip: {"kind": "personlig", "owner": "andre"} if ip == "andre" else devs.info(ip)
+
+    def svc(site):
+        k, name, cat, *_ = cls.match(site)
+        if k == "trk":
+            return name + " (sporing)", "Sporing/reklame"
+        return (name, cat) if k else (site, "Annet")
+
+    allp = [ip for (ip,) in c.execute("select distinct ip from hourly") if ip != "andre" and dinfo(ip)["kind"] == "personlig"]
+    inp = ",".join("?" * len(allp)) or "''"
+
+    # nettsteder (personlige enheter)
+    def sites(since, limit):
+        out = []
+        for site, q, blk, trk, mins, ndev in c.execute(
+                f"select site, sum(q), sum(blk), sum(trk), sum(mins), count(distinct ip) from daily where day>=? and ip in ({inp}) group by site order by sum(mins) desc, sum(q) desc limit ?",
+                (since, *allp, limit)):
+            s, cat = svc(site)
+            out.append({"site": site, "service": s, "category": cat, "queries": q, "blocked": blk, "tracker_queries": trk, "active_min": mins, "devices": ndev})
+        return out
+
+    # tjenester og kategorier (fra alle nettsteder siste 30 d)
+    services, cats = {}, {}
+    for site, ip, q, blk, trk, mins in c.execute("select site, ip, sum(q), sum(blk), sum(trk), sum(mins) from daily where day>=? group by site, ip", (d30,)):
+        if dinfo(ip)["kind"] != "personlig":  # tjenester og brukstid gjelder bare personlige enheter (smarthjem står under enheter)
+            continue
+        s, cat = svc(site)
+        e = services.setdefault(s, {"service": s, "category": cat, "queries": 0, "blocked": 0, "active_min": 0, "devices": set(), "sites": set()})
+        e["queries"] += q
+        e["blocked"] += blk
+        e["active_min"] += mins
+        e["devices"].add(names(ip))
+        e["sites"].add(site)
+        k = cats.setdefault(cat, {"category": cat, "queries": 0, "active_min": 0, "blocked": 0})
+        k["queries"] += q
+        k["active_min"] += mins
+        k["blocked"] += blk
+    svc_list = sorted(services.values(), key=lambda e: (-e["active_min"], -e["queries"]))
+    for e in svc_list:
+        e["devices"] = sorted(e["devices"])
+        e["sites"] = sorted(e["sites"])[:8]
+
+    # enheter
+    devices = []
+    for ip, q, blk, trk in c.execute("select ip, sum(q), sum(blk), sum(trk) from hourly where hour>=? group by ip order by sum(q) desc",
+                                     (int((now - timedelta(days=30)).timestamp()) // 3600,)):
+        info = dinfo(ip)
+        mins, imins = c.execute("select coalesce(sum(mins),0), coalesce(sum(imins),0) from hourly where ip=? and hour>=?", (ip, int((now - timedelta(days=30)).timestamp()) // 3600)).fetchone()
+        e = {"id": ip, "name": names(ip), "kind": info["kind"], "owner": info["owner"], "queries": q, "blocked": blk, "tracker_queries": trk,
+             "tracker_share": round(trk / q, 3) if q else 0, "contact_min": mins, "active_min": imins,
+             "active_min_per_day": round(imins / max(1, min(30, (now - datetime.strptime(first_day, "%Y-%m-%d")).days + 1))), "hourly_active": [0] * 24}
+        for hour, im in c.execute("select hour, imins from hourly where ip=? and hour>=?", (ip, int((now - timedelta(days=30)).timestamp()) // 3600)):
+            e["hourly_active"][time.localtime(hour * 3600).tm_hour] += im
+        if ip != "andre":
+            e["top_services"] = []
+            agg = {}
+            for site, sq, sm in c.execute("select site, sum(q), sum(mins) from daily where ip=? and day>=? group by site", (ip, d30)):
+                s, cat = svc(site)
+                if cat in ("Sporing/reklame", "Infrastruktur/CDN"):
+                    continue
+                a = agg.setdefault(s, [0, 0, cat])
+                a[0] += sm
+                a[1] += sq
+            e["top_services"] = [{"service": s, "category": v[2], "active_min": v[0], "queries": v[1]} for s, v in sorted(agg.items(), key=lambda x: -x[1][0])[:8]]
+            e["top_trackers"] = [{"tracker": t, "company": co, "queries": tq, "blocked": tb} for t, co, tq, tb in c.execute(
+                "select tdom, company, sum(q), sum(blk) from trk where ip=? and day>=? group by tdom order by sum(q) desc limit 8", (ip, d30))]
+            e["unique_trackers"] = c.execute("select count(distinct tdom) from trk where ip=? and day>=?", (ip, d30)).fetchone()[0]
+        devices.append(e)
+
+    # sporere
+    trackers = []
+    for tdom, company, q, blk, ndev in c.execute(
+            "select tdom, company, sum(q), sum(blk), count(distinct ip) from trk where day>=? group by tdom order by sum(q) desc limit 60", (d30,)):
+        per = {names(ip): n for ip, n in c.execute("select ip, sum(q) from trk where tdom=? and day>=? group by ip order by sum(q) desc limit 6", (tdom, d30))}
+        trackers.append({"tracker": tdom, "company": company, "queries": q, "blocked": blk, "blocked_share": round(blk / q, 3) if q else 0, "devices": per})
+    companies = [{"company": co, "queries": q, "blocked": blk, "domains": nd, "devices": ndev} for co, q, blk, nd, ndev in c.execute(
+        "select company, sum(q), sum(blk), count(distinct tdom), count(distinct ip) from trk where day>=? group by company order by sum(q) desc", (d30,))]
+
+    # døgn og uke (siste 30 d, norsk tid)
+    hod = [0] * 24
+    hod_act = [0] * 24
+    week = [[0] * 24 for _ in range(7)]
+    h30 = int((now - timedelta(days=30)).timestamp()) // 3600
+    pers = [ip for (ip,) in c.execute("select distinct ip from hourly where hour>=?", (h30,)) if ip != "andre" and dinfo(ip)["kind"] == "personlig"]
+    ph = ",".join("?" * len(pers)) or "''"
+    for hour, q, mins in c.execute(f"select hour, sum(q), sum(imins) from hourly where hour>=? and ip in ({ph}) group by hour", (h30, *pers)):
+        lt = time.localtime(hour * 3600)
+        hod[lt.tm_hour] += q
+        hod_act[lt.tm_hour] += mins
+        week[lt.tm_wday][lt.tm_hour] += mins
+
+    # per dag, hele perioden
+    daily = []
+    for day, q, blk, trk in c.execute("select day, sum(q), sum(blk), sum(trk) from daily group by day order by day"):
+        daily.append({"day": day, "queries": q, "blocked": blk, "tracker_queries": trk})
+    act = defaultdict(int)
+    for hour, mins in c.execute(f"select hour, sum(imins) from hourly where ip in ({','.join('?' * len(allp)) or chr(39) * 2}) group by hour", allp):
+        act[time.strftime("%Y-%m-%d", time.localtime(hour * 3600))] += mins
+    for d in daily:
+        d["active_min"] = act.get(d["day"], 0)
+
+    # uker per kategori
+    weeks = defaultdict(lambda: defaultdict(int))
+    for day, site, mins in c.execute(f"select day, site, sum(mins) from daily where ip in ({','.join('?' * len(allp)) or chr(39) * 2}) group by day, site", allp):
+        wk = datetime.strptime(day, "%Y-%m-%d").strftime("%G-U%V")
+        weeks[wk][svc(site)[1]] += mins
+    weekly = [{"week": w, **dict(v)} for w, v in sorted(weeks.items())]
+
+    new_sites = [{"site": s, "first_seen": datetime.fromtimestamp(ts).isoformat(timespec="minutes"), "device": names(ip), "service": svc(s)[0]}
+                 for s, ts, ip in c.execute("select f.site, f.ts, f.ip from firstseen f where f.ts>=? and f.ts>=(select min(ts) from firstseen)+7*86400 order by f.ts desc limit 40",
+                                            (int((now - timedelta(days=7)).timestamp()),))]
+
+    tot = lambda since, until="9999": c.execute("select coalesce(sum(q),0), coalesce(sum(blk),0), coalesce(sum(trk),0), coalesce(sum(mins),0), count(distinct site), count(distinct day) from daily where day>=? and day<=?", (since, until)).fetchone()
+    t30, t7, tp7, tall = tot(d30), tot(d7), tot(p7a, p7b), tot(first_day)
+    pct = lambda a, b: round(100 * a / b, 1) if b else 0
+
+    # innsikt i klartekst (for Roger og Claude)
+    ins = []
+    real = [s for s in svc_list if s["category"] not in ("Sporing/reklame", "Infrastruktur/CDN", "Annet")]
+    if real:
+        ins.append("Mest brukte tjenester siste 30 dager (aktive minutter): " + ", ".join(f"{s['service']} ({s['active_min'] // 60} t)" for s in real[:5]) + ".")
+    ins.append(f"{pct(t30[2], t30[0])} % av DNS-oppslagene siste 30 dager gikk til sporing/reklame/analyse; Pi-hole blokkerte {pct(t30[1], t30[0])} % av alle oppslag.")
+    if companies:
+        ins.append("Selskapene som oftest kontaktes for sporing: " + ", ".join(f"{x['company']} ({x['queries']:,})".replace(",", " ") for x in companies[:5]) + ".")
+    pd = [d for d in devices if d["id"] != "andre" and d["queries"] > 500]
+    if pd:
+        w = max(pd, key=lambda d: d["tracker_share"])
+        ins.append(f"Enheten med størst andel sporing: {w['name']} ({round(100 * w['tracker_share'])} % av oppslagene, {w.get('unique_trackers', 0)} ulike sporere).")
+    if sum(hod_act):
+        peak = max(range(24), key=lambda h: hod_act[h])
+        quiet = min(range(24), key=lambda h: hod_act[h])
+        ins.append(f"Mest aktiv kl. {peak:02d}–{(peak + 1) % 24:02d}, roligst kl. {quiet:02d}–{(quiet + 1) % 24:02d} (siste 30 d).")
+        wd = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"]
+        bd = max(range(7), key=lambda i: sum(week[i]))
+        ins.append(f"Travleste ukedag: {wd[bd]}.")
+    if tp7[3]:
+        ins.append(f"Aktive minutter siste 7 dager mot uka før: {'+' if t7[3] >= tp7[3] else ''}{pct(t7[3] - tp7[3], tp7[3])} %.")
+    if new_sites:
+        ins.append("Nye nettsteder siste 7 dager: " + ", ".join(n["site"] for n in new_sites[:8]) + ".")
+
+    out = {
+        "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "period": {"from": first_day, "to": today, "days": tall[5]},
+        "sources": {n: {"ok": ok} for n, ok in src_ok.items()},
+        "for_claude": ("Aggregert DNS-bruk for Rogers hjemmenett fra Pi-hole (CT101 + CT103). 'queries' = DNS-oppslag (A/AAAA/HTTPS), "
+                       "'active_min' for tjenester/nettsteder = minutter med minst ett oppslag dit; for enheter, døgn og uke = «interaktive minutter» (minst 3 ulike nettsteder samme minutt, et grovt mål på at noen faktisk bruker enheten; bakgrunnsapper gir likevel noe støy), "
+                       "'tracker_queries' = oppslag mot kjente sporings-/reklamedomener eller som Pi-hole blokkerte. Toppliste-felt gjelder siste 30 dager, "
+                       "'daily' og 'weekly' hele perioden. Servere er utelatt; 'Andre i husstanden' vises bare som totaler. Enhetsnavn er etter IP i dag (DHCP kan flytte dem). "
+                       "Trafikkmengde (bytes) finnes ikke i denne kilden."),
+        "totals": {"d30": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], t30)),
+                   "d7": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], t7)),
+                   "prev7": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], tp7)),
+                   "all": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], tall))},
+        "insights": ins,
+        "devices": devices,
+        "services": [{**s} for s in svc_list[:60]],
+        "categories": sorted(cats.values(), key=lambda k: -k["active_min"]),
+        "top_sites_30d": sites(d30, 60),
+        "top_sites_7d": sites(d7, 30),
+        "trackers": trackers,
+        "tracker_companies": companies,
+        "hour_of_day": {"queries": hod, "active_min": hod_act},
+        "weekday_hour_active_min": week,
+        "daily": daily,
+        "weekly_active_min_by_category": weekly,
+        "new_sites_7d": new_sites,
+    }
+    tmp = os.path.join(DATA, "data.json.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, os.path.join(DATA, "data.json"))
+
+
+def prune(c):
+    cut = (datetime.now() - timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
+    c.execute("delete from daily where day<?", (cut,))
+    c.execute("delete from trk where day<?", (cut,))
+    c.execute("delete from hourly where hour<?", (int(time.time() - KEEP_DAYS * 86400) // 3600,))
+    c.commit()
+
+
+def main():
+    os.makedirs(DATA, exist_ok=True)
+    cls, devs = Classifier(), Devices()
+    c = db()
+    agg = Agg(cls, devs)
+    log("nettbruk starter; kilder:", ", ".join(f"{n}={b}" for n, b in SOURCES))
+    last_prune = 0
+    while True:
+        t0 = time.time()
+        try:
+            cls = agg.cls = Classifier()  # plukk opp endringer i tjenester.json uten omstart
+            n, ok = ingest(c, agg)
+            write_json(c, cls, devs, ok)
+            if time.time() - last_prune > 86400:
+                prune(c)
+                last_prune = time.time()
+            log(f"runde ferdig: {n} nye oppslag, {int(time.time() - t0)} s")
+        except Exception as e:
+            log("runde feilet:", type(e).__name__, e)
+        time.sleep(max(30, INTERVAL - (time.time() - t0)))
+
+
+if __name__ == "__main__":
+    main()

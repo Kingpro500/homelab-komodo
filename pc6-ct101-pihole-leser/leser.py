@@ -1,0 +1,75 @@
+"""Pi-hole-leser for nettbruk-siden (http://10.0.0.124:3020/nettbruk/).
+
+Leser Pi-hole-databasen SKRIVEBESKYTTET (volumet er montert :ro, SQLite åpnes med mode=ro)
+og gir DNS-oppslag videre til aggregatoren i pc6-ct120-web (containeren nettbruk).
+Endrer ingenting i Pi-hole. Bare standardbibliotek. Svarer bare til adressene i ALLOW.
+
+  GET /health                -> {"max_id": …, "min_ts": …, "max_ts": …}
+  GET /rows?after=ID&limit=N -> TSV: id, tid, type, status, domene, klient (bare A/AAAA/HTTPS)
+                                hodet X-Next forteller hvor neste kall skal starte
+"""
+import json
+import os
+import sqlite3
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+DB = os.environ.get("DB", "/pihole/pihole-FTL.db")
+ALLOW = {a.strip() for a in os.environ.get("ALLOW", "10.0.0.124").split(",") if a.strip()}
+PORT = int(os.environ.get("PORT", "8095"))
+TYPES = "1,2,16"  # A, AAAA, HTTPS – PTR og annen støy tas ikke med
+
+
+def connect():
+    try:
+        c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True, timeout=15)
+        c.execute("select 1 from query_storage limit 1")
+        return c
+    except sqlite3.OperationalError:  # skrivebeskyttet mappe uten -shm: les siste sjekkpunkt
+        return sqlite3.connect(f"file:{DB}?immutable=1", uri=True, timeout=15)
+
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def send(self, code, body, ctype="text/plain; charset=utf-8", headers=None):
+        b = body.encode() if isinstance(body, str) else body
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(b)))
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_GET(self):
+        if self.client_address[0] not in ALLOW:
+            return self.send(403, "forbidden\n")
+        u = urllib.parse.urlparse(self.path)
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
+        try:
+            c = connect()
+            try:
+                if u.path == "/health":
+                    r = c.execute("select max(id), min(timestamp), max(timestamp) from query_storage").fetchone()
+                    return self.send(200, json.dumps({"max_id": r[0], "min_ts": r[1], "max_ts": r[2]}), "application/json")
+                if u.path == "/rows":
+                    after = int(q.get("after", 0))
+                    limit = max(1, min(int(q.get("limit", 20000)), 100000))
+                    top = c.execute("select max(id) from query_storage").fetchone()[0] or 0
+                    rows = c.execute(f"select id, cast(timestamp as int), type, status, domain, client from queries "
+                                     f"where id > ? and id <= ? and type in ({TYPES}) order by id limit ?", (after, top, limit)).fetchall()
+                    nxt = rows[-1][0] if len(rows) == limit else top  # ingen flere treff til og med top
+                    body = "".join(f"{r[0]}\t{r[1]}\t{r[2]}\t{r[3]}\t{(r[4] or '').replace(chr(9), ' ')}\t{r[5]}\n" for r in rows)
+                    return self.send(200, body, headers={"X-Next": str(nxt)})
+            finally:
+                c.close()
+        except Exception as e:
+            return self.send(503, f"{type(e).__name__}: {e}\n")
+        self.send(404, "not found\n")
+
+
+if __name__ == "__main__":
+    print("pihole-leser på port", PORT, "– tillatt:", ", ".join(sorted(ALLOW)), flush=True)
+    ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
