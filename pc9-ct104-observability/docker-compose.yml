@@ -20,7 +20,7 @@ services:
       - ./config/blackbox.yml:/etc/blackbox/config.yml:ro
 
   alertmanager:
-    image: prom/alertmanager:v0.28.1
+    image: prom/alertmanager:latest
     restart: unless-stopped
     command: ["--config.file=/etc/alertmanager/alertmanager.yml"]
     ports: ["9093:9093"]
