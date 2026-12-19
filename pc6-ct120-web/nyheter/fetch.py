@@ -504,6 +504,29 @@ def run_extra(conf, cycle):
         sum(1 for es in out.values() for e in es if not e.get("items")), "uten saker")
 
 
+# Toppstripa øverst på siden: viktigste i Norge (Google News sine toppsaker for Norge, rekkefølgen er Googles vekting),
+# viktigste i Bergen (Google News lokalside for Bergen) og viktigste i verden (Google News World, britisk utgave). 10 av hver.
+TOPBAR = {"bergen": ("https://news.google.com/rss/headlines/section/geo/Bergen?hl=no&gl=NO&ceid=NO:no", "no"),
+          "world": ("https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-GB&gl=GB&ceid=GB:en", "en")}
+
+
+def fetch_topbar(out, prev_tb):
+    tb = {"no": next((c["items"][:10] for c in out if c["code"] == "no"), [])}
+    for k, (url, lang) in TOPBAR.items():
+        try:
+            items = parse_feed(get(url), "gnews")
+            if k == "bergen":  # ikke samme sak som Norge-toppsaken
+                taken = {i.get("title", "").lower() for i in tb["no"][:1]}
+                items = [i for i in items if i["original"].lower() not in taken]
+            tb[k] = tr_items(items[:10], lang, tgt=lang)
+            if not tb[k]:
+                raise ValueError("ingen saker")
+        except Exception as e:
+            log("toppstripe", k, "feilet:", type(e).__name__, e)
+            tb[k] = prev_tb.get(k, [])
+    return tb
+
+
 def run_once():
     with open(os.path.join(APP, "feeds.json")) as f:
         conf = json.load(f)
@@ -571,7 +594,8 @@ def run_once():
     for k in [k for k, v in search_cache.items() if time.time() - v["t"] > SEARCH_TTL]:
         del search_cache[k]
     save_json(SEARCH_FILE, search_cache)
-    save_json(os.path.join(DATA, "data.json"), {"updated": datetime.now(timezone.utc).isoformat(), "interval": INTERVAL, "duration": int(time.time() - t0), "countries": out})
+    topbar = fetch_topbar(out, prev_meta.get("topbar", {}))
+    save_json(os.path.join(DATA, "data.json"), {"updated": datetime.now(timezone.utc).isoformat(), "interval": INTERVAL, "duration": int(time.time() - t0), "topbar": topbar, "countries": out})
     log("ferdig på", int(time.time() - t0), "s:", len(sections) - len(reuse), "seksjoner hentet,", len(reuse), "gjenbrukt,", google_calls[0], "Google News-kall,", new_tr, "nye oversettelser,", new_desc, "nye ingresser oversatt,", sum(len(c["items"]) for c in out), "toppsaker,",
         sum(len(p["items"]) for c in out for p in c["papers"]), "kildesaker fra", len(out), "seksjoner")
 

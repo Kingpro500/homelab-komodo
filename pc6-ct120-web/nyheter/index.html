@@ -134,12 +134,34 @@ body.q.qnone #qnone{display:block}
 #meta:not(.err){display:none}  /* oppdateringstid vises ikke; bare feilmelding */
 #meta.err{margin-right:8px}
 body.cfg #cfg{border-color:var(--accent)}
+/* toppstripa: viktigste i Norge, Bergen og verden – én tynn rad; «top 10» viser ti av hver i tre kolonner */
+#topbar{display:none;margin:10px 12px 0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+#topbar.has{display:flex;gap:14px;align-items:flex-start}
+#topbar .tb{flex:1 1 0;min-width:0}
+#topbar .tb.w{flex:3 1 0}
+#topbar h4{margin:0 0 1px;font-size:calc(11px*var(--z,1));font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+#topbar ol{display:flex;gap:14px}
+#topbar ol li{flex:1 1 0;min-width:0;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin:0}
+#topbar li .t{display:none}
+#topbar li.extra{display:none}
+#tb10{flex:none;align-self:center;cursor:pointer;font:600 calc(11px*var(--z,1)) system-ui;background:var(--bg);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+#tb10:hover{color:var(--accent);border-color:var(--accent)}
+body.tb10 #topbar .tb.w{flex:1 1 0}
+body.tb10 #topbar ol{display:block}
+body.tb10 #topbar ol li,body.tb10 #topbar li.extra{display:-webkit-box;-webkit-line-clamp:1;margin:0 0 2px}
+body.tb10 #topbar li .t{display:inline-block}
+@media (max-width:760px){
+  #topbar.has{flex-direction:column;gap:4px}
+  #topbar ol{display:block}
+  #topbar ol li{-webkit-line-clamp:2;margin:0 0 2px}
+  #tb10{align-self:flex-end}
+}
 </style>
 </head>
 <body>
 <header>
   <div class="row">
-    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.044</b></a>
+    <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.045</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><span class="zv" id="zv" title="Text size"></span><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
     <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: only your favourites (or one of your groups – choose below). 🔀 in a box reserves that place for a random wildcard; the favourite moves down">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
@@ -159,6 +181,7 @@ body.cfg #cfg{border-color:var(--accent)}
     <span id="gnames-l" style="margin-left:10px">Group names:</span><span id="gnames"></span>
     <span id="favempty"></span></div>
 </header>
+<div id="topbar"></div>
 <div id="qnone">No country or topic matches.</div><main id="main"></main>
 <nav id="jump"><button id="jtop" title="Back to the top">⬆</button><button id="jnext" title="Next country or topic">⬇</button></nav>
 <script>
@@ -429,6 +452,17 @@ const saveAnchor = () => { try { sessionStorage.setItem("nyh-anchor", JSON.strin
 let FIRST = true;
 // data.json bygges bare på nytt hvert 30. min: er filen uendret (samme Last-Modified), hoppes hele ombyggingen over
 let LAST_MOD = null, LAST_LOAD = 0;
+// toppstripa: 1 fra Norge, 1 fra Bergen, 3 fra verden; «top 10» viser ti av hver (valget huskes)
+function renderTopbar(tb){
+  const el = document.getElementById("topbar");
+  if (!tb || !(tb.no?.length || tb.bergen?.length || tb.world?.length)) { el.className = ""; el.innerHTML = ""; return; }
+  const col = (k, label, n, w) => tb[k]?.length ? `<div class="tb${w ? " w" : ""}"><h4>${label}</h4><ol>${tb[k].slice(0, 10).map((it, i) => li(it, i >= n ? "extra" : "", true)).join("")}</ol></div>` : "";
+  el.innerHTML = col("no", "🇳🇴 Norway", 1) + col("bergen", "⛰️ Bergen", 1) + col("world", "🌍 World", 3, 1)
+    + `<button id="tb10" title="Show the 10 most important stories in Norway, Bergen and the world">${document.body.classList.contains("tb10") ? "top 1/3 ▴" : "top 10 ▾"}</button>`;
+  el.className = "has";
+  document.getElementById("tb10").onclick = () => { const on = document.body.classList.toggle("tb10"); store("tb10", on); renderTopbar(tb); relayout(); };
+}
+if (store("tb10")) document.body.classList.add("tb10");
 async function load(why = "start"){
   let d;
   LAST_LOAD = Date.now();
@@ -452,6 +486,7 @@ async function load(why = "start"){
   let anc = null;
   if (FIRST) { try { const v = JSON.parse(sessionStorage.getItem("nyh-anchor") || "null"); if (v && v.sec && Date.now() - v.t < 12 * 3600e3) anc = v; } catch(_) {} }
   else anc = anchor();
+  renderTopbar(d.topbar);
   const mainEl = document.getElementById("main");
   mainEl.style.minHeight = mainEl.offsetHeight + "px";
   mainEl.innerHTML = d.countries.map(c => {
@@ -604,11 +639,11 @@ function translatedUrl(a){
   return "read?" + new URLSearchParams({u, tl});  // leservisning på serveren (faller tilbake til Google Translate)
 }
 document.addEventListener("click", e => {
-  const a = e.target.closest("main a[href]"); if (!a) return;
+  const a = e.target.closest("main a[href], #topbar a[href]"); if (!a) return;
   saveAnchor();
   const m = trMode(), tr = a.dataset.tr && (m === "all" || (m === "mob" && matchMedia("(pointer: coarse)").matches));
   // hvor på siden: seksjonskode (land/tema), toppsak/avis/avisnavn, plass i lista og avisens navn – aldri overskrift eller lenke
-  const sec = a.closest("main section"), pp = a.closest(".paper"), li = a.closest("li"), x = {sec: sec ? sec.id : ""};
+  const sec = a.closest("main section") || a.closest("#topbar") && {id: "topbar"}, pp = a.closest(".paper"), li = a.closest("li"), x = {sec: sec ? sec.id : ""};
   if (li) { x.k = pp ? "paper" : "top"; x.pos = [...li.parentElement.children].indexOf(li) + 1; } else x.k = pp ? "home" : "other";
   if (pp) x.pap = ((pp.querySelector("h3 a") || {}).textContent || "").trim().slice(0, 40);
   if (tr) x.tr = 1;
