@@ -17,6 +17,7 @@ Rutine: pc7-ct130-hermes/drift-vakt/README.md. Logger aldri tokens.
     python3 homelab_drift_check.py --print      # skriv resultatet til stdout
     python3 homelab_drift_check.py --no-notify  # ingen push
 """
+import base64
 import json
 import os
 import subprocess
@@ -165,6 +166,32 @@ def check_github():
     return access, main_sha
 
 
+# n8n workflows are imported/published through n8n, independently of Compose.
+# Only exempt a changed export after comparing its actual published definition.
+def n8n_workflow_is_published(path, main_sha):
+    if not path.startswith("pc8-ct310-n8n/workflows/") or not path.endswith(".json"):
+        return False
+    try:
+        content = gh("/repos/%s/contents/%s?ref=%s" % (REPO, path, main_sha))
+        source = json.loads(base64.b64decode(content["content"]))
+        workflow_id = source["id"]
+        live = http_json("http://10.0.0.119:5678/api/v1/workflows/" +
+                         urllib.parse.quote(workflow_id, safe=""), headers={
+                             "X-N8N-API-KEY": ENV.get("N8N_API_KEY", "")})
+        if not live.get("active") or live.get("isArchived"):
+            return False
+        if not live.get("activeVersionId") or live["activeVersionId"] != live.get("versionId"):
+            return False
+        # activeVersion is n8n's published version, not just the editable draft.
+        published = live.get("activeVersion") or {}
+        keys = ("nodes", "connections")
+        return (published.get("versionId") == live["activeVersionId"]
+                and source.get("settings") == live.get("settings")
+                and all(source.get(k) == live.get(k) == published.get(k) for k in keys))
+    except Exception:
+        return False  # Missing export/API/credential or a mismatch remains red.
+
+
 # --------------------------------------------------------------------------- Komodo
 def check_komodo(main_sha):
     try:
@@ -216,6 +243,7 @@ def check_komodo(main_sha):
         changed = [f["filename"] for f in c.get("files", [])
                    if any(f["filename"].startswith(p) for p in prefixes)
                    and not f["filename"].lower().endswith(".md") and "/docs/" not in "/" + f["filename"]]
+        changed = [path for path in changed if not n8n_workflow_is_published(path, main_sha)]
         if changed:
             issue("stack:" + name, "kritisk", "Komodo",
                   "Stack %s: endringer merget i main er IKKE deployet (deployet %s, main %s)"
