@@ -10,6 +10,7 @@ html,body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.45 syste
 main{max-width:1180px;margin:0 auto;padding:16px}
 h1{font-size:19px;margin:0 0 4px}h2{font-size:14.5px;margin:26px 0 8px}
 p{color:var(--dim);margin:0 0 10px}
+.topnav{margin:0 0 10px;color:var(--dim)}.topnav b{color:var(--text)}
 a{color:var(--accent);text-decoration:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:12px 0}
@@ -39,9 +40,9 @@ select{background:var(--card);color:var(--text);border:1px solid var(--line);bor
 </head>
 <body>
 <main>
+<p class="topnav"><a href="/">← Nettverkskart</a> · <a href="/daily-report.html">Daglig rapport</a> · <a href="/diskrapporter.html">Diskrapporter</a> · <a href="/linjekvalitet.html">Linjekvalitet</a> · <b>Nettbruk</b></p>
 <h1>🕵️ Nettbruk – slik sporerne ser deg</h1>
-<p>Det samme bildet som reklame- og sporingsselskapene bygger av deg, men laget av ditt eget nett: hvilke tjenester enhetene dine snakker med, når på døgnet, og hvilke sporere som kontaktes. Kilde: DNS-oppslag i Pi-hole (CT101 + CT103), aggregert hvert 5. minutt i huset – ingenting sendes ut.
-<a href="/">← Nettverkskartet</a> · <a href="data.json">data.json</a></p>
+<p>Det samme bildet som reklame- og sporingsselskapene bygger av deg, men laget av ditt eget nett: hvilke tjenester enhetene dine snakker med, når på døgnet, og hvilke sporere som kontaktes. Kilde: DNS-oppslag i Pi-hole (CT101 + CT103), aggregert hvert 5. minutt i huset – ingenting sendes ut. Rådata for Claude: <a href="data.json">data.json</a>.</p>
 <p id="meta">Laster …</p>
 
 <div class="card"><b>Innsikt</b><ul class="ins" id="ins"></ul></div>
