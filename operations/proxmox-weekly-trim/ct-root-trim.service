@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly TRIM of local Proxmox container root disks
+After=pve-cluster.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ct-root-trim.py
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=3h

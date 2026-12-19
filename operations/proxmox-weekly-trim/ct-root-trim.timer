@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly Proxmox container root disk TRIM
+
+[Timer]
+OnCalendar=Sun *-*-* 04:00:00 Europe/Oslo
+RandomizedDelaySec=30min
+Persistent=true
+Unit=ct-root-trim.service
+
+[Install]
+WantedBy=timers.target
