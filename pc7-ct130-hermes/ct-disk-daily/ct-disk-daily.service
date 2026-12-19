@@ -1,0 +1,13 @@
+[Unit]
+Description=Hermes daily CT disk usage on network map
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=hermes
+Environment=HOME=/home/hermes
+ExecStart=/usr/bin/python3 /home/hermes/.hermes/scripts/ct_disk_daily.py
+TimeoutStartSec=300
+Restart=on-failure
+RestartSec=15min

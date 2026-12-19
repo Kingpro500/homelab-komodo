@@ -8,3 +8,16 @@ Health verification:
 
 - `/health/liveliness` must return HTTP 200.
 - `/v1/models` must require authentication and therefore must not return HTTP 200 without credentials.
+
+## Watchtower avviklet
+
+Watchtower er fjernet fra Compose-kilden og skal ikke startes på nytt.
+n8ns node-versjonsvakter dekker versjoner og images og sender nye eller endrede
+funn til den eksisterende varselkøen. Digesten sender kl. 06, 12 og 18.
+Diun er beholdt uendret, men inngår ikke som verifisert varslingskanal.
+
+Ved utrulling av denne avviklingen: bruk en avgrenset Komodo-deploy uten pull
+eller gjenskaping av nabotjenester, og fjern bare Watchtower-containeren. Bekreft
+at de andre containeridentitetene og starttidene er uendret. Den gamle
+monitor-kontrollkommandoen er fjernet fra n8ns SSH-allowlist, og det gamle
+kontrollskriptet returnerer RETIRED uten infrastrukturendring.

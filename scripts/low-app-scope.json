@@ -754,8 +754,8 @@
       "app": "watchtower",
       "node": "pc6",
       "ct": 340,
-      "category": "Kontrollplan",
-      "reason": "Oppdateringskontroller: settes til bare overvåking for å unngå oppdatering uten backup"
+      "category": "Avviklet",
+      "reason": "Watchtower fjernet 19.12.2026; versjonsfunn varsles gjennom n8n-digesten"
     },
     {
       "app": "grovemap",
