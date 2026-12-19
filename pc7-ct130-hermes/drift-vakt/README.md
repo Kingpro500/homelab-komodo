@@ -92,3 +92,6 @@ install -m 755 homelab-blokkert.pc6-wrapper /usr/local/sbin/homelab-blokkert
 
 ## Ny måling ved publiseringsovergang
 Når CT120-rapporten viser map:dirty, map:unpushed eller map:live-differs, måles den på nytt via samme CT120-kontroll og dokumentert lesende Hermes/SSH-rute. Maksimalt fem målinger med to sekunders pause hindrer at et mellomøyeblikk mellom commit, push og atomisk publisering blir et langvarig rødt funn. Vedvarende avvik, ugyldig/gammel rapport og feil i ny måling beholdes som kritiske. Andre funn og terskler endres ikke; ingen kartkilde eller publisering rettes av målingen.
+
+## Kloner som bare ligger bak
+Merger Claude/Codex/n8n fra andre kloner (f.eks. pc6), blir CT130-klonen liggende bak til Hermes neste gang får en køoppgave. Drift-vakten gjør da selv `git merge --ff-only origin/main` når klonen er ren, står på `main` og har 0 egne commits. Varsel (`clone-drift`) gis bare når noe faktisk må ses på: annen gren, ucommittede endringer, egne commits, eller spoling som feiler (`clone-ff`).
