@@ -375,20 +375,17 @@ def save_json(path, obj):
 STALE_DAYS = 90
 
 
-# Høyst én sak per avis i hver av disse kategoriene (kjennes igjen på avsnittet i adressen, f.eks. dn.no/smak/vin/…).
-# Gjelder aviser i landseksjonene; temaseksjonene (t-…, f.eks. biler) begrenses ikke. Rene sportsaviser er fjernet fra feeds.json.
+# Høyst én sak per kilde i hver av disse kategoriene (kjennes igjen på avsnittet i adressen, f.eks. dn.no/smak/vin/…).
+# Gjelder alle seksjoner. Bilsaker begrenses ikke (Roger vil ha mange). Rene sportsaviser er fjernet fra feeds.json.
 CAPS = {
     "sport": {"sport", "sports", "sporten", "idrett", "fotball", "football", "soccer", "calcio", "futbol", "futebol", "deportes", "esportes",
               "biatlon", "biathlon", "langrenn", "alpint", "handball", "håndball", "ishockey", "hockey", "tennis", "golf", "formel1", "f1",
               "sykkel", "cycling", "nfl", "nba", "premier-league", "eliteserien", "vm", "ol", "esport"},
     "wine": {"vin", "vinguide", "vinanmeldelser", "wine", "wines", "vinkjelleren", "drikke"},
-    "car": {"biltest", "bil", "biler", "motor", "broom", "bilnytt", "elbil", "cars", "auto", "autos"},
 }
 
 
 def cap_items(got, c):
-    if str(c.get("code", "")).startswith("t-"):
-        return got
     seen, out = set(), []
     for it in got:
         segs = {x.lower() for x in urllib.parse.urlparse(it.get("link", "")).path.split("/") if x}

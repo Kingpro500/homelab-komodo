@@ -15586,7 +15586,7 @@
   },
   {
    "code": "t-bil",
-   "name": "Cars, EVs and Clarkson",
+   "name": "Cars, supercars, EVs and Clarkson",
    "flag": "🚗",
    "lang": "en",
    "sources": [
@@ -15640,6 +15640,48 @@
      "home": "https://www.thesun.co.uk/topic/jeremy-clarkson/"
     },
     {
+     "name": "Robb Report Motors",
+     "url": "https://robbreport.com/motors/cars/feed/",
+     "home": "https://robbreport.com/motors/",
+     "added": true
+    },
+    {
+     "name": "Supercar Blondie",
+     "url": "https://supercarblondie.com/feed/",
+     "home": "https://supercarblondie.com/",
+     "added": true
+    },
+    {
+     "name": "Hagerty",
+     "url": "https://www.hagerty.com/media/feed/",
+     "home": "https://www.hagerty.com/media/",
+     "added": true
+    },
+    {
+     "name": "Road & Track",
+     "url": "https://www.roadandtrack.com/rss/all.xml/",
+     "home": "https://www.roadandtrack.com/",
+     "added": true
+    },
+    {
+     "name": "Car and Driver",
+     "url": "https://www.caranddriver.com/rss/all.xml/",
+     "home": "https://www.caranddriver.com/",
+     "added": true
+    },
+    {
+     "name": "Motor1",
+     "url": "https://www.motor1.com/rss/news/all/",
+     "home": "https://www.motor1.com/",
+     "added": true
+    },
+    {
+     "name": "Carscoops",
+     "url": "https://www.carscoops.com/feed/",
+     "home": "https://www.carscoops.com/",
+     "added": true
+    },
+    {
      "name": "Harry's Garage",
      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCIB5XXHNAWWzTOw6guIMYCg"
     },
@@ -15666,6 +15708,36 @@
     {
      "name": "Throttle House",
      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCyXiDU5qjfOPxgOPeFWGwKw"
+    },
+    {
+     "name": "Supercar Blondie (YouTube)",
+     "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCKSVUHI9rbbkXhvAXK-2uxA",
+     "home": "https://www.youtube.com/@supercarblondie",
+     "added": true
+    },
+    {
+     "name": "Shmee150",
+     "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCIRgR4iANHI2taJdz8hjwLw",
+     "home": "https://www.youtube.com/@shmee150",
+     "added": true
+    },
+    {
+     "name": "TheStradman",
+     "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC21Kozr_K0yDM-VjoihG9Aw",
+     "home": "https://www.youtube.com/@TheStradman",
+     "added": true
+    },
+    {
+     "name": "Mr JWW",
+     "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCK_zuVq6ZpSRMjsZ5JRPx5g",
+     "home": "https://www.youtube.com/@MrJWW",
+     "added": true
+    },
+    {
+     "name": "Jay Leno's Garage",
+     "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCQMELFlXQL38KPm8kM-4Adg",
+     "home": "https://www.youtube.com/@jaylenosgarage",
+     "added": true
     }
    ]
   },
