@@ -27,7 +27,10 @@ body.vr-asia .reg:not(.reg-asia):not(.pick),body.vr-afrika .reg:not(.reg-afrika)
 .star{background:none;border:0;padding:0 2px;cursor:pointer;font-size:calc(14px*var(--z,1));line-height:1;color:var(--dim)}
 .star.on{color:#e0af68}
 .paper h3 .pst{font-size:calc(12px*var(--z,1));padding:0 1px}
-body.v-fav section.ponly > ol,body.v-fav section.ponly > .more{display:none}
+body.v-fav section.ponly > ol,body.v-fav section.ponly > .more,body.v-fav section.ponly > .gn{display:none}
+.gn{margin-top:6px;border-top:1px dashed var(--line);padding-top:3px}
+.gn h5{margin:0 0 2px;font-size:calc(11px*var(--z,1));font-weight:600;color:var(--dim)}
+.gn h5::before{content:"G";display:inline-block;width:1.25em;margin-right:4px;text-align:center;border-radius:3px;background:#4285f4;color:#fff;font-weight:700}
 .swap{display:none;background:none;border:0;padding:0 2px;cursor:pointer;font-size:calc(13px*var(--z,1));line-height:1;color:var(--dim)}
 body.v-fav section:not(.wild) .swap.res,body.v-fav section.wild .swap.redraw,body.v-fav section.wild .swap.free{display:inline-block}
 body.v-fav section.wild .fv::after{content:"wildcard";font-size:calc(11px*var(--z,1));color:var(--accent)}
@@ -134,27 +137,35 @@ body.q.qnone #qnone{display:block}
 #meta:not(.err){display:none}  /* oppdateringstid vises ikke; bare feilmelding */
 #meta.err{margin-right:8px}
 body.cfg #cfg{border-color:var(--accent)}
-/* toppstripa: viktigste i Norge, Bergen og verden – én tynn rad; «top 10» viser ti av hver i tre kolonner */
+/* toppstripa: viktigste saker for fanen du står i. 3 = én tynn rad; 10/20 = lister */
 #topbar{display:none;margin:10px 12px 0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
 #topbar.has{display:flex;gap:14px;align-items:flex-start}
 #topbar .tb{flex:1 1 0;min-width:0}
 #topbar .tb.w{flex:3 1 0}
 #topbar h4{margin:0 0 1px;font-size:calc(11px*var(--z,1));font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
 #topbar ol{display:flex;gap:14px}
-#topbar ol li{flex:1 1 0;min-width:0;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin:0}
+#topbar ol li{flex:1 1 0;min-width:0;white-space:normal;margin:0}
+#topbar ol li .tl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #topbar li .t{display:none}
-#topbar li.extra{display:none}
-#tb10{flex:none;align-self:center;cursor:pointer;font:600 calc(11px*var(--z,1)) system-ui;background:var(--bg);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
-#tb10:hover{color:var(--accent);border-color:var(--accent)}
-body.tb10 #topbar .tb.w{flex:1 1 0}
-body.tb10 #topbar ol{display:block}
-body.tb10 #topbar ol li,body.tb10 #topbar li.extra{display:-webkit-box;-webkit-line-clamp:1;margin:0 0 2px}
-body.tb10 #topbar li .t{display:inline-block}
+#topbar .fl{cursor:pointer;margin-right:3px}
+#topbar .ing{display:none!important}
+body.tbing #topbar .ing{display:-webkit-box!important;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;color:var(--dim)}
+#topbar .tbc{flex:none;align-self:center;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+#topbar .tbc button,#topbar .tbc select{cursor:pointer;font:600 calc(11px*var(--z,1)) system-ui;background:var(--bg);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+#topbar .tbc button.on{color:var(--accent);border-color:var(--accent)}
+#topbar .tbc button:hover,#topbar .tbc select:hover{color:var(--accent);border-color:var(--accent)}
+body.tblist #topbar .tb.w{flex:1 1 0}
+body.tblist #topbar ol{display:block}
+body.tblist #topbar ol li{margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.tblist #topbar ol li .tl{display:inline}
+body.tblist #topbar li .t{display:inline-block}
+body.tblist #topbar .tb.one ol{columns:3 280px;column-gap:14px}
+body.tblist #topbar .tb.one ol li{break-inside:avoid}
 @media (max-width:760px){
   #topbar.has{flex-direction:column;gap:4px}
   #topbar ol{display:block}
-  #topbar ol li{-webkit-line-clamp:2;margin:0 0 2px}
-  #tb10{align-self:flex-end}
+  #topbar ol li{margin:0 0 3px}
+  #topbar .tbc{flex-direction:row;align-self:flex-end}
 }
 </style>
 </head>
@@ -163,7 +174,7 @@ body.tb10 #topbar li .t{display:inline-block}
   <div class="row">
     <h1>📰<span class="nm"> News</span></h1><a class="ver" href="endringer.html" title="Changelog for the news page">v<b>1.045</b></a>
     <button class="zb" id="zm" title="Smaller text">A−</button><span class="zv" id="zv" title="Text size"></span><button class="zb" id="zp" title="Larger text">A+</button><button class="zb" id="qb" title="Find a country or topic">🔍</button><button class="zb" id="cfg" title="Settings" onclick="document.body.classList.toggle('cfg')">⚙</button><input id="q" type="search" placeholder="🔍 find" autocomplete="off" spellcheck="false" title="Find a country or topic, e.g. «indo»">
-    <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: only your favourites (or one of your groups – choose below). 🔀 in a box reserves that place for a random wildcard; the favourite moves down">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-usa">🇺🇸 US states</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
+    <span class="tabs" id="tabs"><b data-v="fav" title="Favourites: only your favourites (or one of your groups – choose below). 🔀 in a box reserves that place for a random wildcard; the favourite moves down">★</b><b data-v="tilf" title="Random: 8 random countries: the largest by GDP at the top with 2 wildcards (topic or smaller country), the rest below – click again for new countries">🎲</b><b data-v="r-norden" title="Scandinavia">🇳🇴</b><b data-v="r-europa" title="Europe">🇪🇺</b><b data-v="r-amerika">🌎 Americas</b><b data-v="r-asia">🌏 Asia</b><b data-v="r-afrika">🌍 Africa</b><b data-v="r-midtosten">🕌 Middle East</b><b data-v="alle">All</b><b data-v="land">Countries</b><b data-v="tema">Topics</b></span>
   </div>
   <div class="ctl">
     <span id="meta"></span><a class="meta" href="/">← Network map</a> <a class="meta" href="bruk.html" title="How the page is used: visits, time away, refreshes">📊 usage</a>
@@ -302,6 +313,7 @@ function applyPrefs(){
   document.getElementById("zv").textContent = Math.round(z * 100) + "%";
   const view = store("view") || "alle";
   document.body.className = [document.body.classList.contains("cfg") ? "cfg" : "", document.body.classList.contains("q") ? "q" : "", document.body.classList.contains("qopen") ? "qopen" : "", scrollY < 200 ? "attop" : "",  "v-" + view, view.startsWith("r-") ? "vr vr-" + view.slice(2) : "", store("orig") ? "showorig" : "", store("ing") ? "ingress" : "", store("wrap") ? "wrap" : "", "pp" + (store("pp") || (store("three") ? 3 : 2)), ...[...hidden].map(l => "hide-" + cls(l))].join(" ");
+  renderTopbar();  // etter className: stripa setter egne klasser (tblist, tbing)
   document.getElementById("optOrig").checked = !!store("orig");
   document.getElementById("optIng").checked = !!store("ing");
   document.getElementById("optWrap").checked = !!store("wrap");
@@ -452,17 +464,45 @@ const saveAnchor = () => { try { sessionStorage.setItem("nyh-anchor", JSON.strin
 let FIRST = true;
 // data.json bygges bare på nytt hvert 30. min: er filen uendret (samme Last-Modified), hoppes hele ombyggingen over
 let LAST_MOD = null, LAST_LOAD = 0;
-// toppstripa: 1 fra Norge, 1 fra Bergen, 3 fra verden; «top 10» viser ti av hver (valget huskes)
-function renderTopbar(tb){
-  const el = document.getElementById("topbar");
-  if (!tb || !(tb.no?.length || tb.bergen?.length || tb.world?.length)) { el.className = ""; el.innerHTML = ""; return; }
-  const col = (k, label, n, w) => tb[k]?.length ? `<div class="tb${w ? " w" : ""}"><h4>${label}</h4><ol>${tb[k].slice(0, 10).map((it, i) => li(it, i >= n ? "extra" : "", true)).join("")}</ol></div>` : "";
-  el.innerHTML = col("no", "🇳🇴 Norway", 1) + col("bergen", "⛰️ Bergen", 1) + col("world", "🌍 World", 3, 1)
-    + `<button id="tb10" title="Show the 10 most important stories in Norway, Bergen and the world">${document.body.classList.contains("tb10") ? "top 1/3 ▴" : "top 10 ▾"}</button>`;
-  el.className = "has";
-  document.getElementById("tb10").onclick = () => { const on = document.body.classList.toggle("tb10"); store("tb10", on); renderTopbar(tb); relayout(); };
+// toppstripa: viktigste saker for fanen du står i. Skandinavia og ★/🎲/All: Norge, Bergen og verden.
+// Regionfanene: toppsaken i hvert land i regionen; Countries: i hvert land; Topics: i hvert tema. 3, 10 eller 20 saker (huskes).
+let TB = null, TBC = [];
+if (store("view") === "r-usa") store("view", "alle");  // fanen US states er fjernet
+const REGNAME = {europa: "🇪🇺 Europe", amerika: "🌎 Americas", asia: "🌏 Asia", afrika: "🌍 Africa", midtosten: "🕌 Middle East"};
+const tbN = () => +(store("tbn") || (store("tb10") ? 10 : 3));
+// 🔥 = det folk søker på nå (Google Trends), med omtrentlig antall søk
+const pickIt = it => it.trend ? {...it, source: (it.source ? it.source + " · " : "") + "🔥 " + (it.traffic || "") + " searches"} : it;
+function topOf(c){
+  if (c.picks?.length) return c.picks[0];
+  if (c.items?.length) return c.items[0];
+  for (const p of (c.papers || [])) if (p.items?.length) return p.items[0];
+  return null;
 }
-if (store("tb10")) document.body.classList.add("tb10");
+const tbLi = (it, c) => li(pickIt(it), "", true).replace("<li ", `<li data-region="${esc(c?.region || "")}" `)
+  .replace(/(<a href=[^>]*>)([\s\S]*?)(<\/a>)/, (m, a, t, b) => `${c ? `<span class="fl" title="${esc(c.name)} – go to the box" onclick="goTo('${esc(c.code)}')">${esc(c.flag)}</span>` : ""}${a}<span class="tl">${t}</span>${b}`);
+function renderTopbar(){
+  const el = document.getElementById("topbar"); if (!el) return;
+  const v = store("view") || "alle", n = tbN();
+  document.body.classList.toggle("tblist", n > 3);
+  document.body.classList.toggle("tbing", !!store("tbing"));
+  let html = "";
+  const col = (list, label, k, w) => list?.length ? `<div class="tb${w ? " w" : ""}"><h4>${label}</h4><ol>${list.slice(0, k).map(it => tbLi(it)).join("")}</ol></div>` : "";
+  const reg = v.startsWith("r-") && v !== "r-norden" ? v.slice(2) : null;
+  if (reg || v === "land" || v === "tema") {
+    const secs = TBC.filter(c => reg ? c.region === reg : v === "tema" ? c.kind === "tema" : c.kind !== "tema")
+      .sort((a, b) => (a.tier || 1) - (b.tier || 1));
+    const tops = secs.map(c => [c, topOf(c)]).filter(x => x[1]).slice(0, n);
+    const label = reg ? REGNAME[reg] + " – top story in each country" : v === "tema" ? "📚 Topics – top story in each topic" : "🗺️ Countries – top story in each country";
+    if (tops.length) html = `<div class="tb w one"><h4>${label}</h4><ol>${tops.map(([c, it]) => tbLi(it, c)).join("")}</ol></div>`;
+  } else if (TB) {
+    html = col(TB.no, "🇳🇴 Norway", n > 3 ? n : 1) + col(TB.bergen, "⛰️ Bergen", n > 3 ? n : 1) + col(TB.world, "🌍 World", n, 1);
+  }
+  if (!html) { el.className = ""; el.innerHTML = ""; return; }
+  el.innerHTML = html + `<div class="tbc"><select id="tbn" title="How many top stories">${[3, 10, 20].map(x => `<option${x === n ? " selected" : ""}>${x}</option>`).join("")}</select><button id="tbing" class="${store("tbing") ? "on" : ""}" title="Show a short summary under each top story">ingress</button></div>`;
+  el.className = "has";
+  document.getElementById("tbn").onchange = e => { store("tbn", +e.target.value); renderTopbar(); relayout(); };
+  document.getElementById("tbing").onclick = () => { store("tbing", !store("tbing")); renderTopbar(); relayout(); };
+}
 async function load(why = "start"){
   let d;
   LAST_LOAD = Date.now();
@@ -486,19 +526,22 @@ async function load(why = "start"){
   let anc = null;
   if (FIRST) { try { const v = JSON.parse(sessionStorage.getItem("nyh-anchor") || "null"); if (v && v.sec && Date.now() - v.t < 12 * 3600e3) anc = v; } catch(_) {} }
   else anc = anchor();
-  renderTopbar(d.topbar);
+  TB = d.topbar || null; TBC = d.countries; renderTopbar();
   const mainEl = document.getElementById("main");
   mainEl.style.minHeight = mainEl.offsetHeight + "px";
   mainEl.innerHTML = d.countries.map(c => {
-    const items = c.items.map((it, i) => li(it, i >= SHOW ? "extra" : "", true)).join("");
+    // egne toppsaker (rangert etter hvor mange av kildene som skriver om saken) øverst; Googles toppsaker nederst i boksen
+    const own = !!c.picks?.length, tops = own ? c.picks : c.items;
+    const items = tops.map((it, i) => li(pickIt(it), i >= SHOW ? "extra" : "", true)).join("");
     MAIN[c.code] = c.papers || [];
     const from = TRANSLATED_FROM[c.lang];
     return `<section data-i="${d.countries.indexOf(c)}" id="${esc(c.code)}" data-tier="${c.tier || 1}" ${c.region ? `data-region="${esc(c.region)}"` : ""} ${c.tier === 2 && !c.region ? "data-defshut=1" : ""} class="${regCls(c)} ${WONLY.includes(c.code) ? "wonly" : ""} ${c.region === "usa" ? "regonly" : ""} k-${c.kind === "tema" ? "tema" : "land"} ${open.has(c.code) ? "open" : ""} ${isShut(c) ? "shut" : ""}">
       <h2 onclick="toggleShut('${esc(c.code)}')"><span>${esc(c.flag)} ${esc(c.name)}${favControls(c.code)}</span><small>${from ? "translated from " + from + (c.region === "norden" ? " to Norwegian" : "") + " · " : ""}<span class="cnt"></span></small></h2>
-      ${c.items.length ? `<ol>${items}</ol>` : ""}
-      ${c.error ? `<p class="err">⚠ ${esc(c.error)}</p>` : ""}
-      ${c.items.length > SHOW ? `<button class="more" onclick="toggleMore('${esc(c.code)}', this)">${open.has(c.code) ? "fewer" : "more top stories"}</button>` : ""}
+      ${tops.length ? `<ol>${items}</ol>` : ""}
+      ${c.error && !own ? `<p class="err">⚠ ${esc(c.error)}</p>` : ""}
+      ${tops.length > SHOW ? `<button class="more" onclick="toggleMore('${esc(c.code)}', this)">${open.has(c.code) ? "fewer" : "more top stories"}</button>` : ""}
       <div class="papers"></div>
+      ${own && c.items.length ? `<div class="gn"><h5>Google News top stories</h5><ol>${c.items.map((it, i) => li(it, i >= SHOW ? "extra" : "", true)).join("")}</ol></div>` : ""}
     </section>`;
   }).join("");
   applyPrefs();
@@ -635,7 +678,7 @@ window.addEventListener("scroll", atTop, {passive: true});
 // /nyheter/read henter artikkelen, oversetter teksten på serveren og viser en ren leserside; Google News-lenker slås opp først.
 const trMode = () => store("tr") || "mob";
 function translatedUrl(a){
-  const tl = a.closest("section")?.dataset.region === "norden" ? "no" : "en", u = a.href;
+  const tl = a.closest("[data-region]")?.dataset.region === "norden" ? "no" : "en", u = a.href;
   return "read?" + new URLSearchParams({u, tl});  // leservisning på serveren (faller tilbake til Google Translate)
 }
 document.addEventListener("click", e => {

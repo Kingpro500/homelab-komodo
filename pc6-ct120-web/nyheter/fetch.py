@@ -70,7 +70,7 @@ MAX_EXTRA_FIRST = int(os.environ.get("MAX_EXTRA_FIRST", 300))  # høyst så mang
 EXTRA_FILE = os.path.join(DATA, "extra.json")
 _google_lock = threading.Lock()
 # Andre nettsteder som sperrer ved mange kall: minste antall sekunder mellom kall
-THROTTLE = {"www.bing.com": 2.0, "www.reddit.com": 7.0, "www.youtube.com": 1.0}
+THROTTLE = {"trends.google.com": 1.5, "www.bing.com": 2.0, "www.reddit.com": 7.0, "www.youtube.com": 1.0}
 _host_locks = {h: threading.Lock() for h in THROTTLE}
 _host_last = {}
 
@@ -504,26 +504,249 @@ def run_extra(conf, cycle):
         sum(1 for es in out.values() for e in es if not e.get("items")), "uten saker")
 
 
-# Toppstripa øverst på siden: viktigste i Norge (Google News sine toppsaker for Norge, rekkefølgen er Googles vekting),
-# viktigste i Bergen (Google News lokalside for Bergen) og viktigste i verden (Google News World, britisk utgave). 10 av hver.
-TOPBAR = {"bergen": ("https://news.google.com/rss/headlines/section/geo/Bergen?hl=no&gl=NO&ceid=NO:no", "no"),
-          "world": ("https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-GB&gl=GB&ceid=GB:en", "en")}
+# Ingress til toppsakene: Google News gir ingen ingress, så vi slår opp artikkelen (Google-lenken løses opp først) og
+# tar sidens beskrivelse (og:description / description). Huskes i ingress.json, et visst antall nye oppslag per runde.
+ING_FILE = os.path.join(DATA, "ingress.json")
+ING_PER_RUN = int(os.environ.get("ING_PER_RUN", "90"))
+TOPBAR_N = 20
+_ing_cache, _ing_lock, _ing_budget = None, threading.Lock(), [0]
+_META_DESC = [re.compile(r'<meta[^>]+(?:property|name)=["\'](?:og:description|description|twitter:description)["\'][^>]*?content=["\']([^"\']{30,})', re.I),
+              re.compile(r'<meta[^>]+content=["\']([^"\']{30,})["\'][^>]*?(?:property|name)=["\'](?:og:description|description|twitter:description)["\']', re.I)]
+
+
+def page_ingress(link):
+    """Kort ingress for en sak (tom streng om siden ikke har noen). Ukjente oppslag koster av rundens budsjett."""
+    with _ing_lock:
+        hit = _ing_cache.get(link)
+        if hit is not None:
+            hit["t"] = time.time()
+            return hit["d"]
+        if _ing_budget[0] <= 0:
+            return ""
+        _ing_budget[0] -= 1
+    d = ""
+    try:
+        real = gnews_real_url(link) if urllib.parse.urlparse(link).netloc == "news.google.com" else link
+        req = urllib.request.Request(real, headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36", "Accept-Language": "en"})
+        with urllib.request.urlopen(req, timeout=12) as r:
+            raw = r.read(1_500_000)
+            cs = r.headers.get_content_charset() or (re.search(rb'charset=["\']?([\w-]+)', raw[:3000]) or [None, b"utf-8"])[1].decode()
+        page = raw.decode(cs, "replace")
+        m = _META_DESC[0].search(page) or _META_DESC[1].search(page)
+        if m:
+            d = html.unescape(m.group(1))
+        else:
+            p = _Article(); p.feed(page)
+            d = next((t for k, t in p.paras if k == "p"), "")
+        d = re.sub(r"\s+", " ", d).strip()
+        d = d if len(d) <= 320 else d[:317].rsplit(" ", 1)[0] + "…"
+    except Exception:
+        pass
+    with _ing_lock:
+        _ing_cache[link] = {"d": d, "t": time.time()}
+    return d
+
+
+def add_ingress(items, k):
+    """Legg ingress (som «desc», oversettes av tr_items) på de k første sakene som mangler den."""
+    for it in items[:k]:
+        if not it.get("desc") and not it.get("ingress"):
+            d = page_ingress(it["link"])
+            if d:
+                it["desc"] = d
+    return items
+
+
+# Egne toppsaker («picks»): først det folk søker mest på nå (Google Trends for landet, rangert etter antall søk),
+# deretter kildenes egne toppsaker, tatt etter tur fra hver kilde (1. sak fra hver, så 2. sak ...). Vi teller ikke hvor
+# mange kilder som dekker samme sak (det måler redaksjonenes valg, ikke lesernes). Sport og vin tas ikke med.
+# Googles toppsaker vises fortsatt, nederst i boksen, merket Google.
+PICK_MAXAGE = 36  # timer
+_PSTOP = set("""the and for with that this from have will after into over about more than what when were been their they them your just says said year
+years news live video watch photos dette etter også ikke eller over under alle andre mange skal blir ble kan har hadde være som med mot fra til den det
+der her hva hvor hvem når slik sier sjekk bilder direkte nytt nyheter siste efter inte också skulle""".split())
+_SPORTY = re.compile(r"(?i)\b(vs\.?|v|fc|cf|sc|afc|liga|league|premier|bundesliga|serie a|nba|nfl|nhl|mlb|ufc|f1|grand prix|darts|cricket|odi|match|kamp|fotball|football|soccer)\b")
+
+
+def _ptoks(t):
+    return {w[:6] for w in re.findall(r"[^\W\d_]{4,}", (t or "").lower()) if w not in _PSTOP}
+
+
+def _age_h(it):
+    try:
+        return (time.time() - datetime.fromisoformat(it["published"].replace("Z", "+00:00")).timestamp()) / 3600
+    except Exception:
+        return PICK_MAXAGE
+
+
+def _traffic(s):
+    m = re.match(r"([\d.,]+)\s*([KkMm]?)", s or "")
+    if not m:
+        return 0
+    n = float(m.group(1).replace(",", ""))
+    return int(n * {"k": 1e3, "m": 1e6}.get(m.group(2).lower(), 1))
+
+
+def fetch_trends(geo):
+    """Google Trends (søk som øker nå) for et land/en delstat: [{term, traffic, items: [nyhetssaker]}]."""
+    raw = get("https://trends.google.com/trending/rss?geo=" + urllib.parse.quote(geo)).decode("utf-8", "replace")
+    out = []
+    for x in re.findall(r"<item>(.*?)</item>", raw, re.S):
+        g = lambda tag, src=x: html.unescape((re.search(rf"<{tag}>(.*?)</{tag}>", src, re.S) or [None, ""])[1]).strip()
+        term = g("title")
+        try:
+            pub = email.utils.parsedate_to_datetime(g("pubDate")).astimezone(timezone.utc).isoformat()
+        except Exception:
+            pub = datetime.now(timezone.utc).isoformat()
+        news = [{"original": g("ht:news_item_title", n), "link": g("ht:news_item_url", n), "source": g("ht:news_item_source", n), "published": pub}
+                for n in re.findall(r"<ht:news_item>(.*?)</ht:news_item>", x, re.S)]
+        news = [n for n in news if n["original"] and n["link"].startswith("http")]
+        if term and news:
+            out.append({"term": term, "traffic": g("ht:approx_traffic"), "items": news})
+    return out
+
+
+_SPORT_TITLE = re.compile(r"(?i)((?<!tran)(?<!pas)sport|håndball|handball|darts|fotball|football|soccer|ishockey|hockey|\bnba\b|\bnfl\b|\bmlb\b|\bnhl\b|\bncaa\b|\bf1\b|formel 1|"
+                          r"world cup|\bvm\b|\bem\b|-em\b|-vm\b|skiskyting|langrenn|biathlon|tennis|golf|premier league|champions league|eliteserien|"
+                          r"bundesliga|la liga|serie a|olympi|\bol\b|grand prix|\bufc\b|boxing|boksing)")
+
+
+def _sporty(it, term=""):
+    u = urllib.parse.urlparse(it.get("link", ""))
+    segs = {x.lower() for x in u.path.split("/") if x}
+    return bool(segs & (CAPS["sport"] | CAPS["wine"])) or "sport" in u.netloc.lower() or bool(_SPORTY.search(term)) \
+        or any(_SPORT_TITLE.search(it.get(k) or "") for k in ("title", "original", "source"))
+
+
+# kjendissaker vektes ned: de tas bare med til slutt, om det ikke er nok andre saker
+_CELEB_SEGS = {"kjendis", "kjendiser", "rampelys", "showbiz", "celebrity", "celebrities", "celebs", "entertainment", "underholdning",
+               "people", "stars", "promi", "promis", "leute", "vip", "gossip", "kendis", "noje", "nöje", "royals-gossip", "tv-og-kjendis"}
+_CELEB_HOSTS = ("seher.no", "tmz.com", "pagesix.com", "people.com", "eonline.com", "hellomagazine.com", "ok.co.uk", "usmagazine.com",
+                "kjendis.no", "billedbladet.dk", "svenskdam.se", "bunte.de", "gala.de", "closermag.fr", "voici.fr")
+
+
+def _celeb(it):
+    u = urllib.parse.urlparse(it.get("link", ""))
+    segs = {x.lower() for x in u.path.split("/") if x}
+    host = u.netloc.lower()
+    return bool(segs & _CELEB_SEGS) or any(host == h or host.endswith("." + h) for h in _CELEB_HOSTS)
+
+
+def _term_hit(term, title):
+    words = [w for w in re.findall(r"[^\W_]{3,}", term.lower())]
+    t = (title or "").lower()
+    return bool(words) and all(w in t for w in words)
+
+
+def make_picks(papers, trends=(), k=10, raw_trends=True):
+    """trends: fra fetch_trends (allerede oversatt). raw_trends=False: bruk bare treff i egne kilder (Bergen, verden)."""
+    out, seen_links, seen_toks = [], set(), []
+
+    def take(it, extra):
+        t = _ptoks(it.get("title"))
+        if it["link"] in seen_links or any(len(t & o) >= 2 and len(t & o) / max(1, min(len(t), len(o))) >= 0.5 for o in seen_toks):
+            return
+        seen_links.add(it["link"]); seen_toks.append(t)
+        out.append(dict(it, **extra))
+
+    later = []  # kjendissaker
+    own = [(pi, pos, p, it) for pi, p in enumerate(papers) for pos, it in enumerate(p.get("items", [])[:10])
+           if _age_h(it) <= PICK_MAXAGE and not _sporty(it)]
+    for tr in sorted(trends, key=lambda tr: -_traffic(tr["traffic"])):
+        if len(out) >= k:
+            break
+        if _SPORTY.search(tr["term"]) or _SPORT_TITLE.search(tr["term"]):
+            continue
+        hit = next((x for x in own if _term_hit(tr["term"], x[3].get("title")) or _term_hit(tr["term"], x[3].get("original"))), None)
+        if hit and _sporty(hit[3], tr["term"]):
+            hit = None
+        if hit:
+            x = (hit[3], {"source": hit[2]["name"], "lean": hit[2].get("lean"), "lang": hit[2].get("lang"), "trend": tr["term"], "traffic": tr["traffic"]})
+        elif raw_trends:
+            it = next((n for n in tr["items"] if not _sporty(n) and not _celeb(n)), None) or next((n for n in tr["items"] if not _sporty(n)), None)
+            x = (it, {"trend": tr["term"], "traffic": tr["traffic"]}) if it else None
+        else:
+            x = None
+        if x:
+            later.append(x) if _celeb(x[0]) else take(*x)
+    for pos in range(10):  # kildenes egne toppsaker, etter tur
+        for pi, p in enumerate(papers):
+            if len(out) >= k:
+                break
+            it = next((x[3] for x in own if x[0] == pi and x[1] == pos), None)
+            if it:
+                x = (it, {"source": p["name"], "lean": p.get("lean"), "lang": p.get("lang")})
+                later.append(x) if _celeb(it) else take(*x)
+    for x in later:
+        if len(out) >= k:
+            break
+        take(*x)
+    return out[:k]
+
+
+def pick_ingress(picks, k, c):
+    """Ingress på de k første toppsakene som mangler den: sidens beskrivelse, oversatt som overskriftene."""
+    for it in picks[:k]:
+        if it.get("ingress"):
+            continue
+        d = page_ingress(it["link"])
+        if d:
+            lang = it.get("lang") or c.get("lang", "en")
+            it["ingress"] = d if lang in NO_TRANSLATE else (translate(d, lang, desc=True, tgt=tgt_for(c)) or d)
+    return picks
+
+
+# Toppstripa: Norge = egne toppsaker for Norge; Bergen = BT, BA og NRK Vestland; verden = store internasjonale kilder.
+WORLD_FEEDS = [("BBC", "https://feeds.bbci.co.uk/news/world/rss.xml"), ("The Guardian", "https://www.theguardian.com/world/rss"),
+               ("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml"), ("The New York Times", "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"),
+               ("DW", "https://rss.dw.com/rdf/rss-en-world"), ("France 24", "https://www.france24.com/en/rss"),
+               ("NPR", "https://feeds.npr.org/1004/rss.xml"), ("Sky News", "https://feeds.skynews.com/feeds/rss/world.xml")]
+BERGEN = {"Bergens Tidende", "Bergensavisen"}
+BERGEN_EXTRA = [("NRK Vestland", "https://www.nrk.no/vestland/toppsaker.rss")]
+
+
+def _feed_papers(lst, lang):
+    papers = []
+    for name, url in lst:
+        try:
+            items = parse_feed(get(url), "rss")[:10]
+            papers.append({"name": name, "lang": lang, "items": tr_items(items, lang, tgt=lang)})
+        except Exception as e:
+            log("toppstripe", name, "feilet:", type(e).__name__, e)
+    return papers
+
+
+def tr_trends(trends, lang, tgt):
+    # som ekstrakildene: vises på originalspråket med en gang, oversettes etter hvert (eget tak per runde, ligger i hurtigminnet)
+    for tr in trends:
+        tr["items"] = tr_items(tr["items"], lang, extra=True, tgt=tgt)
+    return trends
+
+
+def trends_geo(c):
+    code = c["code"]
+    if c.get("kind") == "tema" or not re.fullmatch(r"[a-z]{2}(-[a-z]{2})?", code):
+        return None
+    return code.upper()
 
 
 def fetch_topbar(out, prev_tb):
-    tb = {"no": next((c["items"][:10] for c in out if c["code"] == "no"), [])}
-    for k, (url, lang) in TOPBAR.items():
+    no = next((c for c in out if c["code"] == "no"), None)
+    no_tr = (no or {}).get("trends", [])
+    tb = {"no": make_picks(no.get("papers", []), no_tr, TOPBAR_N) if no else []}
+    bergen = [p for p in (no or {}).get("papers", []) if p["name"] in BERGEN] + _feed_papers(BERGEN_EXTRA, "no")
+    tb["bergen"] = make_picks(bergen, no_tr, TOPBAR_N, raw_trends=False)
+    world_tr = []
+    for geo in ("GB", "US"):
         try:
-            items = parse_feed(get(url), "gnews")
-            if k == "bergen":  # ikke samme sak som Norge-toppsaken
-                taken = {i.get("title", "").lower() for i in tb["no"][:1]}
-                items = [i for i in items if i["original"].lower() not in taken]
-            tb[k] = tr_items(items[:10], lang, tgt=lang)
-            if not tb[k]:
-                raise ValueError("ingen saker")
+            world_tr += tr_trends(fetch_trends(geo), "en", "en")
         except Exception as e:
-            log("toppstripe", k, "feilet:", type(e).__name__, e)
+            log("trends", geo, "feilet:", type(e).__name__, e)
+    tb["world"] = make_picks(_feed_papers(WORLD_FEEDS, "en"), world_tr, TOPBAR_N, raw_trends=False)
+    for k in ("no", "bergen", "world"):
+        if not tb[k]:
             tb[k] = prev_tb.get(k, [])
+        pick_ingress(tb[k], TOPBAR_N, {"lang": "no" if k != "world" else "en", "region": "norden" if k != "world" else ""})
     return tb
 
 
@@ -537,6 +760,14 @@ def run_once():
     global new_tr, new_desc, new_extra
     new_tr = new_desc = new_extra = 0
     google_calls[0] = 0
+    global _ing_cache
+    if _ing_cache is None:
+        try:
+            with open(ING_FILE) as f:
+                _ing_cache = json.load(f)
+        except Exception:
+            _ing_cache = {}
+    _ing_budget[0] = ING_PER_RUN
     # seksjoner med "refresh" (de mindre landene) hentes sjeldnere: gjenbruk forrige resultat til det er gammelt nok
     prev, prev_meta = {}, {}
     try:
@@ -594,7 +825,36 @@ def run_once():
     for k in [k for k, v in search_cache.items() if time.time() - v["t"] > SEARCH_TTL]:
         del search_cache[k]
     save_json(SEARCH_FILE, search_cache)
+    # egne toppsaker for hver seksjon (også gjenbrukte: kildenes saker eldes, så rangeringen regnes på nytt hver runde)
+    prev_picks = {o["code"]: {p["link"]: p.get("ingress") for p in o.get("picks", [])} for o in prev.values()}
+    for si, (c, o) in enumerate(zip(sections, out)):
+        geo = trends_geo(c)
+        if geo and (si not in reuse or "trends" not in o):
+            try:
+                o["trends"] = tr_trends(fetch_trends(geo), c.get("top_lang", c.get("lang", "en")), tgt_for(c))
+            except Exception as e:
+                o["trends"] = (prev.get(c["code"]) or {}).get("trends", [])
+                if not (isinstance(e, urllib.error.HTTPError) and e.code in (400, 404)):
+                    log("trends", geo, "feilet:", type(e).__name__, e)
+        else:  # gjenbrukte Trends: oversett det som sto igjen på originalspråket
+            for tr in o.get("trends", []):
+                for it in tr["items"]:
+                    if it.get("pending"):
+                        t = translate(it["original"], c.get("top_lang", c.get("lang", "en")), extra=True, tgt=tgt_for(c))
+                        if t:
+                            it["title"] = t
+                            it.pop("pending", None)
+        o["picks"] = make_picks(o.get("papers", []), o.get("trends", []), 10)
+        for p in o["picks"]:
+            if not p.get("ingress") and prev_picks.get(o["code"], {}).get(p["link"]):
+                p["ingress"] = prev_picks[o["code"]][p["link"]]
     topbar = fetch_topbar(out, prev_meta.get("topbar", {}))
+    for c, o in zip(sections, out):  # ingress på toppsaken (vises i regionfanenes toppstripe)
+        pick_ingress(o["picks"], 1, c)
+    with _ing_lock:
+        for k in [k for k, v in _ing_cache.items() if time.time() - v["t"] > 3 * 86400]:
+            del _ing_cache[k]
+        save_json(ING_FILE, _ing_cache)
     save_json(os.path.join(DATA, "data.json"), {"updated": datetime.now(timezone.utc).isoformat(), "interval": INTERVAL, "duration": int(time.time() - t0), "topbar": topbar, "countries": out})
     log("ferdig på", int(time.time() - t0), "s:", len(sections) - len(reuse), "seksjoner hentet,", len(reuse), "gjenbrukt,", google_calls[0], "Google News-kall,", new_tr, "nye oversettelser,", new_desc, "nye ingresser oversatt,", sum(len(c["items"]) for c in out), "toppsaker,",
         sum(len(p["items"]) for c in out for p in c["papers"]), "kildesaker fra", len(out), "seksjoner")
