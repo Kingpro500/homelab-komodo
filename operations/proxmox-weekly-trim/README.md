@@ -27,3 +27,11 @@ Sammenlign sha256 på alle tre filer mellom GitHub og hver node.
 Deaktivering: systemctl disable --now ct-root-trim.timer. Ingen gjester
 eller data må endres for å stoppe planen. TRIM frigjør slettede blokker,
 men begrenser ikke datavekst eller plassen snapshots holder igjen.
+
+## Tidligere cron på PC8
+
+PC8 hadde /etc/cron.d/pct-fstrim (søndag 03:30) fra november. Journalen
+viste `pct: not found` ved hver kjøring 15./22./29. november og 6./13. desember:
+cron manglet /usr/sbin i PATH. Denne oppføringen er kommentert ut og bevart
+med henvisning til systemd-timeren, slik at det bare finnes én aktiv CT-plan.
+Den gamle helperen beholdes som historikk, men planlegges ikke lenger.
