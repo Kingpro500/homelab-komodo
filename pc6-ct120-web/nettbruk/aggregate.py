@@ -34,7 +34,7 @@ INTERVAL = int(os.environ.get("INTERVAL", "300"))
 CHUNK = int(os.environ.get("CHUNK", "50000"))
 KEEP_DAYS = int(os.environ.get("KEEP_DAYS", "400"))
 BLOCKED = {1, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 18}  # Pi-hole FTL-status som betyr blokkert
-LOCAL_SUFFIX = (".lan.local", ".local", ".arpa", ".internal", ".lan", ".localdomain", ".home", ".localhost")
+LOCAL_SUFFIX = (".lan.local", ".local", ".arpa", ".internal", ".lan", ".localdomain", ".home", ".localhost", ".invalid", ".test", ".example")  # .invalid = nettleserens testoppslag
 SLD = {"co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "net.au", "co.nz", "co.jp", "ne.jp", "com.br", "com.ar", "com.mx", "co.kr", "com.tr", "co.in",
        "co.za", "com.cn", "com.hk", "com.tw", "com.sg", "co.il", "com.pk", "com.py", "com.pl", "eu.org", "github.io", "appspot.com", "blogspot.com"}
 DB = os.path.join(DATA, "nettbruk.db")
@@ -473,8 +473,8 @@ def write_json(c, cls, devs, src_ok):
     weekly = [{"week": w, **dict(v)} for w, v in sorted(weeks.items())]
 
     new_sites = [{"site": s, "first_seen": datetime.fromtimestamp(ts).isoformat(timespec="minutes"), "device": names(ip), "service": svc(s)[0]}
-                 for s, ts, ip in c.execute("select f.site, f.ts, f.ip from firstseen f where f.ts>=? and f.ts>=(select min(ts) from firstseen)+7*86400 order by f.ts desc limit 40",
-                                            (int((now - timedelta(days=7)).timestamp()),))]
+                 for s, ts, ip in c.execute("select f.site, f.ts, f.ip from firstseen f where f.ts>=? and f.ts>=(select min(ts) from firstseen)+7*86400 order by f.ts desc limit 200",
+                                            (int((now - timedelta(days=7)).timestamp()),)) if not is_local(s)][:40]
 
     tot = lambda since, until="9999": c.execute("select coalesce(sum(q),0), coalesce(sum(blk),0), coalesce(sum(trk),0), coalesce(sum(mins),0), count(distinct site), count(distinct day) from daily where day>=? and day<=?", (since, until)).fetchone()
     t30, t7, tp7, tall = tot(d30), tot(d7), tot(p7a, p7b), tot(first_day)
