@@ -6,7 +6,7 @@
 - Privileged Docker CT, nesting enabled, autostart disabled
 - Compose path: `/opt/vikunja-leantime/compose.yml`
 - Vikunja: http://vikunja.home.arpa:3456/
-- Leantime: http://10.0.0.33:8080/
+- Leantime: http://10.0.0.34:8080/
 
 Secrets are generated only on the CT and are not stored in Git. The repository compose file requires the corresponding Komodo environment variables.
 
