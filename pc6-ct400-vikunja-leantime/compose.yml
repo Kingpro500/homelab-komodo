@@ -49,7 +49,7 @@ services:
       LEAN_DB_USER: leantime
       LEAN_DB_PASSWORD: "${LEANTIME_DB_PASSWORD:?set in environment}"
       LEAN_SESSION_PASSWORD: "${LEANTIME_SESSION_PASSWORD:?set in environment}"
-      LEAN_APP_URL: "${LEANTIME_PUBLIC_URL:?set in environment}"
+      LEAN_APP_URL: "http://10.0.0.34:8080"  # fast adresse; CT400 har DHCP-reservasjon 10.0.0.34
     volumes:
       - leantime_public_user:/var/www/html/public/userfiles
 volumes:
