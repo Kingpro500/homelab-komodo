@@ -188,3 +188,17 @@ Både WORKER og REVIEWER er eksplisitt bundet til gpt-5.6-luna / openai-codex. K
 
 ## Forslag før utføring
 Kontrolløren vurderer om foreslåtte steg vil få kontrollen til å bestå etter utføring. Nye proof-/backupfiler og nye kjøringer trenger ikke finnes før forslaget godkjennes. Eksisterende forutsetninger kontrolleres lesende; de fem avvisningsgrunnene, VILKÅR og stoppreglene består. ChatGPT-bindingene og komplett p_rett beholdes.
+
+## Utilgjengelig kontrollør og eksplisitt nytt forsøk
+
+Utilgjengelig kontrollør parkerer oppgaven atomisk med begrunnelse og frigir lane-
+og ressurslåsene før workeren avslutter. Den eksisterende 30-minutters modellpausen
+beholdes, men det gjøres ingen automatisk retry. Kø-API-avvisninger behandles som
+feil og kan ikke ignoreres som vellykkede overganger.
+
+`hermes_ko.py retry kN` henter gjeldende worker/lock-id for en parkert oppgave.
+API-et avviser fortsatt retry av kjørende oppgaver og feil låsidentitet. Et eksplisitt
+retry øker `retry_attempt`, nullstiller gamle arbeidsresultater og starttid, men
+beholder hendelsesloggen. Modellbudsjettet heter da `ko-kN-retryM`; tidligere
+budsjettfiler beholdes urørt. Hvert forsøk har fortsatt de samme harde grensene,
+og forslag, kontrollør, utføring og retteforsøk deler ett budsjett.
