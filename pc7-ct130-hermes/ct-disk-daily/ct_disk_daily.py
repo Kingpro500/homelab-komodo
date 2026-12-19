@@ -45,9 +45,9 @@ def label(m):
         text='Disk /: ingen fersk måling · '+status
         color='#a7b6c9'; detail='Kontrollert '+p['checked_at']+'. Stoppede eller ukjente CT-er rapporteres aldri som 0 % brukt.'
     return opening+header+'<div class="ct-disk" style="font-size:10px;line-height:1.35;margin:2px 0 5px;color:'+color+'" title="'+escape(detail,quote=True)+'">'+escape(text)+'</div>'
-pattern=r'(<div class="vm-frame" data-vmid="(\d+)">)(<div class="vm-h">.*?</div>)(?:<div class="ct-disk"[^>]*>.*?</div>)?'
+pattern=r'(<div class="vm-frame" data-vmid="(\d+)">\s*)(<div class="vm-h">.*?</div>)(?:<div class="ct-disk"[^>]*>.*?</div>)?'
 out=re.sub(pattern,label,src,flags=re.S)
-assert count[0]>40, 'Unexpected CT layout'
+assert count[0]>40 and count[0]==len(re.findall(r'<div class="vm-frame" data-vmid="\d+">\s*<div class="vm-h"><span class="tag tag-ct"',src)), 'Unexpected CT layout'
 assert src.count('class="ct-method"') == out.count('class="ct-method"'), 'CT status changed'
 page.write_text(out)
 state.write_text(json.dumps({'checked_at':p['checked_at'],'source':'Proxmox cluster/resources; root filesystem only','containers':rows},ensure_ascii=False,indent=2)+'\n')
@@ -59,7 +59,10 @@ print(json.dumps({'ok':True,'ct_cards':count[0],'measured':sum('used' in r and r
 '''
 
 def ssh(command, data=None, timeout=85):
-    return subprocess.run(['ssh','-i','/home/hermes/.ssh/id_ed25519_hermes','-o','IdentitiesOnly=yes','-o','BatchMode=yes','-o','ConnectTimeout=8','root@10.0.0.120',command],input=data,text=True,capture_output=True,timeout=timeout,check=True).stdout
+    result = subprocess.run(['ssh','-i','/home/hermes/.ssh/id_ed25519_hermes','-o','IdentitiesOnly=yes','-o','BatchMode=yes','-o','ConnectTimeout=8','root@10.0.0.120',command],input=data,text=True,capture_output=True,timeout=timeout)
+    if result.returncode:
+        raise RuntimeError(result.stderr[-3000:]+result.stdout[-1000:])
+    return result.stdout
 
 def main():
     with urllib.request.urlopen('http://10.0.0.135:9118/drift',timeout=15) as r:
