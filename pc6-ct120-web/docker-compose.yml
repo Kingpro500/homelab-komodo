@@ -11,6 +11,8 @@ services:
   nettkart:
     image: nginx:alpine
     container_name: nettkart
+    labels:
+      homelab.app-usage: "1"  # Recreate nginx config mount and the Python collector when enabling metrics.
     restart: unless-stopped
     ports:
       - "3020:80"
@@ -35,6 +37,8 @@ services:
   nyheter:
     image: python:3.13-alpine
     container_name: nyheter
+    labels:
+      homelab.app-usage: "1"  # Recreate nginx config mount and the Python collector when enabling metrics.
     restart: unless-stopped
     command: ["python", "-u", "/app/fetch.py"]
     environment:
