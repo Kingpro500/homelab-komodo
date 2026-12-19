@@ -225,17 +225,6 @@ services:
       - /media:/media:ro
       - /opt/ersatztv:/root/.local/share/ersatztv
 
-  watchtower:
-    image: containrrr/watchtower:latest
-    container_name: watchtower
-    restart: unless-stopped
-    command: --no-pull --cleanup=false
-    environment:
-      WATCHTOWER_MONITOR_ONLY: "true"
-      DOCKER_API_VERSION: "1.44"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-
   scrutiny:
     image: ghcr.io/analogj/scrutiny:master-omnibus
     container_name: scrutiny

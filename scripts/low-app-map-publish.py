@@ -45,6 +45,8 @@ if scope:
 control=x.get('watchtower',{})
 if control:
  text='Watchtower: '+esc(control.get('status'))+'. Samme image beholdt: '+esc(bool(control.get('image_before')) and control.get('image_before')==control.get('image_after'))+'. Imagebackup kontrollert: '+esc(control.get('backup_verified',False))+'. Andre containere uendret: '+esc(control.get('others_unchanged',False))+'. n8n '+esc(control.get('execution_id'))+('. Kontrollert til bare overvåking; n8n utfører de avgrensede oppdateringene med backup og tilbakeføring.' if control.get('ok') else '. Ikke aktivert; se kontrollresultatet og tilbakeføringsstatus.')
+ if control.get('status')=='RETIRED':
+  text='Watchtower avviklet 19.12.2026. Versjonsfunn varsles gjennom n8n-digesten. Container fjernet: '+esc(control.get('container_removed',False))+'. Andre containere uendret: '+esc(control.get('others_unchanged',False))
  block=block.replace('</section>','<p id="watchtower-update-control">'+text+'</p></section>')
 pat=r'<section id="low-app-auto-update"[^>]*>.*?</section>'
 if re.search(pat,s,re.S):s=re.sub(pat,lambda _:block,s,flags=re.S)

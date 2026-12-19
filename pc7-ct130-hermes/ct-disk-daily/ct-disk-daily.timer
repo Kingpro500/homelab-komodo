@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily CT disk snapshot at 06:20 Oslo time
+
+[Timer]
+OnCalendar=*-*-* 06:20:00 Europe/Oslo
+Persistent=true
+Unit=ct-disk-daily.service
+
+[Install]
+WantedBy=timers.target
