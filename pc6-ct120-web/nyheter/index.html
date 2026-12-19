@@ -158,6 +158,7 @@ body.tblist #topbar .tb.w{flex:1 1 0}
 body.tblist #topbar ol{display:block}
 body.tblist #topbar ol li{margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.tblist #topbar ol li .tl{display:inline}
+body.tblist.tbing #topbar ol li{white-space:normal;margin-bottom:5px}  /* ingress må få plass i listevisning */
 body.tblist #topbar li .t{display:inline-block}
 body.tblist #topbar .tb.one ol{columns:3 280px;column-gap:14px}
 body.tblist #topbar .tb.one ol li{break-inside:avoid}
@@ -469,7 +470,7 @@ let LAST_MOD = null, LAST_LOAD = 0;
 let TB = null, TBC = [];
 if (store("view") === "r-usa") store("view", "alle");  // fanen US states er fjernet
 const REGNAME = {europa: "🇪🇺 Europe", amerika: "🌎 Americas", asia: "🌏 Asia", afrika: "🌍 Africa", midtosten: "🕌 Middle East"};
-const tbN = () => +(store("tbn") || (store("tb10") ? 10 : 3));
+const tbN = () => { const n = +(store("tbn") || (store("tb10") ? 10 : 5)); return n === 3 ? 5 : n; };
 // 🔥 = det folk søker på nå (Google Trends), med omtrentlig antall søk
 const pickIt = it => it.trend ? {...it, source: (it.source ? it.source + " · " : "") + "🔥 " + (it.traffic || "") + " searches"} : it;
 function topOf(c){
@@ -483,22 +484,28 @@ const tbLi = (it, c) => li(pickIt(it), "", true).replace("<li ", `<li data-regio
 function renderTopbar(){
   const el = document.getElementById("topbar"); if (!el) return;
   const v = store("view") || "alle", n = tbN();
-  document.body.classList.toggle("tblist", n > 3);
+  document.body.classList.toggle("tblist", n > 5);
   document.body.classList.toggle("tbing", !!store("tbing"));
   let html = "";
   const col = (list, label, k, w) => list?.length ? `<div class="tb${w ? " w" : ""}"><h4>${label}</h4><ol>${list.slice(0, k).map(it => tbLi(it)).join("")}</ol></div>` : "";
   const reg = v.startsWith("r-") && v !== "r-norden" ? v.slice(2) : null;
-  if (reg || v === "land" || v === "tema") {
-    const secs = TBC.filter(c => reg ? c.region === reg : v === "tema" ? c.kind === "tema" : c.kind !== "tema")
-      .sort((a, b) => (a.tier || 1) - (b.tier || 1));
-    const tops = secs.map(c => [c, topOf(c)]).filter(x => x[1]).slice(0, n);
-    const label = reg ? REGNAME[reg] + " – top story in each country" : v === "tema" ? "📚 Topics – top story in each topic" : "🗺️ Countries – top story in each country";
+  // 🎲: toppsakene i de tilfeldig valgte landene; ★: i favorittene dine (boksene som vises)
+  const shown = v === "tilf" || v === "fav" ? new Set([...document.querySelectorAll(v === "tilf" ? "main section.tsel, main section.pick" : "main section.fsel, main section.pick")].map(x => x.id)) : null;
+  if (reg || v === "land" || v === "tema" || shown?.size) {
+    const secs = TBC.filter(c => shown ? shown.has(c.code) : reg ? c.region === reg : v === "tema" ? c.kind === "tema" : c.kind !== "tema")
+      .sort((a, b) => shown ? [...shown].indexOf(a.code) - [...shown].indexOf(b.code) : (a.tier || 1) - (b.tier || 1));
+    // først toppsaken i hvert land/tema, så nr. 2 i hvert, osv. – til det er n saker
+    const lists = secs.map(c => [c, c.picks?.length ? c.picks : c.items?.length ? c.items : [topOf(c)].filter(Boolean)]);
+    const tops = [];
+    for (let r = 0; tops.length < n && lists.some(([, l]) => l.length > r); r++)
+      for (const [c, l] of lists) { if (tops.length >= n) break; if (l[r]) tops.push([c, l[r]]); }
+    const label = shown ? (v === "tilf" ? "🎲 Random – top story in each country shown" : "★ Favourites – top story in each") : reg ? REGNAME[reg] + " – top story in each country" : v === "tema" ? "📚 Topics – top story in each topic" : "🗺️ Countries – top story in each country";
     if (tops.length) html = `<div class="tb w one"><h4>${label}</h4><ol>${tops.map(([c, it]) => tbLi(it, c)).join("")}</ol></div>`;
   } else if (TB) {
-    html = col(TB.no, "🇳🇴 Norway", n > 3 ? n : 1) + col(TB.bergen, "⛰️ Bergen", n > 3 ? n : 1) + col(TB.world, "🌍 World", n, 1);
+    html = col(TB.no, "🇳🇴 Norway", n > 5 ? n : 1) + col(TB.bergen, "⛰️ Bergen", n > 5 ? n : 1) + (v === "r-norden" ? "" : col(TB.world, "🌍 World", n > 5 ? n : 3, 1));  // Skandinavia: bare Norge og Bergen
   }
   if (!html) { el.className = ""; el.innerHTML = ""; return; }
-  el.innerHTML = html + `<div class="tbc"><select id="tbn" title="How many top stories">${[3, 10, 20].map(x => `<option${x === n ? " selected" : ""}>${x}</option>`).join("")}</select><button id="tbing" class="${store("tbing") ? "on" : ""}" title="Show a short summary under each top story">ingress</button></div>`;
+  el.innerHTML = html + `<div class="tbc"><select id="tbn" title="How many top stories">${[5, 10, 20, 40, 80].map(x => `<option${x === n ? " selected" : ""}>${x}</option>`).join("")}</select><button id="tbing" class="${store("tbing") ? "on" : ""}" title="Show a short summary under each top story">ingress</button></div>`;
   el.className = "has";
   document.getElementById("tbn").onchange = e => { store("tbn", +e.target.value); renderTopbar(); relayout(); };
   document.getElementById("tbing").onclick = () => { store("tbing", !store("tbing")); renderTopbar(); relayout(); };
@@ -662,6 +669,8 @@ function layout(force){
   main.style.minHeight = "";
 }
 window.addEventListener("resize", () => layout());
+const _layout0 = layout;
+layout = function(...a){ const r = _layout0.apply(this, a); renderTopbar(); return r; };  // 🎲/★ velges i layout: oppdater stripa etterpå
 const relayout = () => layout(true);
 // ⬇ neste land/tema (boksen som starter nærmest under toppen av skjermen), ⬆ til toppen
 document.getElementById("jnext").onclick = () => {

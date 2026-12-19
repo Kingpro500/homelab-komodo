@@ -507,8 +507,8 @@ def run_extra(conf, cycle):
 # Ingress til toppsakene: Google News gir ingen ingress, så vi slår opp artikkelen (Google-lenken løses opp først) og
 # tar sidens beskrivelse (og:description / description). Huskes i ingress.json, et visst antall nye oppslag per runde.
 ING_FILE = os.path.join(DATA, "ingress.json")
-ING_PER_RUN = int(os.environ.get("ING_PER_RUN", "90"))
-TOPBAR_N = 20
+ING_PER_RUN = int(os.environ.get("ING_PER_RUN", "300"))
+TOPBAR_N = 80
 _ing_cache, _ing_lock, _ing_budget = None, threading.Lock(), [0]
 _META_DESC = [re.compile(r'<meta[^>]+(?:property|name)=["\'](?:og:description|description|twitter:description)["\'][^>]*?content=["\']([^"\']{30,})', re.I),
               re.compile(r'<meta[^>]+content=["\']([^"\']{30,})["\'][^>]*?(?:property|name)=["\'](?:og:description|description|twitter:description)["\']', re.I)]
@@ -606,7 +606,7 @@ def fetch_trends(geo):
     return out
 
 
-_SPORT_TITLE = re.compile(r"(?i)((?<!tran)(?<!pas)sport|håndball|handball|darts|fotball|football|soccer|ishockey|hockey|\bnba\b|\bnfl\b|\bmlb\b|\bnhl\b|\bncaa\b|\bf1\b|formel 1|"
+_SPORT_TITLE = re.compile(r"(?i)((?<!tran)(?<!pas)sport|спорт|cricket|\bodi\b|\bt20\b|\bmatch\b|utakmic|partido|partita|fútbol|futebol|calcio|voetbal|fotboll|fodbold|футбол|håndball|handball|darts|fotball|football|soccer|ishockey|hockey|\bnba\b|\bnfl\b|\bmlb\b|\bnhl\b|\bncaa\b|\bf1\b|formel 1|"
                           r"world cup|\bvm\b|\bem\b|-em\b|-vm\b|skiskyting|langrenn|biathlon|tennis|golf|premier league|champions league|eliteserien|"
                           r"bundesliga|la liga|serie a|olympi|\bol\b|grand prix|\bufc\b|boxing|boksing)")
 
@@ -686,14 +686,19 @@ def make_picks(papers, trends=(), k=10, raw_trends=True):
 
 def pick_ingress(picks, k, c):
     """Ingress på de k første toppsakene som mangler den: sidens beskrivelse, oversatt som overskriftene."""
-    for it in picks[:k]:
-        if it.get("ingress"):
-            continue
-        d = page_ingress(it["link"])
+    return pick_ingress_many([(it, c) for it in picks[:k]])
+
+
+def pick_ingress_many(pairs):
+    """[(sak, seksjon)]: slå opp manglende ingresser, 8 om gangen."""
+    todo = [(it, c) for it, c in pairs if not it.get("ingress")]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        found = list(pool.map(lambda x: page_ingress(x[0]["link"]), todo))
+    for (it, c), d in zip(todo, found):
         if d:
-            lang = it.get("lang") or c.get("lang", "en")
+            lang = it.get("lang") or c.get("top_lang", c.get("lang", "en"))
             it["ingress"] = d if lang in NO_TRANSLATE else (translate(d, lang, desc=True, tgt=tgt_for(c)) or d)
-    return picks
+    return pairs
 
 
 # Toppstripa: Norge = egne toppsaker for Norge; Bergen = BT, BA og NRK Vestland; verden = store internasjonale kilder.
@@ -746,7 +751,10 @@ def fetch_topbar(out, prev_tb):
     for k in ("no", "bergen", "world"):
         if not tb[k]:
             tb[k] = prev_tb.get(k, [])
-        pick_ingress(tb[k], TOPBAR_N, {"lang": "no" if k != "world" else "en", "region": "norden" if k != "world" else ""})
+        old = {p["link"]: p.get("ingress") for p in prev_tb.get(k, []) if p.get("ingress")}
+        for p in tb[k]:
+            p["ingress"] = p.get("ingress") or old.get(p["link"])
+        pick_ingress(tb[k], 20, {"lang": "no" if k != "world" else "en", "region": "norden" if k != "world" else ""})
     return tb
 
 
@@ -849,8 +857,8 @@ def run_once():
             if not p.get("ingress") and prev_picks.get(o["code"], {}).get(p["link"]):
                 p["ingress"] = prev_picks[o["code"]][p["link"]]
     topbar = fetch_topbar(out, prev_meta.get("topbar", {}))
-    for c, o in zip(sections, out):  # ingress på toppsaken (vises i regionfanenes toppstripe)
-        pick_ingress(o["picks"], 1, c)
+    # ingress på toppsakene i hver seksjon (vises i regionfanenes toppstripe), de første først
+    pick_ingress_many([(it, c) for r in range(6) for c, o in zip(sections, out) for it in o["picks"][r:r + 1]])
     with _ing_lock:
         for k in [k for k, v in _ing_cache.items() if time.time() - v["t"] > 3 * 86400]:
             del _ing_cache[k]
