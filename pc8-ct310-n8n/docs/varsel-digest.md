@@ -49,3 +49,10 @@ igjen hvis `versionId` ≠ `activeVersionId`.
 ## Tilbakerulling
 
 Backup av alle endrede workflows før omleggingen: `/root/claude-n8n-backup-20261119` på CT310.
+
+## Bekreftet kølegging
+
+Motta varsel bruker responseMode: lastNode. HTTP-svaret returneres etter at
+Legg i kø har lagret raden, og inneholder rad-ID, tittel og kilde. Versjonsvakten
+verifiserer disse før den registrerer funnet som varslet. Telefonruten og
+digesttidene er uendret. Versjonsfunn fra pc6–pc9 bruker samme kø.
