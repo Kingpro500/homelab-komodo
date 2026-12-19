@@ -1120,6 +1120,8 @@ def usage_loop():
     while True:
         try:
             write_usage()
+            from app_usage import write_app_usage
+            write_app_usage(DATA, LOGS)
         except Exception as e:
             log("bruk feilet:", type(e).__name__, e)
         time.sleep(60)
