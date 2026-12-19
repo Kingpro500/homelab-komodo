@@ -102,7 +102,10 @@ def ko(action, **kw):
     if action in ("update", "retry") and ACTIVE["lock_id"]:
         kw.setdefault("worker_id", ACTIVE["worker_id"])
         kw.setdefault("lock_id", ACTIVE["lock_id"])
-    return http(QUEUE, kw, {"X-Ko-Token": env(KO_ENV).get("KO_TOKEN", "")})
+    result = http(QUEUE, kw, {"X-Ko-Token": env(KO_ENV).get("KO_TOKEN", "")})
+    if result.get("ok") is not True:
+        raise RuntimeError("kø-API avviste %s: %s" % (action, result.get("error", "ukjent feil")))
+    return result
 
 
 def subscription_worker_ready():
@@ -513,6 +516,8 @@ def run(lane="general"):
         return
     ACTIVE["lock_id"] = t.get("lock_id")
     ACTIVE["task_id"] = "ko-" + str(t["id"])
+    if t.get("retry_attempt", 0):
+        ACTIVE["task_id"] += "-retry%d" % t["retry_attempt"]
     try:
         if t.get("fase") == "utfor":
             # Godkjent av Roger/Claude: forslag og vurdering (med VILKÅR) er lagret i køen.
@@ -541,9 +546,10 @@ def run(lane="general"):
             ko("update", id=t["id"], forslag=forslag, vurdering=vurdering,
                logg="forslag %d: %s\n%s" % (forsok, d, vurdering[-3500:]))
             if d == "UTILGJENGELIG":
-                ko("update", id=t["id"], logg="kontrollør utilgjengelig, venter 30 minutter")
+                ko("update", id=t["id"], status="parkert",
+                   sammendrag="kontrollør utilgjengelig; krever eksplisitt retry: " + kort(vurdering, 350),
+                   logg="kontrollør utilgjengelig: parkert og låser frigitt; ingen automatisk retry")
                 pause(30, vurdering[:200])
-                ko("retry", id=t["id"])
                 return
             if d == "BLOKKERT":
                 r = ko("update", id=t["id"], status="parkert",
@@ -621,6 +627,10 @@ def main():
                                            "  [" + t["sammendrag"] + "]" if t.get("sammendrag") else ""))
     elif a[0] in ("get", "approve", "retry"):
         extra = {"av": "claude"} if a[0] == "approve" else {}
+        if a[0] == "retry":
+            task = ko("get", id=a[1]).get("task") or {}
+            if task.get("status") == "parkert":
+                extra.update(worker_id=task.get("worker_id"), lock_id=task.get("lock_id"))
         print(json.dumps(ko(a[0], id=a[1], **extra), ensure_ascii=False, indent=1))
     elif a[0] == "reject":
         print(json.dumps(ko("reject", id=a[1], tilbakemelding=a[2] if len(a) > 2 else ""), ensure_ascii=False))

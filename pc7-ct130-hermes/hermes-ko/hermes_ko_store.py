@@ -56,6 +56,11 @@ def connect():
                 db.execute("ALTER TABLE tasks ADD COLUMN %s TEXT" % col)
             except sqlite3.OperationalError as e:  # to samtidige tilkoblinger kan ha lagt den til
                 if "duplicate column" not in str(e): raise
+    if "retry_attempt" not in have:
+        try:
+            db.execute("ALTER TABLE tasks ADD COLUMN retry_attempt INTEGER NOT NULL DEFAULT 0")
+        except sqlite3.OperationalError as e:
+            if "duplicate column" not in str(e): raise
     os.chmod(DB, 0o600)
     return db
 
@@ -173,9 +178,9 @@ def handle(p):
           return {"ok":False,"error":"retry krever feilet eller parkert oppgave"}
         if t["status"] == "parkert" and t["worker_id"] and (p.get("worker_id") != t["worker_id"] or p.get("lock_id") != t["lock_id"]):
           return {"ok":False,"error":"retry krever gjeldende lock_id og worker_id"}
-        db.execute("UPDATE tasks SET status='ny',phase=NULL,worker_id=NULL,lock_id=NULL,summary=?,updated_at=? WHERE id=?",("eksplisitt retry godkjent",now,t["id"]))
+        db.execute("UPDATE tasks SET status='ny',phase=NULL,worker_id=NULL,lock_id=NULL,started_at=NULL,proposal=NULL,review=NULL,result=NULL,check_output=NULL,final_review=NULL,retry_attempt=retry_attempt+1,summary=?,updated_at=? WHERE id=?",("eksplisitt retry godkjent",now,t["id"]))
         release(db,t["id"]); event(db,t["id"],"explicit retry approved")
-        return {"ok":True}
+        return {"ok":True,"retry_attempt":t["retry_attempt"]+1}
       if action=="reject":
         status="parkert" if p.get("parker") else "ny"; db.execute("UPDATE tasks SET status=?,feedback=?,updated_at=? WHERE id=?",(status,str(p.get("tilbakemelding", ""))[:4000],now,p.get("id"))); release(db,p.get("id")); return {"ok":db.total_changes>0}
       return {"ok":False,"error":"ukjent action"}
