@@ -302,6 +302,11 @@ RULES_URL = "http://10.0.0.124:3020/drift-regler.json"
 STORAGE_SKIP = {"nfs", "cifs", "pbs"}  # NFS dekkes av n8n «Lagring – full-fremskrivning»
 
 
+# Rogers beslutning 19.12.2026: diskbruk-advarsler skal ALDRI stå i drift-boksen øverst i kartet.
+# Kartet (nettverkskart.html i Gitea) filtrerer funn med nøkkel «storage:<node>:<lager>» ut av boksen
+# og viser dem i egen boks «💾 Diskbruk». Behold derfor nøkkelformatet og tittelen «… % full».
+# Ikke gi disk-funn en ny nøkkel/kategori som omgår filteret (gjelder Hermes, n8n, Claude, Codex).
+# Bare kritisk lagring (rød, fra rod_fra_prosent) blir stående i drift-boksen.
 def check_storage():
     """Node-lagring (lvmthin `local-lvm`, `local` m.fl.) via Proxmox-API. Terskler fra drift-regler.json."""
     warn, crit = STORAGE_WARN, STORAGE_CRIT
