@@ -95,3 +95,7 @@ Når CT120-rapporten viser map:dirty, map:unpushed eller map:live-differs, måle
 
 ## Kloner som bare ligger bak
 Merger Claude/Codex/n8n fra andre kloner (f.eks. pc6), blir CT130-klonen liggende bak til Hermes neste gang får en køoppgave. Drift-vakten gjør da selv `git merge --ff-only origin/main` når klonen er ren, står på `main` og har 0 egne commits. Varsel (`clone-drift`) gis bare når noe faktisk må ses på: annen gren, ucommittede endringer, egne commits, eller spoling som feiler (`clone-ff`).
+
+### n8n-workflow og Compose er ulike leveranser
+
+En endret eksport under pc8-ct310-n8n/workflows/ fritas bare fra Compose-avvik når GitHub-eksporten på eksakt main-commit matcher n8n APIets nodes, connections og settings; workflowen må være aktiv, siste versionId må være activeVersionId, og activeVersion må inneholde identiske publiserte nodes/connections. Utkast, inaktiv workflow, API-feil og innholdsforskjeller forblir røde. Docker/Compose-filer fritas aldri. Ingen workflow oppdateres og ingen stack restartes av denne kontrollen. Tester: python3 pc7-ct130-hermes/drift-vakt/test_drift_n8n.py.
