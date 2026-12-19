@@ -27,7 +27,13 @@ th:first-child,td:first-child,td.l,th.l{text-align:left}
 td.w{white-space:normal;min-width:220px;text-align:left;color:var(--dim)}
 svg text{fill:var(--dim);font-size:10.5px}
 .tag{display:inline-block;padding:0 6px;border-radius:9px;font-size:11px;background:#222837;color:var(--dim)}
-.tag.trk{background:#3a1d26;color:var(--trk)}.tag.roger{background:#16314a;color:var(--accent)}.tag.andre{background:#2a2a2a}
+.tag.trk{background:#3a1d26;color:var(--trk)}
+.recs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}@media(max-width:820px){.recs{grid-template-columns:1fr}}
+.recs .card{border-top:3px solid var(--accent)}.recs .sec{border-top-color:var(--trk)}
+.rec{margin:9px 0 0;padding:8px 0 0;border-top:1px solid var(--line)}.rec:first-of-type{border-top:0;padding-top:0}
+.rec .t{font-weight:600}.rec .f{color:var(--dim);margin:2px 0}.rec .a{margin:2px 0}.rec .w{color:var(--dim);font-size:11.5px}
+.pri{display:inline-block;padding:0 7px;border-radius:9px;font-size:11px;margin-right:6px;vertical-align:1px}
+.pri.høy{background:#3a1d26;color:var(--trk)}.pri.middels{background:#3a301b;color:var(--blk)}.pri.lav{background:#1d2a3a;color:var(--accent)}.tag.roger{background:#16314a;color:var(--accent)}.tag.andre{background:#2a2a2a}
 .bar{height:9px;border-radius:3px;background:var(--accent);display:inline-block;vertical-align:middle}
 .bar.t{background:var(--trk)}
 .heat{display:grid;grid-template-columns:34px repeat(24,1fr);gap:2px;font-size:10.5px;color:var(--dim)}
@@ -44,6 +50,12 @@ select{background:var(--card);color:var(--text);border:1px solid var(--line);bor
 <h1>🕵️ Nettbruk – slik sporerne ser deg</h1>
 <p>Det samme bildet som reklame- og sporingsselskapene bygger av deg, men laget av ditt eget nett: hvilke tjenester enhetene dine snakker med, når på døgnet, og hvilke sporere som kontaktes. Kilde: DNS-oppslag i Pi-hole (CT101 + CT103), aggregert hvert 5. minutt i huset – ingenting sendes ut. Rådata for Claude: <a href="data.json">data.json</a>.</p>
 <p id="meta">Laster …</p>
+
+<div class="recs">
+  <div class="card"><b>🔒 Personvern – anbefalte forbedringer</b><div id="rec-priv"></div></div>
+  <div class="card sec"><b>🛡️ Sikkerhet – anbefalte forbedringer</b><div id="rec-sec"></div></div>
+</div>
+<p style="font-size:12px;margin:-4px 0 14px">Regnes ut av dataene og Pi-hole-oppsettet hver 5. min. Endringer i OPNsense, VLAN og Pi-hole gjør Roger (eller en agent etter Rogers ja) – siden endrer ingenting selv.</p>
 
 <div class="card"><b>Innsikt</b><ul class="ins" id="ins"></ul></div>
 <div class="kpis" id="kpis"></div>
@@ -121,6 +133,11 @@ fetch("data.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : Promise.reje
   const t = d.totals, srcs = Object.entries(d.sources || {}).map(([k, v]) => k + (v.ok ? " ✓" : " ✗")).join(", ");
   $("meta").textContent = `Periode ${d.period.from} – ${d.period.to} (${d.period.days} dager) · kilder: ${srcs} · oppdatert ${new Date(d.updated).toLocaleString("nb-NO", {dateStyle: "short", timeStyle: "short"})}`;
   $("ins").innerHTML = d.insights.map(i => `<li>${esc(i)}</li>`).join("");
+  const rec = L => (L && L.length) ? L.map(r => `<div class="rec"><div class="t"><span class="pri ${esc(r.priority)}">${esc(r.priority)}</span>${esc(r.title)}</div>
+    <div class="f">${esc(r.finding)}</div><div class="a">➜ ${esc(r.action)}</div><div class="w">Hvor: ${esc(r.where)}</div></div>`).join("") : `<p style="margin:8px 0 0">Ingen funn akkurat nå.</p>`;
+  const R = d.recommendations || {};
+  $("rec-priv").innerHTML = rec(R.privacy);
+  $("rec-sec").innerHTML = rec(R.security);
   const pers = d.devices.filter(x => x.kind === "personlig");
   const act = pers.reduce((a, x) => a + x.active_min, 0);
   const days = Math.max(1, Math.min(30, t.d30.days));

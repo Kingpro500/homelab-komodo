@@ -29,7 +29,7 @@ for _s in os.environ.get("SOURCES", "ct101=http://10.0.0.115:8095,ct103=http://1
         _n, _u = _s.split("=", 1)
         _u, _, _start = _u.partition("@")
         SOURCES.append((_n, _u, int(_start or 0)))
-DB_VERSION = "3"  # øk når aggregatene må bygges på nytt fra Pi-hole (gammel nettbruk.db tømmes da selv)
+DB_VERSION = "4"  # øk når aggregatene må bygges på nytt fra Pi-hole (gammel nettbruk.db tømmes da selv)
 INTERVAL = int(os.environ.get("INTERVAL", "300"))
 CHUNK = int(os.environ.get("CHUNK", "50000"))
 KEEP_DAYS = int(os.environ.get("KEEP_DAYS", "400"))
@@ -38,6 +38,12 @@ LOCAL_SUFFIX = (".lan.local", ".local", ".arpa", ".internal", ".lan", ".localdom
 SLD = {"co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "net.au", "co.nz", "co.jp", "ne.jp", "com.br", "com.ar", "com.mx", "co.kr", "com.tr", "co.in",
        "co.za", "com.cn", "com.hk", "com.tw", "com.sg", "co.il", "com.pk", "com.py", "com.pl", "eu.org", "github.io", "appspot.com", "blogspot.com"}
 DB = os.path.join(DATA, "nettbruk.db")
+# Domener som avslører at en enhet prøver å gå utenom Pi-hole (kryptert DNS / iCloud Privat relé). Telles per enhet for anbefalingene.
+SPECIAL = {"dns.google", "dns.google.com", "cloudflare-dns.com", "mozilla.cloudflare-dns.com", "chrome.cloudflare-dns.com", "one.one.one.one",
+           "dns.quad9.net", "dns9.quad9.net", "dns11.quad9.net", "doh.opendns.com", "dns.nextdns.io", "dns.adguard.com", "dns.adguard-dns.com",
+           "doh.dns.apple.com", "doh.cleanbrowsing.org", "dns.mullvad.net", "use-application-dns.net", "mask.icloud.com", "mask-h2.icloud.com"}
+CN_CLOUD = ("aliyun.com", "alibaba.com", "alibabadns.com", "alicdn.com", "mmstat.com", "dreame.tech", "xiaomi.com", "xiaomi.net", "mi.com", "miot-spec.org",
+            "tuya.com", "tuyaeu.com", "tuyaus.com", "izatcloud.net", "baidu.com", "qq.com", "huawei.com", "hicloud.com", "bytedance.com")
 # OPNsense sine DHCP-tildelinger (Kea) i VictoriaLogs: gir hvilken MAC som hadde en IP når, så oppslag knyttes til riktig enhet selv om DHCP flytter adresser.
 DHCP_LOGS = os.environ.get("DHCP_LOGS", "http://10.0.0.211:9428")
 _LEASE = re.compile(r"\[hwtype=1 ([0-9a-f:]{17})\].*?lease (\d+\.\d+\.\d+\.\d+) has been (?:allocated|reused)")
@@ -183,7 +189,7 @@ def db():
     c.execute("create table if not exists meta(k text primary key, v text)")
     ver = c.execute("select v from meta where k='version'").fetchone()
     if not ver or ver[0] != DB_VERSION:
-        for t in ("cursor", "daily", "hourly", "trk", "firstseen"):  # dhcp beholdes (VictoriaLogs har bare 30 dager)
+        for t in ("cursor", "daily", "hourly", "trk", "firstseen", "special", "srvcat"):  # dhcp beholdes (VictoriaLogs har bare 30 dager)
             c.execute(f"drop table if exists {t}")
         c.execute("insert or replace into meta values('version', ?)", (DB_VERSION,))
         c.commit()
@@ -196,6 +202,8 @@ def db():
     create table if not exists trk(day text, ip text, tdom text, company text, q integer, blk integer, primary key(day, ip, tdom)) without rowid;
     create table if not exists firstseen(site text primary key, ts integer, ip text) without rowid;
     create table if not exists dhcp(ip text, ts integer, mac text, primary key(ip, ts, mac)) without rowid;
+    create table if not exists special(day text, ip text, dom text, q integer, blk integer, primary key(day, ip, dom)) without rowid;
+    create table if not exists srvcat(day text, ip text, cat text, q integer, primary key(day, ip, cat)) without rowid;
     """)
     return c
 
@@ -215,6 +223,8 @@ class Agg:
         self.daily = defaultdict(lambda: [0, 0, 0, 0])
         self.hourly = defaultdict(lambda: [0, 0, 0, 0, 0])
         self.trk = {}
+        self.special = defaultdict(lambda: [0, 0])
+        self.srvcat = defaultdict(int)
 
     def add(self, ts, status, dom, ip):
         dom = dom.lower().rstrip(".")
@@ -223,6 +233,9 @@ class Agg:
         key = self.leases.who(ip, ts) if self.leases else ip
         info = self.devs.info(key)
         if info["kind"] == "server" or (key == ip and self.devs.info(ip)["kind"] == "server"):
+            k, _n, cat, *_ = self.cls.match(dom)
+            if cat == "Fildeling":  # servere tas ellers ikke med; fildeling fra en server er et sikkerhetsfunn
+                self.srvcat[(time.strftime("%Y-%m-%d", time.localtime(ts)), ip, cat)] += 1
             return
         dev = "andre" if info["owner"] == "andre" else key
         lt = time.localtime(ts)
@@ -250,6 +263,10 @@ class Agg:
                     h[4] += 1
         if dev == "andre":  # bare totaler for andre i husstanden
             return
+        if dom in SPECIAL:
+            sp = self.special[(day, dev, dom)]
+            sp[0] += 1
+            sp[1] += blk
         site = site_of(dom)
         dd = self.daily[(day, dev, site)]
         dd[0] += 1
@@ -281,6 +298,10 @@ class Agg:
                       [(k[0], k[1], *v) for k, v in self.hourly.items()])
         c.executemany("""insert into trk values(?,?,?,?,?,?) on conflict(day,ip,tdom) do update set
             q=q+excluded.q, blk=blk+excluded.blk""", [(k[0], k[1], k[2], *v) for k, v in self.trk.items()])
+        c.executemany("""insert into special values(?,?,?,?,?) on conflict(day,ip,dom) do update set q=q+excluded.q, blk=blk+excluded.blk""",
+                      [(k[0], k[1], k[2], *v) for k, v in self.special.items()])
+        c.executemany("""insert into srvcat values(?,?,?,?) on conflict(day,ip,cat) do update set q=q+excluded.q""",
+                      [(k[0], k[1], k[2], v) for k, v in self.srvcat.items()])
         c.executemany("insert or ignore into firstseen values(?,?,?)", [(s, v[0], v[1]) for s, v in self.first.items()])
         self.first = {}
         self.reset()
@@ -352,8 +373,121 @@ def ingest(c, agg):
     return total, {n: s["ok"] for n, s in st.items()}
 
 
+def fetch_config():
+    """Pi-hole-oppsett fra leserne (/config): blokkeringslister og noen innstillinger. Brukes bare til anbefalingene."""
+    out = {}
+    for name, base, _start in SOURCES:
+        try:
+            with urllib.request.urlopen(base + "/config", timeout=30) as r:
+                out[name] = json.loads(r.read())
+        except Exception as e:
+            out[name] = {"error": f"{type(e).__name__}: {e}"}
+    return out
+
+
+def recommendations(c, d30, names, dinfo, svc, trackers, devices, src_ok, cfg):
+    """Anbefalinger for personvern og sikkerhet, regnet ut av dataene. Hver: prioritet, tittel, funn (tall), tiltak, hvem/hvor."""
+    priv, sec = [], []
+    fmt = lambda n: f"{n:,}".replace(",", " ")
+    add = lambda L, pri, title, finding, action, where: L.append({"priority": pri, "title": title, "finding": finding, "action": action, "where": where})
+
+    # --- personvern ---
+    free = [t for t in trackers if t["blocked_share"] < 0.2 and t["queries"] >= 300]
+    if free:
+        tot = sum(t["queries"] for t in free)
+        add(priv, "høy" if tot > 10000 else "middels", "Sporere som slipper gjennom Pi-hole",
+            f"{len(free)} sporings-/analysedomener ble ikke blokkert siste 30 d ({fmt(tot)} oppslag), størst: " +
+            ", ".join(f"{t['tracker']} ({fmt(t['queries'])})" for t in free[:6]) + ".",
+            "Legg dem i Pi-hole sin sperreliste (Domains → deny), eller bruk en strengere liste som fanger dem. Test etterpå at tjenesten (f.eks. ChatGPT) fortsatt virker.",
+            "Pi-hole CT101 og CT103")
+    pers = [e for e in devices if e["kind"] == "personlig" and e["id"] != "andre" and e["queries"] > 5000]
+    if pers:
+        w = max(pers, key=lambda e: e["tracker_share"])
+        apps = [s["service"] for s in w.get("top_services", []) if s["category"] == "Sosiale medier"]
+        comp = sorted({t["company"] for t in w.get("top_trackers", [])})[:5]
+        add(priv, "høy" if w["tracker_share"] > 0.1 else "middels", f"Mest sporet enhet: {w['name']}",
+            f"{round(100 * w['tracker_share'])} % av oppslagene går til sporing ({w.get('unique_trackers', 0)} ulike sporere: {', '.join(comp)})" +
+            (f"; sosiale apper på enheten: {', '.join(apps)}." if apps else "."),
+            "Slå av at apper kan be om sporing (iPhone: Innstillinger → Personvern og sikkerhet → Sporing), slå av personlig tilpasset reklame, og vurder å slette eller begrense appene som står for mest sporing.",
+            "på enheten")
+    sp = dict(c.execute("select dom, sum(q - blk) from special where day>=? and dom in ('mask.icloud.com','mask-h2.icloud.com') group by dom", (d30,)).fetchall())
+    if sum(sp.values()):
+        devs = [names(ip) for (ip,) in c.execute("select ip from special where day>=? and dom like 'mask%icloud.com' group by ip having sum(q - blk) > 0", (d30,))]
+        setting = [n for n, v in cfg.items() if (v.get("settings") or {}).get("iCloudPrivateRelay") is True]
+        add(priv, "middels", "iCloud Privat relé er i bruk (Pi-hole ser ikke Safari-trafikken)",
+            f"{fmt(sum(sp.values()))} vellykkede oppslag mot mask.icloud.com siste 30 d fra {len(devs)} enheter"
+            + (f". Pi-hole har iCloudPrivateRelay = true ({', '.join(setting)}), men oppslagene besvares likevel – blokkeringen virker ikke, årsak ikke avklart." if setting else "."),
+            "Velg bevisst: behold Privat relé (skjuler surfingen for nettleverandøren, men Pi-hole kan ikke filtrere Safari), eller få blokkeringen til å virke så Pi-hole filtrerer alt. Feilsøk Pi-hole-innstillingen før noe endres.",
+            "Pi-hole / Apple-enhetene")
+    iot = [e for e in devices if e["kind"] == "smarthjem" and e["queries"] > 20000]
+    if iot:
+        add(priv, "lav", "Smarthjem-enheter som ringer hjem hele døgnet",
+            "Mest: " + ", ".join(f"{e['name']} ({fmt(e['queries'])})" for e in iot[:5]) + " oppslag siste 30 d.",
+            "Slå av deling av bruks- og diagnostikkdata i appene (Google Home, Dreame, Hue), og blokker telemetridomenene de bruker i Pi-hole når de ikke trengs for funksjonen.",
+            "appene / Pi-hole")
+    mac = next((e for e in devices if e["name"] == "Rogers Mac mini"), None)
+    if mac and mac.get("unique_trackers", 0) > 100:
+        add(priv, "middels", "Nettleserblokkering på Mac minien",
+            f"Mac minien kontakter {mac['unique_trackers']} ulike sporingsdomener og er aktiv hele døgnet ({round(mac['active_min_per_day'] / 60)} t/døgn).",
+            "Bruk en innholdsblokker i nettleseren (f.eks. uBlock Origin) – den fanger sporing inne på sidene som DNS-blokkering ikke ser – og se over hvilke apper/agenter som går i bakgrunnen.",
+            "Mac minien")
+    lists = [(n, a) for n, v in cfg.items() for a in (v.get("adlists") or [])]
+    bad = sorted({a["address"] for n, a in lists if a["enabled"] and (a["status"] not in (1, 2) or not a["number"])})
+    if bad:
+        add(priv, "høy", "Blokkeringsliste som ikke virker",
+            "Aktiv liste med feil/0 domener: " + ", ".join(bad) + ".",
+            "Rett adressen eller fjern listen, og kjør «pihole -g» (oppdater gravity) etterpå.", "Pi-hole CT101 og CT103")
+
+    # --- sikkerhet ---
+    for n, ok in src_ok.items():
+        if not ok:
+            add(sec, "høy", f"DNS-kilde {n} svarer ikke", "Leseren eller Pi-hole er nede.", "Sjekk Pi-hole og leser-stacken i Komodo.", n)
+    off = sorted({a["address"] for n, a in lists if not a["enabled"] and "tif" in a["address"]})
+    if off:
+        add(sec, "høy", "Trusselliste mot skadevare og phishing er slått av",
+            "Lagt inn men av: " + ", ".join(off) + " (hagezi Threat Intelligence Feeds: skadevare, phishing, C2, kryptomining).",
+            "Slå den på i Pi-hole (Lists) på begge Pi-hole-ene og oppdater gravity. Den gir få falske treff.", "Pi-hole CT101 og CT103")
+    dnssec = [n for n, v in cfg.items() if (v.get("settings") or {}).get("dnssec") is False]
+    if dnssec:
+        add(sec, "middels", "DNSSEC er av i Pi-hole",
+            f"dnssec = false på {', '.join(dnssec)}; oppslagene går videre til OPNsense (Unbound).",
+            "Sjekk at Unbound i OPNsense validerer DNSSEC. Gjør den ikke det, slå på DNSSEC i Pi-hole (eller Unbound) så forfalskede DNS-svar avvises.",
+            "OPNsense (Roger) / Pi-hole")
+    cn = {}
+    for site, ip, q in c.execute("select site, ip, sum(q) from daily where day>=? group by site, ip", (d30,)):
+        if dinfo(ip)["kind"] == "smarthjem" and (site in CN_CLOUD or any(site.endswith("." + x) for x in CN_CLOUD)):
+            cn[ip] = cn.get(ip, 0) + q
+    if cn:
+        top = sorted(cn.items(), key=lambda x: -x[1])
+        add(sec, "høy", "Smarthjem i samme nett som PC-er og telefoner",
+            f"{len(top)} enheter kontakter skytjenester i Kina (Dreame, Xiaomi, Alibaba/Aliyun m.fl.) – mest " +
+            ", ".join(f"{names(ip)} ({fmt(q)})" for ip, q in top[:4]) + " oppslag siste 30 d. Alle står på samme LAN (10.0.0.0/24).",
+            "Flytt smarthjem/IoT til et eget VLAN/gjestenett som bare får nå internett (ikke LAN, Proxmox eller NAS), og gi enheter som ikke trenger sky (f.eks. luftrenseren) ingen internettilgang.",
+            "OPNsense + UniFi (Rogers beslutning)")
+    doh = c.execute("select ip, dom, sum(q - blk) from special where day>=? and dom not like 'mask%' and dom!='use-application-dns.net' group by ip, dom having sum(q - blk) > 0 order by 3 desc", (d30,)).fetchall()
+    if doh:
+        add(sec, "middels", "Enheter som kan gå utenom Pi-hole med kryptert DNS",
+            "Oppslag mot DNS-over-HTTPS-tjenester siste 30 d: " + ", ".join(f"{names(ip)} → {d} ({fmt(q)})" for ip, d, q in doh[:5]) + ".",
+            "Tving all DNS via Pi-hole i OPNsense: omdiriger port 53 til Pi-hole, blokker DNS-over-TLS (port 853) ut, og legg kjente DoH-domener i Pi-hole sin sperreliste.",
+            "OPNsense (Rogers beslutning) / Pi-hole")
+    fs = c.execute("select ip, sum(q) from srvcat where day>=? and cat='Fildeling' group by ip order by 2 desc", (d30,)).fetchall()
+    if fs:
+        add(sec, "middels", "Torrent-trafikk fra server",
+            "Torrent-trackere kontaktes fra " + ", ".join(f"{names(ip)} ({ip}, {fmt(q)} oppslag)" for ip, q in fs[:3]) + " siste 30 d.",
+            "Sjekk at torrentklienten går via VPN med «kill switch», at den ikke har åpne porter mot internett, og at DNS-oppslagene ikke lekker utenom VPN-en (de ses her i Pi-hole).",
+            "serveren")
+    unk = [e for e in devices if e["owner"] == "ukjent" and e["queries"] > 1000]
+    if unk:
+        add(sec, "lav", "Enheter uten kjent eier",
+            f"{len(unk)} aktive enheter er ikke navngitt (mange med privat MAC): " + ", ".join(e["name"] for e in unk[:6]) + ".",
+            "Gi dem navn og eier i NetAlertX og i nettbruk/enheter.json, og slå på varsel i NetAlertX når en ny enhet dukker opp.",
+            "NetAlertX / enheter.json")
+    order = {"høy": 0, "middels": 1, "lav": 2}
+    return sorted(priv, key=lambda r: order[r["priority"]]), sorted(sec, key=lambda r: order[r["priority"]])
+
+
 # ---------- rapport ----------
-def write_json(c, cls, devs, src_ok):
+def write_json(c, cls, devs, src_ok, cfg=None):
     now = datetime.now()
     today = now.strftime("%Y-%m-%d")
     d7 = (now - timedelta(days=6)).strftime("%Y-%m-%d")
@@ -512,12 +646,13 @@ def write_json(c, cls, devs, src_ok):
                        "'active_min' for tjenester/nettsteder = minutter med minst ett oppslag dit; for enheter, døgn og uke = «interaktive minutter» (minst 3 ulike nettsteder samme minutt, et grovt mål på at noen faktisk bruker enheten; bakgrunnsapper gir likevel noe støy), "
                        "'tracker_queries' = oppslag mot kjente sporings-/reklamedomener eller som Pi-hole blokkerte. Toppliste-felt gjelder siste 30 dager, "
                        "'daily' og 'weekly' hele perioden. Servere er utelatt; 'Andre i husstanden' vises bare som totaler. Enheter identifiseres med MAC fra OPNsense sine DHCP-tildelinger på tidspunktet (fra 18.11.2026; før det antas første kjente MAC for IP-en), ellers IP; 'last_ip' er siste kjente adresse. "
-                       "Trafikkmengde (bytes) finnes ikke i denne kilden."),
+                       "'recommendations' = anbefalinger for personvern og sikkerhet, regnet ut av dataene og Pi-hole-oppsettet hver runde. Trafikkmengde (bytes) finnes ikke i denne kilden."),
         "totals": {"d30": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], t30)),
                    "d7": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], t7)),
                    "prev7": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], tp7)),
                    "all": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], tall))},
         "insights": ins,
+        "recommendations": dict(zip(("privacy", "security"), recommendations(c, d30, names, dinfo, svc, trackers, devices, src_ok, cfg or {}))),
         "devices": devices,
         "services": [{**s} for s in svc_list[:60]],
         "categories": sorted(cats.values(), key=lambda k: -k["active_min"]),
@@ -559,7 +694,7 @@ def main():
             cls = agg.cls = Classifier()  # plukk opp endringer i tjenester.json uten omstart
             nd = leases.sync()
             n, ok = ingest(c, agg)
-            write_json(c, cls, devs, ok)
+            write_json(c, cls, devs, ok, fetch_config())
             if time.time() - last_prune > 86400:
                 prune(c)
                 last_prune = time.time()

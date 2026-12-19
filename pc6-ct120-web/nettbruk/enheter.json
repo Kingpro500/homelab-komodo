@@ -470,6 +470,11 @@
    "name": "B_PC (ASUS)",
    "kind": "personlig",
    "owner": "ukjent"
+  },
+  "10.0.0.128": {
+   "name": "CT210 medietjenester (ct109-services)",
+   "kind": "server",
+   "owner": "felles"
   }
  }
 }
