@@ -11,6 +11,7 @@ Servere (CT-er, Proxmox) tas ikke med. Ingenting sendes ut av huset. Bare standa
 import bisect
 import json
 import os
+import sys
 import re
 import urllib.parse
 import sqlite3
@@ -38,6 +39,7 @@ LOCAL_SUFFIX = (".lan.local", ".local", ".arpa", ".internal", ".lan", ".localdom
 SLD = {"co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "net.au", "co.nz", "co.jp", "ne.jp", "com.br", "com.ar", "com.mx", "co.kr", "com.tr", "co.in",
        "co.za", "com.cn", "com.hk", "com.tw", "com.sg", "co.il", "com.pk", "com.py", "com.pl", "eu.org", "github.io", "appspot.com", "blogspot.com"}
 DB = os.path.join(DATA, "nettbruk.db")
+REC_FILE = os.path.join(DATA, "anbefalinger.json")  # skrives bare av «--anbefalinger» (ukentlig Hermes-jobb) og ved første oppstart
 # Domener som avslører at en enhet prøver å gå utenom Pi-hole (kryptert DNS / iCloud Privat relé). Telles per enhet for anbefalingene.
 SPECIAL = {"dns.google", "dns.google.com", "cloudflare-dns.com", "mozilla.cloudflare-dns.com", "chrome.cloudflare-dns.com", "one.one.one.one",
            "dns.quad9.net", "dns9.quad9.net", "dns11.quad9.net", "doh.opendns.com", "dns.nextdns.io", "dns.adguard.com", "dns.adguard-dns.com",
@@ -487,7 +489,8 @@ def recommendations(c, d30, names, dinfo, svc, trackers, devices, src_ok, cfg):
 
 
 # ---------- rapport ----------
-def write_json(c, cls, devs, src_ok, cfg=None):
+def write_json(c, cls, devs, src_ok, recs_by=None):
+    """recs_by=None: skriv data.json med siste lagrede anbefalinger. recs_by="hermes"/"oppstart"/…: regn ut anbefalingene på nytt og lagre dem først."""
     now = datetime.now()
     today = now.strftime("%Y-%m-%d")
     d7 = (now - timedelta(days=6)).strftime("%Y-%m-%d")
@@ -646,13 +649,13 @@ def write_json(c, cls, devs, src_ok, cfg=None):
                        "'active_min' for tjenester/nettsteder = minutter med minst ett oppslag dit; for enheter, døgn og uke = «interaktive minutter» (minst 3 ulike nettsteder samme minutt, et grovt mål på at noen faktisk bruker enheten; bakgrunnsapper gir likevel noe støy), "
                        "'tracker_queries' = oppslag mot kjente sporings-/reklamedomener eller som Pi-hole blokkerte. Toppliste-felt gjelder siste 30 dager, "
                        "'daily' og 'weekly' hele perioden. Servere er utelatt; 'Andre i husstanden' vises bare som totaler. Enheter identifiseres med MAC fra OPNsense sine DHCP-tildelinger på tidspunktet (fra 18.11.2026; før det antas første kjente MAC for IP-en), ellers IP; 'last_ip' er siste kjente adresse. "
-                       "'recommendations' = anbefalinger for personvern og sikkerhet, regnet ut av dataene og Pi-hole-oppsettet hver runde. Trafikkmengde (bytes) finnes ikke i denne kilden."),
+                       "'recommendations' = anbefalinger for personvern og sikkerhet, regnet ut av dataene og Pi-hole-oppsettet én gang i uka av Hermes ('generated' = når). Trafikkmengde (bytes) finnes ikke i denne kilden."),
         "totals": {"d30": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], t30)),
                    "d7": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], t7)),
                    "prev7": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], tp7)),
                    "all": dict(zip(["queries", "blocked", "tracker_queries", "active_min", "sites", "days"], tall))},
         "insights": ins,
-        "recommendations": dict(zip(("privacy", "security"), recommendations(c, d30, names, dinfo, svc, trackers, devices, src_ok, cfg or {}))),
+        "recommendations": None,
         "devices": devices,
         "services": [{**s} for s in svc_list[:60]],
         "categories": sorted(cats.values(), key=lambda k: -k["active_min"]),
@@ -666,7 +669,19 @@ def write_json(c, cls, devs, src_ok, cfg=None):
         "weekly_active_min_by_category": weekly,
         "new_sites_7d": new_sites,
     }
-    tmp = os.path.join(DATA, "data.json.tmp")
+    if recs_by:
+        pv, sc = recommendations(c, d30, names, dinfo, svc, trackers, devices, src_ok, fetch_config())
+        rec = {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "generated_by": recs_by,
+               "schedule": "ukentlig via Hermes (CT130), mandag 06:00", "privacy": pv, "security": sc}
+        with open(REC_FILE + f".{os.getpid()}.tmp", "w", encoding="utf-8") as f:
+            json.dump(rec, f, ensure_ascii=False, indent=1)
+        os.replace(REC_FILE + f".{os.getpid()}.tmp", REC_FILE)
+    try:
+        with open(REC_FILE, encoding="utf-8") as f:
+            out["recommendations"] = json.load(f)
+    except (OSError, ValueError):
+        pass
+    tmp = os.path.join(DATA, f"data.json.{os.getpid()}.tmp")
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, os.path.join(DATA, "data.json"))
@@ -694,7 +709,7 @@ def main():
             cls = agg.cls = Classifier()  # plukk opp endringer i tjenester.json uten omstart
             nd = leases.sync()
             n, ok = ingest(c, agg)
-            write_json(c, cls, devs, ok, fetch_config())
+            write_json(c, cls, devs, ok, None if os.path.exists(REC_FILE) else "oppstart")
             if time.time() - last_prune > 86400:
                 prune(c)
                 last_prune = time.time()
@@ -704,5 +719,26 @@ def main():
         time.sleep(max(30, INTERVAL - (time.time() - t0)))
 
 
+def run_recommendations(by):
+    """Engangskjøring for den ukentlige Hermes-jobben: docker exec nettbruk python /app/aggregate.py --anbefalinger hermes"""
+    ok = {}
+    for name, base, _st in SOURCES:
+        try:
+            with urllib.request.urlopen(base + "/health", timeout=30) as r:
+                ok[name] = r.status == 200
+        except Exception:
+            ok[name] = False
+    c = db()
+    write_json(c, Classifier(), Devices(), ok, by)
+    with open(REC_FILE, encoding="utf-8") as f:
+        r = json.load(f)
+    L = r["privacy"] + r["security"]
+    print(json.dumps({"generated": r["generated"], "privacy": len(r["privacy"]), "security": len(r["security"]),
+                      "high": [x["title"] for x in L if x["priority"] == "høy"]}, ensure_ascii=False))
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "--anbefalinger":
+        run_recommendations(sys.argv[2] if len(sys.argv) > 2 else "manuelt")
+    else:
+        main()

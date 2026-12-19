@@ -55,7 +55,7 @@ select{background:var(--card);color:var(--text);border:1px solid var(--line);bor
   <div class="card"><b>🔒 Personvern – anbefalte forbedringer</b><div id="rec-priv"></div></div>
   <div class="card sec"><b>🛡️ Sikkerhet – anbefalte forbedringer</b><div id="rec-sec"></div></div>
 </div>
-<p style="font-size:12px;margin:-4px 0 14px">Regnes ut av dataene og Pi-hole-oppsettet hver 5. min. Endringer i OPNsense, VLAN og Pi-hole gjør Roger (eller en agent etter Rogers ja) – siden endrer ingenting selv.</p>
+<p style="font-size:12px;margin:-4px 0 14px"><span id="rec-meta">Oppdateres én gang i uka av Hermes.</span> Endringer i OPNsense, VLAN og Pi-hole gjør Roger (eller en agent etter Rogers ja) – siden endrer ingenting selv.</p>
 
 <div class="card"><b>Innsikt</b><ul class="ins" id="ins"></ul></div>
 <div class="kpis" id="kpis"></div>
@@ -138,6 +138,7 @@ fetch("data.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : Promise.reje
   const R = d.recommendations || {};
   $("rec-priv").innerHTML = rec(R.privacy);
   $("rec-sec").innerHTML = rec(R.security);
+  if (R.generated) $("rec-meta").textContent = `Sist regnet ut ${new Date(R.generated).toLocaleString("nb-NO", {dateStyle: "medium", timeStyle: "short"})} (${R.generated_by}); oppdateres ${R.schedule}, av dataene og Pi-hole-oppsettet.`;
   const pers = d.devices.filter(x => x.kind === "personlig");
   const act = pers.reduce((a, x) => a + x.active_min, 0);
   const days = Math.max(1, Math.min(30, t.d30.days));
