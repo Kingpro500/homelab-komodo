@@ -5,6 +5,7 @@ og gir DNS-oppslag videre til aggregatoren i pc6-ct120-web (containeren nettbruk
 Endrer ingenting i Pi-hole. Bare standardbibliotek. Svarer bare til adressene i ALLOW.
 
   GET /health                -> {"max_id": …, "min_ts": …, "max_ts": …}
+  GET /config                -> blokkeringslister (gravity.db) og noen innstillinger fra pihole.toml
   GET /rows?after=ID&limit=N -> TSV: id, tid, type, status, domene, klient (bare A/AAAA/HTTPS)
                                 hodet X-Next forteller hvor neste kall skal starte
 """
@@ -28,6 +29,29 @@ def connect():
         c = sqlite3.connect(f"file:{DB}?immutable=1", uri=True, timeout=15)
     c.text_factory = lambda b: b.decode("utf-8", "replace")  # noen domener i Pi-hole er ikke gyldig UTF-8
     return c
+
+
+def pihole_config():
+    base = os.path.dirname(DB)
+    out = {"adlists": [], "settings": {}}
+    g = sqlite3.connect(f"file:{os.path.join(base, 'gravity.db')}?mode=ro", uri=True, timeout=15)
+    try:
+        out["adlists"] = [{"address": a, "enabled": bool(e), "number": n, "status": st}
+                          for a, e, n, st in g.execute("select address, enabled, number, status from adlist")]
+    finally:
+        g.close()
+    try:
+        import tomllib
+        with open(os.path.join(base, "pihole.toml"), "rb") as f:
+            t = tomllib.load(f)
+        dns = t.get("dns", {})
+        out["settings"] = {"dnssec": dns.get("dnssec"), "blockESNI": dns.get("blockESNI"),
+                           "iCloudPrivateRelay": dns.get("specialDomains", {}).get("iCloudPrivateRelay"),
+                           "mozillaCanary": dns.get("specialDomains", {}).get("mozillaCanary"),
+                           "maxDBdays": t.get("database", {}).get("maxDBdays"), "privacylevel": t.get("misc", {}).get("privacylevel")}
+    except Exception as e:
+        out["settings"] = {"error": f"{type(e).__name__}: {e}"}
+    return out
 
 
 class H(BaseHTTPRequestHandler):
@@ -56,6 +80,8 @@ class H(BaseHTTPRequestHandler):
                     r = c.execute("select (select max(id) from query_storage), (select timestamp from query_storage order by id limit 1), "
                                   "(select timestamp from query_storage order by id desc limit 1)").fetchone()
                     return self.send(200, json.dumps({"max_id": r[0], "min_ts": r[1], "max_ts": r[2]}), "application/json")
+                if u.path == "/config":  # blokkeringslister + noen innstillinger, for anbefalingene på nettbruk-siden
+                    return self.send(200, json.dumps(pihole_config()), "application/json")
                 if u.path == "/rows":
                     after = int(q.get("after", 0))
                     limit = max(1, min(int(q.get("limit", 20000)), 100000))
