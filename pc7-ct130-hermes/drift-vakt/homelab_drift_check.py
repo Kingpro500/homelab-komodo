@@ -353,6 +353,18 @@ def check_clones():
         dirty = [l for l in git(path, "status", "--porcelain").stdout.splitlines() if l.strip()]
         behind = git(path, "rev-list", "--count", "HEAD..origin/main").stdout.strip() or "0"
         ahead = git(path, "rev-list", "--count", "origin/main..HEAD").stdout.strip() or "0"
+        # Ren main som bare ligger bak (andre agenter har merget fra andre kloner): spol fram selv.
+        # Trygt: ingen lokale endringer eller commits kan gå tapt, og --ff-only nekter alt annet.
+        if branch == "main" and not dirty and ahead == "0" and int(behind) > 0:
+            ff = git(path, "merge", "-q", "--ff-only", "origin/main")
+            if ff.returncode == 0:
+                print("%s: spolt fram %s commit(er) til origin/main" % (host, behind))
+                behind = "0"
+            else:
+                issue("clone-ff:" + host, "advarsel", "Git-kloner",
+                      "%s ligger %s bak main og kunne ikke spoles fram" % (host, behind),
+                      (ff.stderr or ff.stdout).strip()[:200],
+                      "Sjekk klonen for hånd; ingen lokale endringer eller commits ble funnet.")
         if dirty:
             issue("clone-dirty:" + host, "advarsel", "Git-kloner",
                   "%s har %d ucommittede endringer (gren %s)" % (host, len(dirty), branch),
