@@ -25,7 +25,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "varsel-ko",
-        "responseMode": "onReceived",
+        "responseMode": "lastNode",
         "options": {}
       }
     },

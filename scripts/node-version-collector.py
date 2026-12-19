@@ -186,6 +186,7 @@ for r in rows:
         if a['image']:
             reg=registries[a['image']]
             a['registry_error']=reg.get('error','')
+            a['remote_manifest']=reg.get('remote_manifest')
             a['image_update']=bool(reg.get('remote_manifest') and a.get('repo_digests') and reg['remote_manifest'] not in [x.split('@')[-1] for x in a['repo_digests']])
             a['registry_checked']=bool(reg.get('remote_manifest'))
         a.update(releases.get(a.get('project'),{'latest':'Uavklart','source':''}))
@@ -256,8 +257,13 @@ print(json.dumps({'ok':not r['errors'],'published':True,'published_execution_id'
 try:
     out=run(['flock','-w','90','/run/lock/node-version-publish.lock','pct','exec','120','--','python3','-c',publish_code],210,payload)
     result=json.loads(out.strip().splitlines()[-1])
-    persist_apt_refresh_evidence(record,result)
-    print(out.strip())
+    from node_version_notifications import notify
+    result['notification']=notify(record)
+    if result.get('ok'):
+        persist_apt_refresh_evidence(record,result)
+    print(json.dumps(result,ensure_ascii=False))
+    if not result.get('ok'):
+        sys.exit(1)
 except Exception as e:
     print(json.dumps({'ok':False,'published':False,'published_execution_id':EID,'error':str(e)[:300]}))
     sys.exit(1)
